@@ -1,18 +1,272 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rentrella/core/enum/umbrella_status.dart';
+import 'package:rentrella/core/routes/app_route.dart';
+import 'package:rentrella/core/theme/color/app_colors.dart';
+import 'package:rentrella/core/theme/constants/app_radius.dart';
+import 'package:rentrella/core/theme/constants/app_size.dart';
+import 'package:rentrella/core/theme/constants/app_spacing.dart';
+import 'package:rentrella/core/theme/font/app_text_style.dart';
+import 'package:rentrella/core/widgets/app_back_bar.dart';
 import 'package:rentrella/core/widgets/base/base_scaffold.dart';
-import 'package:rentrella/feature/my_page/presentation/widgets/my_page_app_bar.dart';
+import 'package:rentrella/core/widgets/inputs/app_switch.dart';
+import 'package:rentrella/feature/auth/core/data/repositories/auth_repository.dart';
+import 'package:rentrella/feature/home/bloc/home_bloc.dart';
+import 'package:rentrella/feature/my_page/bloc/notification_setting/notification_setting_bloc.dart';
+import 'package:rentrella/feature/my_page/presentation/widgets/dialogs/logout_dialog.dart';
+import 'package:rentrella/feature/my_page/presentation/widgets/my_menu_tile.dart';
+import 'package:rentrella/feature/my_page/presentation/widgets/my_state_card.dart';
+import 'package:rentrella/feature/my_page/presentation/widgets/section_card.dart';
 
+/// 마이페이지 — 프로필, 현재 대여 상태, 메뉴
 class MyPageScreen extends StatelessWidget {
-  const MyPageScreen({super.key, required this.navigationShell});
-
-  final StatefulNavigationShell navigationShell;
+  const MyPageScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) =>
+              NotificationSettingBloc(notificationRepository: context.read())
+                ..add(const NotificationSettingStarted()),
+        ),
+        // 현재 상태 카드는 홈과 같은 데이터(대여 가능 수·내 대여)를 쓴다.
+        BlocProvider(
+          create: (context) => HomeBloc(
+            umbrellaRepository: context.read(),
+            weatherRepository: context.read(),
+          )..add(const HomeStarted()),
+        ),
+      ],
+      child: BlocListener<HomeBloc, HomeState>(
+        listenWhen: (prev, curr) =>
+            curr.errorMessage != null && prev.errorMessage != curr.errorMessage,
+        listener: (context, state) => ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(state.errorMessage!))),
+        child: const _MyPageView(),
+      ),
+    );
+  }
+}
+
+class _MyPageView extends StatelessWidget {
+  const _MyPageView();
+
+  @override
+  Widget build(BuildContext context) {
+    final home = context.watch<HomeBloc>().state;
+    final homeBloc = context.read<HomeBloc>();
+    final setting = context.watch<NotificationSettingBloc>().state;
+    final settingBloc = context.read<NotificationSettingBloc>();
+
+    final myId = home.myRental.hasRental ? home.myRental.deviceId : null;
+    final status = myId != null
+        ? (home.umbrellas.any(
+                (e) => e.id == myId && e.status == UmbrellaStatus.overdueByMe,
+              )
+              ? UmbrellaStatus.overdueByMe
+              : UmbrellaStatus.rentingByMe)
+        : (home.availableCount > 0
+              ? UmbrellaStatus.ready
+              : UmbrellaStatus.unavailable);
+
     return BaseScaffold(
-      appBar: MyPageAppBar(navigationShell: navigationShell),
-      body: navigationShell,
+      backgroundColor: AppColors.bg_1,
+      appBar: const AppBackBar(title: '마이 페이지'),
+      body: SingleChildScrollView(
+        padding: .symmetric(vertical: AppSpacing.s12),
+        child: Column(
+          crossAxisAlignment: .stretch,
+          spacing: AppSpacing.s14,
+          children: [
+            const _ProfileCard(),
+            MyStateCard(
+              status: status,
+              availableCount: home.availableCount,
+              total: home.total,
+              umbrellaId: myId,
+              // 홈의 우산 목록에서 고르도록 돌아간다.
+              onBorrow: () {
+                if (context.canPop()) context.pop();
+              },
+              onReturn: myId == null
+                  ? null
+                  : () => homeBloc.add(HomeUmbrellaReturned(myId)),
+            ),
+            SectionCard(
+              padding: .symmetric(horizontal: AppSpacing.s20),
+              child: Column(
+                children: [
+                  MyMenuTile(
+                    icon: .bubbleChat,
+                    label: '문의하기',
+                    onPressed: () => context.pushNamed(AppRoutes.inquiry.name),
+                  ),
+                  MyMenuTile(
+                    icon: .bell,
+                    label: '알림 받기',
+                    onPressed: () => settingBloc.add(
+                      NotificationSettingChanged(!setting.allowed),
+                    ),
+                    trailing: ExcludeSemantics(
+                      child: AppSwitch(
+                        value: setting.allowed,
+                        onChanged: (v) =>
+                            settingBloc.add(NotificationSettingChanged(v)),
+                      ),
+                    ),
+                  ),
+                  MyMenuTile(
+                    icon: .lock,
+                    label: '비밀번호 변경',
+                    onPressed: () =>
+                        context.pushNamed(AppRoutes.passwordChange.name),
+                  ),
+                  MyMenuTile(
+                    icon: .exit,
+                    label: '로그아웃',
+                    danger: true,
+                    divider: false,
+                    trailing: const SizedBox.shrink(),
+                    onPressed: () => LogoutDialog.show(
+                      context,
+                      onLogout: () async {
+                        await context.read<AuthRepository>().logout();
+                        if (context.mounted) {
+                          context.goNamed(AppRoutes.login.name);
+                        }
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 프로필 카드
+///
+/// TODO 서버에 내 정보 API가 생기면 이름·학번·이메일·가입일자를 실제 값으로 채운다.
+class _ProfileCard extends StatelessWidget {
+  const _ProfileCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return SectionCard(
+      child: Column(
+        spacing: AppSpacing.s16,
+        children: [
+          Row(
+            spacing: AppSpacing.s14,
+            children: [
+              Container(
+                width: AppSize.s64,
+                height: AppSize.s64,
+                decoration: const BoxDecoration(
+                  shape: .circle,
+                  color: AppColors.primary,
+                ),
+                alignment: .center,
+                child: Text(
+                  'U',
+                  style: AppTextStyle.screenTitle.copyWith(
+                    fontSize: 30.sp,
+                    height: 1,
+                    color: AppColors.white,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: .start,
+                  spacing: AppSpacing.s6,
+                  children: [
+                    Text(
+                      '{이름}',
+                      style: AppTextStyle.title2.copyWith(height: 1.2),
+                    ),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.chipBlue,
+                        borderRadius: .circular(AppRadius.full),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 3,
+                      ),
+                      child: Text(
+                        '{학년 반 번호}',
+                        style: AppTextStyle.micro.copyWith(
+                          fontWeight: FontWeight.w600,
+                          height: 1.4,
+                          color: AppColors.action,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          Row(
+            spacing: AppSpacing.s8,
+            children: const [
+              Expanded(
+                child: _InfoBox(label: '이메일', value: '{이메일}'),
+              ),
+              Expanded(
+                child: _InfoBox(label: '가입일자', value: '{가입일자}'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InfoBox extends StatelessWidget {
+  const _InfoBox({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surfaceSub,
+        borderRadius: .circular(AppRadius.r12),
+      ),
+      padding: .symmetric(horizontal: AppSpacing.s12, vertical: AppSpacing.s10),
+      child: Column(
+        crossAxisAlignment: .start,
+        spacing: 3,
+        children: [
+          Text(
+            label,
+            style: AppTextStyle.micro.copyWith(
+              fontSize: 11.sp,
+              fontWeight: FontWeight.w400,
+              color: AppColors.textMuted,
+            ),
+          ),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyle.caption.copyWith(fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
     );
   }
 }

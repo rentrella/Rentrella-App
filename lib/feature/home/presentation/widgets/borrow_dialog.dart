@@ -70,7 +70,7 @@ class BorrowDialog extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: SubmitButton(
+              child: SubmitButton.small(
                 title: '대여하기',
                 onPressed: () {
                   Navigator.of(context).pop();

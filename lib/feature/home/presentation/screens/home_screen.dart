@@ -207,7 +207,12 @@ class _HeaderActions extends StatelessWidget {
         HomeIconButton(
           icon: .personOutline,
           label: '마이페이지',
-          onPressed: () => context.pushNamed(AppRoutes.accountAndSetting.name),
+          // 마이페이지에서 반납했을 수 있으니 돌아오면 다시 불러온다.
+          onPressed: () async {
+            final bloc = context.read<HomeBloc>();
+            await context.pushNamed(AppRoutes.accountAndSetting.name);
+            bloc.add(const HomeStarted());
+          },
         ),
       ],
     );

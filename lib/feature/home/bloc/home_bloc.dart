@@ -32,6 +32,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         notice: '우산을 반납했어요.',
       ),
     );
+    on<HomeUmbrellaLockChanged>(_onLockChanged);
   }
 
   final UmbrellaRepository _umbrellaRepository;
@@ -60,6 +61,27 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           errorMessage: () => e.message,
         ),
       );
+    }
+  }
+
+  Future<void> _onLockChanged(
+    HomeUmbrellaLockChanged event,
+    Emitter<HomeState> emit,
+  ) async {
+    emit(state.copyWith(errorMessage: () => null, notice: () => null));
+    try {
+      final myRental = await _umbrellaRepository.setLocked(
+        event.id,
+        locked: event.locked,
+      );
+      emit(
+        state.copyWith(
+          myRental: myRental,
+          notice: () => event.locked ? '우산 잠금을 요청했어요.' : '우산 잠금을 해제했어요.',
+        ),
+      );
+    } on ApiException catch (e) {
+      emit(state.copyWith(errorMessage: () => e.message));
     }
   }
 

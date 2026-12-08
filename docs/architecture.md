@@ -127,7 +127,7 @@ auth 내부 공통은 `feature/auth/core/` 에 위치.
 
 홈은 상단 바(`AppBanner` + 문의하기·알림·마이페이지 `HomeIconButton`), `HomeHero`(날씨 배경 위 대여 가능 수·날씨·나의 대여 상태), 고정되는 "우산 목록" 머리글, 2열 `UmbrellaCard` 그리드로 구성한다. 목록 머리글이 위에 붙으면 "맨 위로" 버튼이 나타난다.
 맨 위에서 더 당기면 `HomeHero`가 늘어났다가 놓으면 돌아온다(`SliverLayoutBuilder`의 `overlap` + `BouncingScrollPhysics`).
-`HomeHero`의 잠금요청·잠금해제 버튼과 대여 기간 한 줄은 서버 API가 없어 아직 넣지 않았다 (TODO).
+대여 중에는 `HomeHero`와 `MyStateCard`의 반납하기 왼쪽에 잠금 버튼이 붙는다(잠겨 있으면 "잠금해제", 풀려 있으면 "잠금요청", `HomeUmbrellaLockChanged`). 서버에 잠금 API가 없어 Mock에서만 상태가 바뀌고, 실제 서버 연결에서는 준비 중 안내가 뜬다 (TODO). 대여 기간 한 줄도 서버 값이 없어 아직 넣지 않았다 (TODO).
 
 마이페이지(`MyPageScreen`)는 `SectionCard` 세 개(프로필, `MyStateCard` 현재 상태, `MyMenuTile` 메뉴)로 구성한다. 현재 상태 카드는 화면에서 `HomeBloc`을 따로 만들어 홈과 같은 데이터를 쓰고, 홈은 마이페이지에서 돌아오면 `HomeStarted`로 다시 불러온다. 프로필 값은 내 정보 API가 없어 자리 표시 문구다 (TODO).
 알림(`NotificationScreen`)은 홈 상단 종 버튼에서 들어가는 별도 화면이다. 분류 탭(전체·미확인·대여·반납·서비스)은 불러온 페이지 안에서만 거르고, 카드를 누르면 내용이 펼쳐진다.

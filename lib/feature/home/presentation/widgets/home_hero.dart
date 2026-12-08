@@ -30,6 +30,8 @@ class HomeHero extends StatelessWidget {
     required this.status,
     this.umbrellaId,
     this.onReturn,
+    this.locked = true,
+    this.onLockChanged,
     this.stretch = 0,
   });
 
@@ -42,6 +44,12 @@ class HomeHero extends StatelessWidget {
   /// 내가 대여 중인 우산 번호
   final int? umbrellaId;
   final VoidCallback? onReturn;
+
+  /// 대여 중인 우산이 잠겨 있는지
+  final bool locked;
+
+  /// 잠금요청(true) · 잠금해제(false)를 눌렀을 때
+  final ValueChanged<bool>? onLockChanged;
 
   /// 맨 위에서 더 당겼을 때 늘어나는 높이. 놓으면 0으로 돌아온다.
   final double stretch;
@@ -129,6 +137,8 @@ class HomeHero extends StatelessWidget {
                   status: status,
                   umbrellaId: umbrellaId,
                   onReturn: onReturn,
+                  locked: locked,
+                  onLockChanged: onLockChanged,
                 ),
               ],
             ),
@@ -226,11 +236,19 @@ class _WeatherLine extends StatelessWidget {
 
 /// 나의 대여 상태 한 줄 (+ 대여·연체 중이면 반납 버튼)
 class _MyState extends StatelessWidget {
-  const _MyState({required this.status, this.umbrellaId, this.onReturn});
+  const _MyState({
+    required this.status,
+    this.umbrellaId,
+    this.onReturn,
+    required this.locked,
+    this.onLockChanged,
+  });
 
   final UmbrellaStatus status;
   final int? umbrellaId;
   final VoidCallback? onReturn;
+  final bool locked;
+  final ValueChanged<bool>? onLockChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -263,13 +281,31 @@ class _MyState extends StatelessWidget {
       crossAxisAlignment: .stretch,
       spacing: AppSpacing.s12,
       children: [
-        // TODO 서버에 잠금요청·잠금해제 API가 생기면 반납하기 왼쪽에 버튼을 추가한다.
         if (returnColor != null)
-          PrimaryButton.large(
-            label: '반납하기',
-            background: AppColors.white,
-            foreground: returnColor,
-            onPressed: onReturn,
+          Row(
+            spacing: AppSpacing.s8,
+            children: [
+              // 잠금 버튼은 대여 중일 때만 (연체 중에는 반납만 가능)
+              if (status == UmbrellaStatus.rentingByMe)
+                Expanded(
+                  child: PrimaryButton.large(
+                    label: locked ? '잠금해제' : '잠금요청',
+                    background: AppColors.white,
+                    foreground: locked ? AppColors.pD_3 : AppColors.subD_4,
+                    onPressed: onLockChanged == null
+                        ? null
+                        : () => onLockChanged!(!locked),
+                  ),
+                ),
+              Expanded(
+                child: PrimaryButton.large(
+                  label: '반납하기',
+                  background: AppColors.white,
+                  foreground: returnColor,
+                  onPressed: onReturn,
+                ),
+              ),
+            ],
           ),
         Row(
           spacing: AppSpacing.s12,

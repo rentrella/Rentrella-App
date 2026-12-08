@@ -2,7 +2,11 @@ import 'package:equatable/equatable.dart';
 
 /// 내 대여 현황 (`GET /umbrella/me` → `{hasRental, deviceId}`)
 class MyRentalModel extends Equatable {
-  const MyRentalModel({required this.hasRental, this.deviceId});
+  const MyRentalModel({
+    required this.hasRental,
+    this.deviceId,
+    this.locked = true,
+  });
 
   factory MyRentalModel.fromJson(Map<String, dynamic> json) => MyRentalModel(
     hasRental: json['hasRental'] as bool,
@@ -16,6 +20,10 @@ class MyRentalModel extends Equatable {
   /// 대여 중인 우산 꽂이(칸) id
   final int? deviceId;
 
+  /// 우산이 잠겨 있는지. 잠겨 있으면 "잠금해제", 풀려 있으면 "잠금요청" 버튼을 보여준다.
+  // TODO 서버가 잠금 상태를 내려주면 fromJson에서 읽는다.
+  final bool locked;
+
   @override
-  List<Object?> get props => [hasRental, deviceId];
+  List<Object?> get props => [hasRental, deviceId, locked];
 }

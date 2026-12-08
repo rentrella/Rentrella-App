@@ -10,6 +10,9 @@ class MockUmbrellaRepository implements UmbrellaRepository {
       i + 1: UmbrellaModel(id: i + 1, status: status, user: '{{user}}'),
   };
 
+  /// 내가 대여 중인 우산의 잠금 상태 (대여하면 잠긴 채로 시작)
+  bool _locked = true;
+
   @override
   Future<List<UmbrellaModel>> fetchUmbrellas() async => _items.values.toList();
 
@@ -26,14 +29,28 @@ class MockUmbrellaRepository implements UmbrellaRepository {
     );
     return mine.isEmpty
         ? MyRentalModel.none
-        : MyRentalModel(hasRental: true, deviceId: mine.first.id);
+        : MyRentalModel(
+            hasRental: true,
+            deviceId: mine.first.id,
+            locked: _locked,
+          );
   }
 
   @override
-  Future<UmbrellaModel> borrow(int id) async =>
-      _items[id] = _items[id]!.copyWith(status: UmbrellaStatus.rentingByMe);
+  Future<UmbrellaModel> borrow(int id) async {
+    _locked = true;
+    return _items[id] = _items[id]!.copyWith(
+      status: UmbrellaStatus.rentingByMe,
+    );
+  }
 
   @override
   Future<UmbrellaModel> returnUmbrella(int id) async =>
       _items[id] = _items[id]!.copyWith(status: UmbrellaStatus.ready);
+
+  @override
+  Future<MyRentalModel> setLocked(int id, {required bool locked}) {
+    _locked = locked;
+    return fetchMyRental();
+  }
 }

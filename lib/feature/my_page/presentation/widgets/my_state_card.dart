@@ -23,6 +23,8 @@ class MyStateCard extends StatelessWidget {
     this.umbrellaId,
     this.onBorrow,
     this.onReturn,
+    this.locked = true,
+    this.onLockChanged,
   });
 
   final UmbrellaStatus status;
@@ -35,6 +37,12 @@ class MyStateCard extends StatelessWidget {
   /// "우산 대여하기"를 눌렀을 때 (우산 목록으로 이동)
   final VoidCallback? onBorrow;
   final VoidCallback? onReturn;
+
+  /// 대여 중인 우산이 잠겨 있는지
+  final bool locked;
+
+  /// 잠금요청(true) · 잠금해제(false)를 눌렀을 때
+  final ValueChanged<bool>? onLockChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -102,10 +110,26 @@ class MyStateCard extends StatelessWidget {
           _InfoRow(label: '전체 우산', value: '$total개'),
           AppSpacing.s12.gapH,
           switch (status) {
-            UmbrellaStatus.rentingByMe => PrimaryButton.large(
-              label: '반납하기',
-              background: AppColors.g_2,
-              onPressed: onReturn,
+            UmbrellaStatus.rentingByMe => Row(
+              spacing: AppSpacing.s8,
+              children: [
+                Expanded(
+                  child: PrimaryButton.large(
+                    label: locked ? '잠금해제' : '잠금요청',
+                    background: locked ? AppColors.primary : AppColors.subL_2,
+                    onPressed: onLockChanged == null
+                        ? null
+                        : () => onLockChanged!(!locked),
+                  ),
+                ),
+                Expanded(
+                  child: PrimaryButton.large(
+                    label: '반납하기',
+                    background: AppColors.g_2,
+                    onPressed: onReturn,
+                  ),
+                ),
+              ],
             ),
             UmbrellaStatus.overdueByMe => PrimaryButton.large(
               label: '반납하기',

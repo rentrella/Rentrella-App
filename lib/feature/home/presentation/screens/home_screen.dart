@@ -132,6 +132,12 @@ class _HomeViewState extends State<_HomeView> {
                           onReturn: myId == null
                               ? null
                               : () => bloc.add(HomeUmbrellaReturned(myId)),
+                          locked: state.myRental.locked,
+                          onLockChanged: myId == null
+                              ? null
+                              : (locked) => bloc.add(
+                                  HomeUmbrellaLockChanged(myId, locked: locked),
+                                ),
                           stretch: stretch,
                         ),
                       ),

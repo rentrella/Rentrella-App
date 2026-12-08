@@ -26,6 +26,14 @@ void main() {
     expect(find.text('우산 #02 대여 중'), findsOneWidget);
     expect(find.text('반납하기'), findsWidgets);
 
+    // 대여 중에는 반납하기 왼쪽에 잠금 버튼이 있고, 누르면 상태가 바뀐다.
+    expect(find.text('잠금요청'), findsNothing);
+    await tester.tap(find.text('잠금해제'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('잠금요청'), findsOneWidget);
+    expect(find.text('우산 잠금을 해제했어요.'), findsOneWidget);
+
     await tester.tap(find.bySemanticsLabel('문의하기'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));

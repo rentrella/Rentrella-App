@@ -45,7 +45,12 @@ class PasswordChangeBloc
     emit(state.copyWith(emailError: () => null, bannerError: () => null));
     try {
       await _authRepository.sendVerificationCode(email: email);
-      emit(state.copyWith(codeSent: true));
+      emit(
+        state.copyWith(
+          codeSent: true,
+          codeRequestCount: state.codeRequestCount + 1,
+        ),
+      );
     } on ApiException catch (e) {
       emit(state.copyWith(bannerError: () => e.message));
     }
@@ -83,7 +88,7 @@ class PasswordChangeBloc
         codeError: () => codeV ? null : AuthErrors.code,
         passwordError: () => pwV ? null : AuthErrors.password,
         passwordConfirmError: () => pw2V ? null : AuthErrors.passwordConfirm,
-        bannerError: () => AuthErrors.banner(email: emV, password: pwV),
+        bannerError: () => null,
         status: FormStatus.initial,
       ),
     );

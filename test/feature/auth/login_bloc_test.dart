@@ -9,7 +9,7 @@ void main() {
   LoginBloc build() => LoginBloc(authRepository: MockAuthRepository());
 
   blocTest<LoginBloc, LoginState>(
-    '형식이 틀리면 필드·배너 에러를 표시하고 제출하지 않는다',
+    '형식이 틀리면 칸 아래 에러를 표시하고 제출하지 않는다',
     build: build,
     act: (bloc) => bloc
       ..add(const LoginEmailChanged('wrong'))
@@ -19,8 +19,7 @@ void main() {
       const LoginState(
         email: 'wrong',
         emailError: AuthErrors.email,
-        passwordError: AuthErrors.password,
-        bannerError: AuthErrors.emailBanner,
+        passwordError: AuthErrors.loginPassword,
       ),
     ],
   );

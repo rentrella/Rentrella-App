@@ -18,10 +18,14 @@ final class LoginState extends Equatable {
   final String? emailError;
   final String? passwordError;
 
-  /// 하단 에러 배너 메시지
+  /// 서버 오류 메시지 (하단 배너)
   final String? bannerError;
 
   final FormStatus status;
+
+  /// 두 칸을 모두 채워야 로그인 버튼이 켜진다.
+  bool get canSubmit =>
+      email.isNotEmpty && password.isNotEmpty && !status.isSubmitting;
 
   LoginState copyWith({
     String? email,

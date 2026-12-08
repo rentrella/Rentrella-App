@@ -13,7 +13,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final fields = find.byType(TextField);
-    await tester.enterText(fields.at(0), 's12345@gsm.hs.kr');
+    await tester.enterText(fields.at(0), 's12345');
     await tester.testTextInput.receiveAction(TextInputAction.next);
     await tester.pump();
 

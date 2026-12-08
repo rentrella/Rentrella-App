@@ -8,7 +8,7 @@ final class SignupState extends Equatable {
     this.password = '',
     this.passwordConfirm = '',
     this.codeSent = false,
-    this.agreed = false,
+    this.agreedTerms = const {},
     this.nameError,
     this.emailError,
     this.codeError,
@@ -28,8 +28,25 @@ final class SignupState extends Equatable {
 
   final bool codeSent;
 
-  /// 개인정보 수집 및 이용 동의 여부
-  final bool agreed;
+  /// 동의한 약관 항목
+  final Set<SignupTerm> agreedTerms;
+
+  /// 필수 약관에 모두 동의했는지
+  bool get agreed =>
+      SignupTerm.values.where((e) => e.required).every(agreedTerms.contains);
+
+  /// 선택 항목까지 모두 동의했는지 ("약관 전체 동의" 체크 상태)
+  bool get allAgreed => agreedTerms.length == SignupTerm.values.length;
+
+  /// 모든 칸을 채우고 필수 약관에 동의해야 가입 버튼이 켜진다.
+  bool get canSubmit =>
+      !status.isSubmitting &&
+      agreed &&
+      name.trim().isNotEmpty &&
+      email.isNotEmpty &&
+      code.isNotEmpty &&
+      password.isNotEmpty &&
+      passwordConfirm.isNotEmpty;
 
   final String? nameError;
   final String? emailError;
@@ -47,7 +64,7 @@ final class SignupState extends Equatable {
     String? password,
     String? passwordConfirm,
     bool? codeSent,
-    bool? agreed,
+    Set<SignupTerm>? agreedTerms,
     ValueGetter<String?>? nameError,
     ValueGetter<String?>? emailError,
     ValueGetter<String?>? codeError,
@@ -62,7 +79,7 @@ final class SignupState extends Equatable {
     password: password ?? this.password,
     passwordConfirm: passwordConfirm ?? this.passwordConfirm,
     codeSent: codeSent ?? this.codeSent,
-    agreed: agreed ?? this.agreed,
+    agreedTerms: agreedTerms ?? this.agreedTerms,
     nameError: nameError != null ? nameError() : this.nameError,
     emailError: emailError != null ? emailError() : this.emailError,
     codeError: codeError != null ? codeError() : this.codeError,
@@ -82,7 +99,7 @@ final class SignupState extends Equatable {
     password,
     passwordConfirm,
     codeSent,
-    agreed,
+    agreedTerms,
     nameError,
     emailError,
     codeError,

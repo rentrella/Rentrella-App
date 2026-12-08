@@ -100,7 +100,13 @@ Api 구현체 테스트는 `test/helpers/fake_http_adapter.dart`(요청 기록 +
 
 auth 내부 공통은 `feature/auth/core/` 에 위치.
 필드 우측 버튼(인증코드 발송·확인)은 `AuthActionButton`을 쓴다.
-인증 화면(로그인·회원가입·비밀번호 변경)은 `AuthFormLayout`으로 공통 레이아웃(제목·폼·에러 배너·제출 버튼·하단 링크)을 구성하고, 화면은 필드와 검증만 가진다.
+인증 화면(로그인·회원가입·비밀번호 재설정)은 `AuthFormLayout`으로 공통 레이아웃(상단 바·단계 표시·제목·폼·서버 에러 배너·하단 고정 버튼·하단 링크)을 구성하고, 화면은 필드만 가진다.
+
+- 이메일 칸은 아이디만 입력받고(`suffixText: '@gsm.hs.kr'`), 화면에서 `AuthValidators.withDomain()`으로 전체 이메일을 만들어 BLoC에 넘긴다. BLoC state의 `email`은 항상 전체 이메일이다.
+- 입력 검증 에러는 칸 아래에 표시한다(`AuthErrors`). 하단 버튼은 필요한 칸을 다 채워야 켜진다(state의 `canSubmit`). 배너(`bannerError`)는 서버 에러에만 쓴다.
+- 비밀번호 길이·이메일 도메인·인증번호 유효 시간처럼 아직 확정되지 않은 값은 `core/config/app_policy.dart`(`AppPolicy`)에서만 바꾼다.
+- 회원가입 약관 항목과 본문은 `auth/signup/signup_term.dart`(`SignupTerm`)에 있다. 화면은 `TermsAgreementCard`(동의 카드)와 `TermsSheet`(내용 바텀시트)를 쓴다.
+- 비밀번호 재설정은 `PasswordChangeState.step`(1 이메일 인증, 2 새 비밀번호)으로 화면을 나눈다.
 
 탭 페이지처럼 화면 일부를 채우는 페이지는 `presentation/pages/`, 화면 전용 위젯은 `presentation/widgets/`에 둔다.
 

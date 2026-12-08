@@ -18,14 +18,43 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
   static const _duration = Duration(seconds: 2);
+
+  /// 워드마크(0.1~0.8초) → 아이콘(0.5~1.1초) → 문구(0.9~1.6초) 순으로 등장
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  );
+
+  Animation<double> _interval(double beginMs, double endMs) => CurvedAnimation(
+    parent: _controller,
+    curve: Interval(beginMs / 1600, endMs / 1600, curve: Curves.easeOut),
+  );
+
+  late final _wordmark = _interval(100, 800);
+  late final _icon = _interval(500, 1100);
+  late final _tagline = _interval(900, 1600);
 
   @override
   void initState() {
     super.initState();
-
+    _controller.forward();
     _route();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 움직임 줄이기 설정이면 애니메이션 없이 바로 보여준다.
+    if (MediaQuery.disableAnimationsOf(context)) _controller.value = 1;
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   /// 로그인 유지 토큰이 있으면 홈, 없으면 로그인으로 이동
@@ -41,59 +70,82 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return const BaseScaffold(
+    return BaseScaffold(
       backgroundColor: AppColors.white,
-      // Figma 기준 로고 중심이 화면 중앙보다 약간 위에 위치
-      body: Align(alignment: Alignment(0, -0.08), child: _SplashLogo()),
+      body: Stack(
+        children: [
+          // 워드마크: 왼쪽에서 들어온다.
+          Positioned(
+            top: 166.r,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: _Entrance(
+                animation: _wordmark,
+                offset: Offset(-72.r, 0),
+                child: AppIcon.logoWordmark.icon(width: 231.r),
+              ),
+            ),
+          ),
+          Center(
+            child: Column(
+              mainAxisSize: .min,
+              spacing: AppSpacing.s16,
+              children: [
+                // 아이콘: 살짝 커지며 나타난다.
+                FadeTransition(
+                  opacity: _icon,
+                  child: ScaleTransition(
+                    scale: Tween(begin: 0.85, end: 1.0).animate(_icon),
+                    child: AppIcon.logoIcon.icon(size: AppSize.s120),
+                  ),
+                ),
+                // 문구: 오른쪽에서 들어온다.
+                _Entrance(
+                  animation: _tagline,
+                  offset: Offset(56.r, 0),
+                  child: Text(
+                    '비 오는 날의 우산 대여 서비스',
+                    style: AppTextStyle.body1.copyWith(
+                      color: AppColors.textMuted,
+                      fontWeight: FontWeight.w500,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
-class _SplashLogo extends StatelessWidget {
-  const _SplashLogo();
+/// 옆에서 미끄러지며 나타나는 등장 효과
+class _Entrance extends StatelessWidget {
+  const _Entrance({
+    required this.animation,
+    required this.offset,
+    required this.child,
+  });
 
-  /// 워드마크 원본 크기 188 × 44.24 (상단 우산 장식이 위로 2.24 넘침)
-  static double get _wordmarkWidth => 188.r;
-  static double get _wordmarkHeight => 42.r;
-  static double get _wordmarkOverflow => 44.2379.r;
+  final Animation<double> animation;
+  final Offset offset;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: .min,
-      crossAxisAlignment: .end,
-      spacing: AppSpacing.s12,
-      children: [
-        AppIcon.logoIcon.icon(size: AppSize.s64),
-        SizedBox(
-          width: _wordmarkWidth,
-          child: Column(
-            mainAxisSize: .min,
-            crossAxisAlignment: .end,
-            spacing: AppSpacing.s4,
-            children: [
-              SizedBox(
-                height: _wordmarkHeight,
-                child: OverflowBox(
-                  alignment: .bottomCenter,
-                  maxHeight: _wordmarkOverflow,
-                  child: AppIcon.logoWordmark.icon(
-                    width: _wordmarkWidth,
-                    height: _wordmarkOverflow,
-                  ),
-                ),
-              ),
-              Text(
-                '우산 대여 서비스',
-                style: AppTextStyle.button1.copyWith(
-                  color: AppColors.subD_4,
-                  height: 1.5,
-                ),
-              ),
-            ],
-          ),
+    return AnimatedBuilder(
+      animation: animation,
+      child: child,
+      builder: (context, child) => Opacity(
+        opacity: animation.value,
+        child: Transform.translate(
+          offset: offset * (1 - animation.value),
+          child: child,
         ),
-      ],
+      ),
     );
   }
 }

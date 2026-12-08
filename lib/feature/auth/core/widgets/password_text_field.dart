@@ -12,6 +12,7 @@ class PasswordTextField extends StatefulWidget {
     this.controller,
     this.onChanged,
     this.error,
+    this.success,
     this.textInputAction,
     this.onSubmitted,
   });
@@ -21,6 +22,7 @@ class PasswordTextField extends StatefulWidget {
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
   final String? error;
+  final String? success;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
 
@@ -40,13 +42,16 @@ class _PasswordTextFieldState extends State<PasswordTextField> {
       controller: widget.controller,
       onChanged: widget.onChanged,
       error: widget.error,
+      success: widget.success,
       textInputAction: widget.textInputAction,
       onSubmitted: widget.onSubmitted,
       hide: _hide,
       suffix: IconButton(
+        tooltip: _hide ? '비밀번호 보기' : '비밀번호 숨기기',
+        visualDensity: VisualDensity.compact,
         onPressed: () => setState(() => _hide = !_hide),
         icon: (_hide ? AppIcon.visibilityOff : AppIcon.visibility).icon(
-          size: AppSize.s12,
+          size: AppSize.s20,
         ),
       ),
     );

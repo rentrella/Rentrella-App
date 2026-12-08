@@ -36,8 +36,8 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     emit(
       state.copyWith(
         emailError: () => emV ? null : AuthErrors.email,
-        passwordError: () => pwV ? null : AuthErrors.password,
-        bannerError: () => AuthErrors.banner(email: emV, password: pwV),
+        passwordError: () => pwV ? null : AuthErrors.loginPassword,
+        bannerError: () => null,
         status: FormStatus.initial,
       ),
     );

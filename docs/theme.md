@@ -62,6 +62,7 @@ Red:     r_1~3, o_1, o_2(비밀번호 강도 보통)
 | `checkBorder` | #B5C0CF | 체크박스 테두리 |
 | `surfaceSub` | #F3F6FB | 정보 박스, 알림 목록 배경 |
 | `fieldFill` | #F7FAFD | 여러 줄 입력칸 배경 |
+| `warningSoft` | #FFEDD5 | 주의 토스트 아이콘 배경 |
 | `success` / `danger` | #15803D / #DC2626 | 성공 안내 / 오류·연체 |
 | `scrim` | #111827 45% | 바텀시트 딤 |
 

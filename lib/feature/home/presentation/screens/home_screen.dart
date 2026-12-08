@@ -10,6 +10,7 @@ import 'package:rentrella/core/theme/font/app_text_style.dart';
 import 'package:rentrella/core/theme/icon/app_icon.dart';
 import 'package:rentrella/core/theme/shadow/app_shadow.dart';
 import 'package:rentrella/core/widgets/app_banner.dart';
+import 'package:rentrella/core/widgets/app_toast.dart';
 import 'package:rentrella/core/widgets/base/base_scaffold.dart';
 import 'package:rentrella/feature/home/bloc/home_bloc.dart';
 import 'package:rentrella/feature/home/presentation/widgets/home_hero.dart';
@@ -28,10 +29,16 @@ class HomeScreen extends StatelessWidget {
       )..add(const HomeStarted()),
       child: BlocListener<HomeBloc, HomeState>(
         listenWhen: (prev, curr) =>
-            curr.errorMessage != null && prev.errorMessage != curr.errorMessage,
-        listener: (context, state) => ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(state.errorMessage!))),
+            (curr.errorMessage != null &&
+                prev.errorMessage != curr.errorMessage) ||
+            (curr.notice != null && prev.notice != curr.notice),
+        listener: (context, state) => state.errorMessage != null
+            ? AppToast.show(
+                context,
+                state.errorMessage!,
+                type: AppToastType.error,
+              )
+            : AppToast.show(context, state.notice!, type: AppToastType.success),
         child: const _HomeView(),
       ),
     );

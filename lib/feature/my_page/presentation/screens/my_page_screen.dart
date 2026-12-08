@@ -10,6 +10,7 @@ import 'package:rentrella/core/theme/constants/app_size.dart';
 import 'package:rentrella/core/theme/constants/app_spacing.dart';
 import 'package:rentrella/core/theme/font/app_text_style.dart';
 import 'package:rentrella/core/widgets/app_back_bar.dart';
+import 'package:rentrella/core/widgets/app_toast.dart';
 import 'package:rentrella/core/widgets/base/base_scaffold.dart';
 import 'package:rentrella/core/widgets/inputs/app_switch.dart';
 import 'package:rentrella/feature/auth/core/data/repositories/auth_repository.dart';
@@ -41,13 +42,30 @@ class MyPageScreen extends StatelessWidget {
           )..add(const HomeStarted()),
         ),
       ],
-      child: BlocListener<HomeBloc, HomeState>(
-        listenWhen: (prev, curr) =>
-            curr.errorMessage != null && prev.errorMessage != curr.errorMessage,
-        listener: (context, state) => ScaffoldMessenger.of(
+      child: BlocListener<NotificationSettingBloc, NotificationSettingState>(
+        listenWhen: (prev, curr) => prev.allowed != curr.allowed,
+        listener: (context, state) => AppToast.show(
           context,
-        ).showSnackBar(SnackBar(content: Text(state.errorMessage!))),
-        child: const _MyPageView(),
+          state.allowed ? '알림 받기를 켰어요.' : '알림 받기를 껐어요.',
+        ),
+        child: BlocListener<HomeBloc, HomeState>(
+          listenWhen: (prev, curr) =>
+              (curr.errorMessage != null &&
+                  prev.errorMessage != curr.errorMessage) ||
+              (curr.notice != null && prev.notice != curr.notice),
+          listener: (context, state) => state.errorMessage != null
+              ? AppToast.show(
+                  context,
+                  state.errorMessage!,
+                  type: AppToastType.error,
+                )
+              : AppToast.show(
+                  context,
+                  state.notice!,
+                  type: AppToastType.success,
+                ),
+          child: const _MyPageView(),
+        ),
       ),
     );
   }

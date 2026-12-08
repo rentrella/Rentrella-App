@@ -10,6 +10,7 @@ import 'package:rentrella/core/theme/constants/app_radius.dart';
 import 'package:rentrella/core/theme/constants/app_spacing.dart';
 import 'package:rentrella/core/theme/font/app_text_style.dart';
 import 'package:rentrella/core/widgets/app_back_bar.dart';
+import 'package:rentrella/core/widgets/app_toast.dart';
 import 'package:rentrella/core/widgets/base/base_scaffold.dart';
 import 'package:rentrella/core/widgets/buttons/submit_button.dart';
 import 'package:rentrella/feature/inquiry/bloc/inquiry_bloc.dart';
@@ -39,15 +40,14 @@ class _InquiryView extends StatelessWidget {
     return BlocConsumer<InquiryBloc, InquiryState>(
       listenWhen: (prev, curr) => prev.status != curr.status,
       listener: (context, state) {
-        final messenger = ScaffoldMessenger.of(context);
         if (state.status == FormStatus.success) {
-          messenger.showSnackBar(
-            const SnackBar(content: Text('문의를 접수했어요. 확인 후 알림으로 답변드릴게요.')),
-          );
+          AppToast.show(context, '문의가 접수됐어요.', type: AppToastType.success);
           if (context.canPop()) context.pop();
         } else if (state.status == FormStatus.failure) {
-          messenger.showSnackBar(
-            SnackBar(content: Text(state.errorMessage ?? '문의를 접수하지 못했어요.')),
+          AppToast.show(
+            context,
+            state.errorMessage ?? '문의를 접수하지 못했어요.',
+            type: AppToastType.error,
           );
         }
       },

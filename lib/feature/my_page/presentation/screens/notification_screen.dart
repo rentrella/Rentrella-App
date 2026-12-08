@@ -1,0 +1,374 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rentrella/core/enum/notification_status.dart';
+import 'package:rentrella/core/theme/color/app_colors.dart';
+import 'package:rentrella/core/theme/constants/app_radius.dart';
+import 'package:rentrella/core/theme/constants/app_spacing.dart';
+import 'package:rentrella/core/theme/font/app_text_style.dart';
+import 'package:rentrella/core/theme/icon/app_icon.dart';
+import 'package:rentrella/core/theme/constants/app_size.dart';
+import 'package:rentrella/core/utils/date_utils.dart';
+import 'package:rentrella/core/widgets/app_back_bar.dart';
+import 'package:rentrella/core/widgets/base/base_scaffold.dart';
+import 'package:rentrella/feature/my_page/bloc/notification_history/notification_history_bloc.dart';
+import 'package:rentrella/feature/my_page/data/models/notification_model.dart';
+import 'package:rentrella/feature/my_page/presentation/widgets/notification_card.dart';
+
+/// 알림 목록 분류 탭
+enum _Filter {
+  all('전체'),
+  unread('미확인'),
+  rental('대여·반납'),
+  service('서비스');
+
+  const _Filter(this.label);
+
+  final String label;
+
+  bool matches(NotificationModel e) => switch (this) {
+    all => true,
+    unread => !e.read,
+    rental =>
+      e.status == NotificationStatus.returned ||
+          e.status == NotificationStatus.overdue,
+    service =>
+      e.status == NotificationStatus.service ||
+          e.status == NotificationStatus.inquiry,
+  };
+}
+
+/// 알림 (홈 상단 종 버튼에서 진입)
+class NotificationScreen extends StatelessWidget {
+  const NotificationScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) =>
+          NotificationHistoryBloc(notificationRepository: context.read())
+            ..add(const NotificationHistoryStarted()),
+      child: const _NotificationView(),
+    );
+  }
+}
+
+class _NotificationView extends StatefulWidget {
+  const _NotificationView();
+
+  @override
+  State<_NotificationView> createState() => _NotificationViewState();
+}
+
+class _NotificationViewState extends State<_NotificationView> {
+  _Filter _filter = _Filter.all;
+
+  /// 펼쳐 놓은 알림 id
+  int? _expandedId;
+
+  @override
+  Widget build(BuildContext context) {
+    final bloc = context.read<NotificationHistoryBloc>();
+    final state = context.watch<NotificationHistoryBloc>().state;
+    final items = state.items.where(_filter.matches).toList();
+
+    return BaseScaffold(
+      backgroundColor: AppColors.surfaceSub,
+      appBar: const AppBackBar(title: '알림', emphasis: false),
+      body: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          Container(
+            color: AppColors.white,
+            padding: .symmetric(
+              horizontal: AppSpacing.s16,
+              vertical: AppSpacing.s10,
+            ),
+            child: Row(
+              spacing: AppSpacing.s8,
+              children: [
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        const TextSpan(text: '전체 알림 '),
+                        TextSpan(
+                          text: '${state.total}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.text,
+                          ),
+                        ),
+                        const TextSpan(text: '개'),
+                      ],
+                    ),
+                    style: AppTextStyle.micro.copyWith(
+                      fontWeight: FontWeight.w400,
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                ),
+                _OutlineButton(
+                  label: '모두 읽음',
+                  onPressed: state.unread == 0
+                      ? null
+                      : () => bloc.add(
+                          const NotificationHistoryReadAllRequested(),
+                        ),
+                ),
+                _OutlineButton(
+                  label: '읽은 알림 삭제',
+                  onPressed: state.total == 0
+                      ? null
+                      : () => bloc.add(
+                          const NotificationHistoryDeleteReadRequested(),
+                        ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            decoration: const BoxDecoration(
+              color: AppColors.white,
+              border: Border(bottom: BorderSide(color: AppColors.subL_4)),
+            ),
+            padding: .symmetric(horizontal: AppSpacing.s8),
+            child: Row(
+              children: [
+                for (final filter in _Filter.values)
+                  Expanded(
+                    child: _Tab(
+                      label: filter.label,
+                      count: filter == _Filter.unread ? state.unread : 0,
+                      selected: filter == _filter,
+                      onPressed: () => setState(() => _filter = filter),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: items.isEmpty
+                ? Center(
+                    child: Text(
+                      state.status.isLoading ? '' : '알림이 없어요.',
+                      style: AppTextStyle.caption.copyWith(
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  )
+                : ListView.builder(
+                    padding: EdgeInsets.fromLTRB(
+                      AppSpacing.s16,
+                      AppSpacing.s4,
+                      AppSpacing.s16,
+                      AppSpacing.s16,
+                    ),
+                    itemCount: items.length,
+                    itemBuilder: (context, index) {
+                      final item = items[index];
+                      final group = AppDateUtils.formatDayGroup(item.date);
+                      final first =
+                          index == 0 ||
+                          AppDateUtils.formatDayGroup(items[index - 1].date) !=
+                              group;
+
+                      return Column(
+                        crossAxisAlignment: .stretch,
+                        children: [
+                          if (first)
+                            Padding(
+                              padding: .symmetric(
+                                horizontal: AppSpacing.s4,
+                                vertical: AppSpacing.s10,
+                              ),
+                              child: Text(
+                                group,
+                                style: AppTextStyle.micro.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textMuted,
+                                ),
+                              ),
+                            )
+                          else
+                            AppSpacing.s8.gapH,
+                          NotificationCard(
+                            model: item,
+                            expanded: _expandedId == item.id,
+                            onPressed: () => setState(
+                              () => _expandedId = _expandedId == item.id
+                                  ? null
+                                  : item.id,
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+          ),
+          if (state.lastPage > 1)
+            _Pager(
+              page: state.page,
+              lastPage: state.lastPage,
+              onPrev: state.hasPrev
+                  ? () =>
+                        bloc.add(NotificationHistoryPageChanged(state.page - 1))
+                  : null,
+              onNext: state.hasNext
+                  ? () =>
+                        bloc.add(NotificationHistoryPageChanged(state.page + 1))
+                  : null,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OutlineButton extends StatelessWidget {
+  const _OutlineButton({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: .circular(AppRadius.r8),
+        side: const BorderSide(color: AppColors.subL_3),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onPressed,
+        child: Padding(
+          padding: .symmetric(
+            horizontal: AppSpacing.s10,
+            vertical: AppSpacing.s6,
+          ),
+          child: Text(
+            label,
+            style: AppTextStyle.micro.copyWith(
+              fontWeight: FontWeight.w600,
+              height: 1.2,
+              color: onPressed == null ? AppColors.subL_2 : AppColors.subD_2,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Tab extends StatelessWidget {
+  const _Tab({
+    required this.label,
+    required this.count,
+    required this.selected,
+    required this.onPressed,
+  });
+
+  final String label;
+
+  /// 0보다 크면 이름 옆에 빨간 숫자로 표시
+  final int count;
+  final bool selected;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        onTap: onPressed,
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                width: 2,
+                color: selected ? AppColors.text : Colors.transparent,
+              ),
+            ),
+          ),
+          padding: .symmetric(vertical: AppSpacing.s12),
+          child: Row(
+            mainAxisAlignment: .center,
+            spacing: 5,
+            children: [
+              Text(
+                label,
+                style: AppTextStyle.label.copyWith(
+                  height: 1.2,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                  color: selected ? AppColors.text : AppColors.subL_1,
+                ),
+              ),
+              if (count > 0)
+                Text(
+                  '$count',
+                  style: AppTextStyle.micro.copyWith(
+                    fontWeight: FontWeight.w600,
+                    height: 1.2,
+                    color: AppColors.danger,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 이전·다음 페이지 이동
+class _Pager extends StatelessWidget {
+  const _Pager({
+    required this.page,
+    required this.lastPage,
+    required this.onPrev,
+    required this.onNext,
+  });
+
+  final int page;
+  final int lastPage;
+  final VoidCallback? onPrev;
+  final VoidCallback? onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppColors.white,
+        border: Border(top: BorderSide(color: AppColors.subL_4)),
+      ),
+      padding: .symmetric(vertical: AppSpacing.s4),
+      child: Row(
+        mainAxisAlignment: .center,
+        spacing: AppSpacing.s8,
+        children: [
+          IconButton(
+            tooltip: '이전 페이지',
+            onPressed: onPrev,
+            icon: AppIcon.arrowBack.icon(
+              size: AppSize.s16,
+              color: onPrev == null ? AppColors.subL_2 : AppColors.text,
+            ),
+          ),
+          Text(
+            '$page / $lastPage',
+            style: AppTextStyle.caption.copyWith(fontWeight: FontWeight.w600),
+          ),
+          IconButton(
+            tooltip: '다음 페이지',
+            onPressed: onNext,
+            icon: AppIcon.arrowForward.icon(
+              size: AppSize.s16,
+              color: onNext == null ? AppColors.subL_2 : AppColors.text,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

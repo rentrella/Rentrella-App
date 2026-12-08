@@ -1,0 +1,156 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:rentrella/core/enum/umbrella_status.dart';
+import 'package:rentrella/core/theme/color/app_colors.dart';
+import 'package:rentrella/core/theme/constants/app_radius.dart';
+import 'package:rentrella/core/theme/constants/app_size.dart';
+import 'package:rentrella/core/theme/constants/app_spacing.dart';
+import 'package:rentrella/core/theme/font/app_text_style.dart';
+import 'package:rentrella/core/widgets/buttons/primary_button.dart';
+import 'package:rentrella/core/widgets/umbrella/umbrella_status_chip.dart';
+import 'package:rentrella/core/widgets/umbrella/umbrella_status_icon.dart';
+import 'package:rentrella/feature/my_page/presentation/widgets/section_card.dart';
+
+/// 마이페이지 "현재 상태" 카드
+///
+/// [status]는 나의 상태: `ready`, `rentingByMe`, `overdueByMe`, `unavailable`.
+class MyStateCard extends StatelessWidget {
+  const MyStateCard({
+    super.key,
+    required this.status,
+    required this.availableCount,
+    required this.total,
+    this.umbrellaId,
+    this.onBorrow,
+    this.onReturn,
+  });
+
+  final UmbrellaStatus status;
+  final int availableCount;
+  final int total;
+
+  /// 내가 대여 중인 우산 번호
+  final int? umbrellaId;
+
+  /// "우산 대여하기"를 눌렀을 때 (우산 목록으로 이동)
+  final VoidCallback? onBorrow;
+  final VoidCallback? onReturn;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = '우산 #${NumberFormat('00').format(umbrellaId ?? 0)}';
+    final (title, description) = switch (status) {
+      UmbrellaStatus.rentingByMe => (
+        '$name 대여 중',
+        '남은 대여 기간에 맞춰 제시간에 반납해 주세요.',
+      ),
+      UmbrellaStatus.overdueByMe => ('$name 연체 중', '연체 기간에 따라 패널티가 부과될 예정이에요.'),
+      UmbrellaStatus.ready => ('우산 대여가 가능해요!', '대여하면 반납까지 남은 기간을 알려드릴게요.'),
+      _ => ('대여 가능한 우산이 없어요', '지금은 우산을 대여할 수 없어요.'),
+    };
+
+    return SectionCard(
+      padding: .symmetric(horizontal: AppSpacing.s24, vertical: AppSpacing.s20),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '현재 상태',
+                  style: AppTextStyle.body.copyWith(
+                    fontWeight: FontWeight.w700,
+                    height: 1.2,
+                  ),
+                ),
+              ),
+              UmbrellaStatusChip.fromStatus(status),
+            ],
+          ),
+          AppSpacing.s16.gapH,
+          Row(
+            spacing: AppSpacing.s12,
+            children: [
+              UmbrellaStatusIcon.fromStatus(
+                status,
+                size: AppSize.s24,
+                pad: AppSpacing.s10,
+                radius: AppRadius.r14,
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: .start,
+                  spacing: AppSpacing.s2,
+                  children: [
+                    Text(title, style: AppTextStyle.headline),
+                    Text(
+                      description,
+                      style: AppTextStyle.micro.copyWith(
+                        fontWeight: FontWeight.w400,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          AppSpacing.s12.gapH,
+          // TODO 서버가 대여 시작·반납 기한을 내려주면 대여·연체 중일 때 기간 줄로 바꾼다.
+          _InfoRow(label: '대여 가능 우산', value: '$availableCount개'),
+          _InfoRow(label: '전체 우산', value: '$total개'),
+          AppSpacing.s12.gapH,
+          switch (status) {
+            UmbrellaStatus.rentingByMe => PrimaryButton.large(
+              label: '반납하기',
+              background: AppColors.g_2,
+              onPressed: onReturn,
+            ),
+            UmbrellaStatus.overdueByMe => PrimaryButton.large(
+              label: '반납하기',
+              background: AppColors.r_2,
+              onPressed: onReturn,
+            ),
+            UmbrellaStatus.ready => PrimaryButton.large(
+              label: '우산 대여하기',
+              onPressed: onBorrow,
+            ),
+            _ => const PrimaryButton.large(label: '우산 대여하기', onPressed: null),
+          },
+        ],
+      ),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: AppColors.subL_4)),
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 11),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: AppTextStyle.micro.copyWith(color: AppColors.textMuted),
+            ),
+          ),
+          Text(
+            value,
+            style: AppTextStyle.caption.copyWith(fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
+    );
+  }
+}

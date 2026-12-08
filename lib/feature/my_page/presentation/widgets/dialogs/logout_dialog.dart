@@ -18,11 +18,14 @@ class LogoutDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppDialog(
-      title: Text('로그아웃 하기', style: AppTextStyle.title2),
+      title: Text('로그아웃 하기', style: AppTextStyle.title1),
       children: [
         Text(
           'Rentrella 계정을 로그아웃 하시겠어요?',
-          style: AppTextStyle.content2.copyWith(color: AppColors.subL_1),
+          style: AppTextStyle.micro.copyWith(
+            fontWeight: FontWeight.w400,
+            color: AppColors.textMuted,
+          ),
         ),
         Row(
           spacing: AppSpacing.s10,
@@ -34,7 +37,8 @@ class LogoutDialog extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: SubmitButton(
+              child: SubmitButton.small(
+                color: AppColors.danger,
                 title: '로그아웃',
                 onPressed: () {
                   Navigator.of(context).pop();

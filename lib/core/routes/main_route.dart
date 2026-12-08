@@ -2,9 +2,10 @@ import 'package:go_router/go_router.dart';
 import 'package:rentrella/feature/home/presentation/screens/home_screen.dart';
 
 import 'package:rentrella/feature/inquiry/presentation/screens/inquiry_screen.dart';
+import 'package:rentrella/feature/my_page/presentation/screens/my_page_screen.dart';
+import 'package:rentrella/feature/my_page/presentation/screens/notification_screen.dart';
 
 import 'app_route.dart';
-import 'my_page_route.dart';
 
 class MainRoute extends GoRoute {
   MainRoute()
@@ -29,7 +30,16 @@ class MainRoute extends GoRoute {
             builder: (context, state) => const InquiryScreen(),
           ),
 
-          MyPageRoute(),
+          GoRoute(
+            path: AppRoutes.accountAndSetting.path,
+            name: AppRoutes.accountAndSetting.name,
+            builder: (context, state) => const MyPageScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.notificationHistory.path,
+            name: AppRoutes.notificationHistory.name,
+            builder: (context, state) => const NotificationScreen(),
+          ),
         ],
       );
 }

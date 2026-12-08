@@ -67,6 +67,7 @@ AppTextField(
 ```dart
 SubmitButton(title: '로그인', onPressed: _validate)
 SubmitButton(title: '확인', onPressed: null)  // 비활성
+SubmitButton.small(title: '로그아웃', color: AppColors.danger, onPressed: _logout)  // 다이얼로그용 (12/700 · 모서리 8)
 ```
 
 - `onPressed != null` → 파란 그라데이션(`actionGradientStart` → `action`) + `AppShadow.submit`
@@ -147,7 +148,7 @@ AppDialog.show(context, AppDialog(
 ```
 
 - `padding` 기본 24, `spacing` 기본 16
-- 구현체: `BorrowDialog`(home, 우산 대여 확인), `NotificationSettingDialog`·`LogoutDialog`(my_page)
+- 구현체: `BorrowDialog`(home, 우산 대여 확인), `LogoutDialog`(my_page). 다이얼로그 안 버튼은 `SubElevatedButton` + `SubmitButton.small`
 
 ---
 

@@ -67,6 +67,11 @@ class ApiUmbrellaRepository implements UmbrellaRepository {
     return UmbrellaModel(id: id, status: UmbrellaStatus.ready);
   }
 
+  // TODO 서버에 잠금요청·잠금해제 API가 생기면 연결한다.
+  @override
+  Future<MyRentalModel> setLocked(int id, {required bool locked}) =>
+      throw const ApiException('우산 잠금 기능은 아직 준비 중이에요.');
+
   /// 대여·반납 명령 — 응답 `{status, msg}`의 status가 success가 아니면 실패
   Future<void> _command(String path, int deviceId) => guardApi(() async {
     final res = await _dio.post<Map<String, dynamic>>(

@@ -18,4 +18,7 @@ abstract interface class UmbrellaRepository {
 
   /// 반납 후 변경된 우산을 반환한다.
   Future<UmbrellaModel> returnUmbrella(int id);
+
+  /// 대여 중인 우산을 잠그거나([locked] true) 잠금을 푼 뒤, 바뀐 내 대여 현황을 반환한다.
+  Future<MyRentalModel> setLocked(int id, {required bool locked});
 }

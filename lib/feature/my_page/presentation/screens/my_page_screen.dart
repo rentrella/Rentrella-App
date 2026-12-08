@@ -114,6 +114,12 @@ class _MyPageView extends StatelessWidget {
               onReturn: myId == null
                   ? null
                   : () => homeBloc.add(HomeUmbrellaReturned(myId)),
+              locked: home.myRental.locked,
+              onLockChanged: myId == null
+                  ? null
+                  : (locked) => homeBloc.add(
+                      HomeUmbrellaLockChanged(myId, locked: locked),
+                    ),
             ),
             SectionCard(
               padding: .symmetric(horizontal: AppSpacing.s20),

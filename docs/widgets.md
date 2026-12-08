@@ -67,7 +67,7 @@ AppTextField(
 ```dart
 SubmitButton(title: '로그인', onPressed: _validate)
 SubmitButton(title: '확인', onPressed: null)  // 비활성
-SubmitButton.small(title: '로그아웃', color: AppColors.danger, onPressed: _logout)  // 다이얼로그용 (12/700 · 모서리 8)
+SubmitButton.small(title: '로그아웃', color: AppColors.danger, onPressed: _logout)  // 다이얼로그용 (14/700 · 모서리 8 · 세로 14)
 ```
 
 - `onPressed != null` → 파란 그라데이션(`actionGradientStart` → `action`) + `AppShadow.submit`

@@ -32,6 +32,7 @@ class HomeHero extends StatelessWidget {
     required this.status,
     this.umbrellaId,
     this.onReturn,
+    this.stretch = 0,
   });
 
   /// null이면 날씨 줄을 숨기고 기본(비) 배경을 쓴다.
@@ -44,6 +45,10 @@ class HomeHero extends StatelessWidget {
   final int? umbrellaId;
   final VoidCallback? onReturn;
 
+  /// 맨 위에서 더 당겼을 때 늘어나는 높이. 놓으면 0으로 돌아온다.
+  final double stretch;
+
+  /// 기본 높이 (늘어나지 않았을 때)
   static double get height => 288.r;
 
   @override
@@ -51,7 +56,7 @@ class HomeHero extends StatelessWidget {
     const white = AppColors.white;
 
     return SizedBox(
-      height: height,
+      height: height + stretch,
       child: Stack(
         fit: StackFit.expand,
         children: [

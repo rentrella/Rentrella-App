@@ -105,18 +105,39 @@ class _HomeViewState extends State<_HomeView> {
         children: [
           CustomScrollView(
             controller: _scroll,
+            // 안드로이드에서도 당김 효과가 나도록 튕기는 스크롤을 쓴다.
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
             slivers: [
-              SliverToBoxAdapter(
-                child: HomeHero(
-                  weather: state.weather,
-                  availableCount: state.availableCount,
-                  total: state.total,
-                  status: myStatus,
-                  umbrellaId: myId,
-                  onReturn: myId == null
-                      ? null
-                      : () => bloc.add(HomeUmbrellaReturned(myId)),
-                ),
+              // 맨 위에서 더 당기면 날씨 영역이 늘어났다가 놓으면 돌아온다.
+              SliverLayoutBuilder(
+                builder: (context, constraints) {
+                  final stretch = constraints.overlap < 0
+                      ? -constraints.overlap
+                      : 0.0;
+                  return SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: HomeHero.height,
+                      child: OverflowBox(
+                        alignment: Alignment.bottomCenter,
+                        minHeight: HomeHero.height + stretch,
+                        maxHeight: HomeHero.height + stretch,
+                        child: HomeHero(
+                          weather: state.weather,
+                          availableCount: state.availableCount,
+                          total: state.total,
+                          status: myStatus,
+                          umbrellaId: myId,
+                          onReturn: myId == null
+                              ? null
+                              : () => bloc.add(HomeUmbrellaReturned(myId)),
+                          stretch: stretch,
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
 
               PinnedHeaderSliver(
@@ -213,6 +234,7 @@ class _HeaderActions extends StatelessWidget {
         ),
         HomeIconButton(
           icon: .personOutline,
+          iconSize: AppSize.s18,
           label: '마이페이지',
           // 마이페이지에서 반납했을 수 있으니 돌아오면 다시 불러온다.
           onPressed: () async {

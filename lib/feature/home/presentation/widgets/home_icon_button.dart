@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:rentrella/core/theme/color/app_colors.dart';
 import 'package:rentrella/core/theme/constants/app_size.dart';
-import 'package:rentrella/core/theme/constants/app_spacing.dart';
 import 'package:rentrella/core/theme/icon/app_icon.dart';
 import 'package:rentrella/core/theme/shadow/app_shadow.dart';
 import 'package:rentrella/core/widgets/base/app_base_button.dart';
@@ -12,6 +11,7 @@ class HomeIconButton extends StatelessWidget {
     required this.onPressed,
     required this.icon,
     required this.label,
+    this.iconSize,
   });
 
   final VoidCallback onPressed;
@@ -19,6 +19,9 @@ class HomeIconButton extends StatelessWidget {
 
   /// 화면 읽기 프로그램이 읽는 이름 (예: 알림)
   final String label;
+
+  /// 아이콘 크기 (기본 16)
+  final double? iconSize;
 
   @override
   Widget build(BuildContext context) {
@@ -37,9 +40,11 @@ class HomeIconButton extends StatelessWidget {
         child: AppBaseButton(
           onPressed: onPressed,
           radius: 99,
-          child: Padding(
-            padding: .all(AppSpacing.s8),
-            child: icon.icon(size: AppSize.s16, color: AppColors.black),
+          child: Center(
+            child: icon.icon(
+              size: iconSize ?? AppSize.s16,
+              color: AppColors.subD_2,
+            ),
           ),
         ),
       ),

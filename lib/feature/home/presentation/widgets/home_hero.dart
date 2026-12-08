@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
@@ -71,27 +69,28 @@ class HomeHero extends StatelessWidget {
           // 밝은 날씨 배경(눈·맑음·흐림)에서도 흰 글자가 읽히도록 파란 막을 덮는다.
           if (weather != null && weather!.status != WeatherStatus.rainy)
             const ColoredBox(color: Color(0x664A87C7)),
-          // 아래쪽이 흰 배경으로 자연스럽게 이어지도록 흐리게 덮는다.
+          // 아래쪽이 흰 배경으로 자연스럽게 이어지도록 서서히 희게 덮는다.
+          // 흐림 효과(BackdropFilter)는 시작 지점에 가로선이 생겨 쓰지 않는다.
+          // 맨 아래는 완전히 희게 끝나 아래 머리글과의 경계가 보이지 않는다.
           Positioned(
             left: 0,
             right: 0,
             bottom: 0,
-            height: 36.r,
-            child: ClipRect(
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        white.withValues(alpha: 0),
-                        white.withValues(alpha: 0.7),
-                        white,
-                      ],
-                      stops: const [0, 0.55, 1],
-                    ),
+            height: 56.r,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      white.withValues(alpha: 0),
+                      white.withValues(alpha: 0.12),
+                      white.withValues(alpha: 0.45),
+                      white.withValues(alpha: 0.85),
+                      white,
+                    ],
+                    stops: const [0, 0.3, 0.6, 0.85, 0.96],
                   ),
                 ),
               ),

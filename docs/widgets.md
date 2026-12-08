@@ -147,7 +147,8 @@ AppDialog.show(context, AppDialog(
 ));
 ```
 
-- `padding` 기본 24, `spacing` 기본 16
+- `padding` 기본 24
+- 간격: 제목과 첫 본문 10, 본문 요소 사이 `spacing`(기본 12), 마지막 요소(버튼 줄) 앞 24
 - 구현체: `BorrowDialog`(home, 우산 대여 확인), `LogoutDialog`(my_page). 다이얼로그 안 버튼은 `SubElevatedButton` + `SubmitButton.small`
 
 ---

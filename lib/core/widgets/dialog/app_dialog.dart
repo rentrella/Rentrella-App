@@ -22,6 +22,8 @@ class AppDialog extends StatelessWidget {
   final Widget title;
   final List<Widget> children;
   final EdgeInsets? padding;
+
+  /// 본문 요소 사이 간격 (기본 12)
   final double? spacing;
 
   static double get _width => 360.r;
@@ -52,7 +54,8 @@ class AppDialog extends StatelessWidget {
         child: Column(
           mainAxisSize: .min,
           crossAxisAlignment: .stretch,
-          spacing: spacing ?? AppSpacing.s16,
+          // 간격으로 묶음을 나눈다: 제목과 본문은 가깝게(10),
+          // 본문끼리는 12, 맨 아래 버튼 줄은 한 단계 띄운다(24).
           children: [
             Row(
               crossAxisAlignment: .start,
@@ -70,7 +73,15 @@ class AppDialog extends StatelessWidget {
                 _CloseButton(onPressed: () => Navigator.of(context).pop()),
               ],
             ),
-            ...children,
+            for (final (index, child) in children.indexed) ...[
+              if (index == 0)
+                AppSpacing.s10.gapH
+              else if (index == children.length - 1)
+                AppSpacing.s24.gapH
+              else
+                (spacing ?? AppSpacing.s12).gapH,
+              child,
+            ],
           ],
         ),
       ),

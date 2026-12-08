@@ -132,3 +132,9 @@ AppIcon.lock.icon(size: AppSize.s16, color: AppColors.primary)
 
 아이콘 목록: `email`, `lock`, `key`, `visibility`, `visibilityOff`, `person`, `arrowBack`, `close`, `bell` 등
 전체 목록: `theme/icon/app_icon.dart` 참고
+
+## 앱(런처) 아이콘
+
+- 원본은 `assets/icons/app_icon.svg`, 여기서 뽑은 1024px PNG가 `assets/app_icon/`에 있다 (앱 번들에는 포함되지 않음).
+- Android 8 이상은 적응형 아이콘(배경 `#5DAEEA` + 우산 전경), 그 이하는 둥근 사각형 PNG, iOS는 꽉 찬 사각형 PNG를 쓴다.
+- 아이콘이 바뀌면 `assets/app_icon/`의 PNG를 바꾼 뒤 `python tool/generate_app_icons.py`로 크기별 파일을 다시 만든다.

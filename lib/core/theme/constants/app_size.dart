@@ -11,7 +11,11 @@ class AppSize {
 
   static double get s8 => 8.r;
 
+  static double get s10 => 10.r;
+
   static double get s12 => 12.r;
+
+  static double get s14 => 14.r;
 
   static double get s16 => 16.r;
 
@@ -19,7 +23,11 @@ class AppSize {
 
   static double get s20 => 20.r;
 
+  static double get s22 => 22.r;
+
   static double get s24 => 24.r;
+
+  static double get s26 => 26.r;
 
   static double get s28 => 28.r;
 
@@ -44,6 +52,8 @@ class AppSize {
   static double get s64 => 64.r;
 
   static double get s68 => 68.r;
+
+  static double get s72 => 72.r;
 
   static double get s80 => 80.r;
 

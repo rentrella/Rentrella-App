@@ -58,6 +58,7 @@ class AppColors {
   static const surfaceSub = Color(0xffF3F6FB); // 정보 박스·알림 목록 배경
   static const fieldFill = Color(0xffF7FAFD); // 여러 줄 입력칸 배경
   static const chipBlue = Color(0xffE8F3FD); // 학번 칩 배경
+  static const warningSoft = Color(0xffFFEDD5); // 주의 토스트 아이콘 배경
   static const cardBorder = Color(0xffE3EAF3); // 알림 카드 테두리
   static const success = g_1; // 성공 안내 문구
   static const danger = r_2; // 오류·연체

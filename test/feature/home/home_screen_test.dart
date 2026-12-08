@@ -45,6 +45,6 @@ void main() {
 
     // 접수 후 홈으로 돌아온다.
     expect(find.text('우산 목록'), findsOneWidget);
-    expect(find.textContaining('문의를 접수했어요'), findsOneWidget);
+    expect(find.text('문의가 접수됐어요.'), findsOneWidget);
   });
 }

@@ -12,6 +12,7 @@ import 'package:rentrella/core/theme/font/app_text_style.dart';
 import 'package:rentrella/core/theme/icon/app_icon.dart';
 import 'package:rentrella/core/widgets/app_back_bar.dart';
 import 'package:rentrella/core/widgets/app_text_field.dart';
+import 'package:rentrella/core/widgets/app_toast.dart';
 import 'package:rentrella/feature/auth/core/auth_validators.dart';
 import 'package:rentrella/feature/auth/core/widgets/auth_action_button.dart';
 import 'package:rentrella/feature/auth/core/widgets/auth_form_layout.dart';
@@ -27,7 +28,13 @@ class PasswordChangeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => PasswordChangeBloc(authRepository: context.read()),
-      child: const _PasswordChangeView(),
+      child: BlocListener<PasswordChangeBloc, PasswordChangeState>(
+        listenWhen: (prev, curr) =>
+            curr.codeRequestCount > prev.codeRequestCount,
+        listener: (context, state) =>
+            AppToast.show(context, '인증 코드를 보냈어요.', type: AppToastType.success),
+        child: const _PasswordChangeView(),
+      ),
     );
   }
 }
@@ -51,7 +58,10 @@ class _PasswordChangeView extends StatelessWidget {
     return BlocConsumer<PasswordChangeBloc, PasswordChangeState>(
       listenWhen: (prev, curr) => prev.status != curr.status,
       listener: (context, state) {
-        if (state.status == FormStatus.success) _leave(context);
+        if (state.status == FormStatus.success) {
+          AppToast.show(context, '비밀번호를 바꿨어요.', type: AppToastType.success);
+          _leave(context);
+        }
       },
       builder: (context, state) {
         final appBar = AppBackBar(

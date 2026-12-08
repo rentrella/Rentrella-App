@@ -19,11 +19,18 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   }) : super(const HomeState()) {
     on<HomeStarted>(_onStarted);
     on<HomeUmbrellaBorrowed>(
-      (e, emit) => _replace(emit, () => _umbrellaRepository.borrow(e.id)),
+      (e, emit) => _replace(
+        emit,
+        () => _umbrellaRepository.borrow(e.id),
+        notice: '우산을 대여했어요.',
+      ),
     );
     on<HomeUmbrellaReturned>(
-      (e, emit) =>
-          _replace(emit, () => _umbrellaRepository.returnUmbrella(e.id)),
+      (e, emit) => _replace(
+        emit,
+        () => _umbrellaRepository.returnUmbrella(e.id),
+        notice: '우산을 반납했어요.',
+      ),
     );
   }
 
@@ -59,9 +66,10 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   /// 대여/반납 결과로 받은 우산을 목록에서 교체하고 개수·내 대여를 다시 조회
   Future<void> _replace(
     Emitter<HomeState> emit,
-    Future<UmbrellaModel> Function() request,
-  ) async {
-    emit(state.copyWith(errorMessage: () => null));
+    Future<UmbrellaModel> Function() request, {
+    required String notice,
+  }) async {
+    emit(state.copyWith(errorMessage: () => null, notice: () => null));
     try {
       final updated = await request();
       final availableCount = await _umbrellaRepository.fetchAvailableCount();
@@ -73,6 +81,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           ],
           availableCount: availableCount,
           myRental: myRental,
+          notice: () => notice,
         ),
       );
     } on ApiException catch (e) {

@@ -205,6 +205,32 @@ AppSwitch(value: on, onChanged: (v) {}, semanticLabel: '알림 받기')
 
 ---
 
+## AppToast
+
+위치: `core/widgets/app_toast.dart`
+
+화면 위쪽(상단 바 아래)에 3초 동안 떴다 사라지는 안내 메시지. 디자인 시스템의 "Toast · 상태별"과 같은 모양이며, 스낵바(`ScaffoldMessenger`) 대신 쓴다.
+
+```dart
+AppToast.show(context, '우산을 대여했어요.', type: AppToastType.success);
+AppToast.show(context, e.message, type: AppToastType.error);
+AppToast.show(context, '알림 받기를 켰어요.'); // 기본 info
+```
+
+| type | 용도 | 색 |
+|------|------|----|
+| `error` | 요청 실패 | `danger` / `r_3` |
+| `success` | 완료 (대여, 반납, 문의 접수, 인증 코드 발송) | `success` / `g_3` |
+| `info` | 안내 (설정 변경) | `action` / `chipBlue` |
+| `warning` | 주의 (반납 기한, 연체) | `o_2` / `warningSoft` |
+
+- 흰 배경 · 모서리 10 · 36px 원 아이콘 · 14/600 문구 · 종류 색 그림자
+- 새 토스트를 띄우면 떠 있던 토스트는 바로 사라진다.
+- BLoC 결과는 `BlocListener`에서 띄운다. (예: `HomeState.notice`, `errorMessage`)
+- 인증 화면의 입력 검증 에러는 토스트가 아니라 칸 아래에 표시한다.
+
+---
+
 ## 위젯 추가 기준
 
 - 2개 이상의 화면에서 동일한 UI가 반복되면 `core/widgets/`로 추출

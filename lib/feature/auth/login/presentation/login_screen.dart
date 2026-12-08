@@ -9,6 +9,7 @@ import 'package:rentrella/core/theme/constants/app_spacing.dart';
 import 'package:rentrella/core/theme/font/app_text_style.dart';
 import 'package:rentrella/core/theme/icon/app_icon.dart';
 import 'package:rentrella/core/widgets/app_text_field.dart';
+import 'package:rentrella/core/widgets/app_toast.dart';
 import 'package:rentrella/core/widgets/inputs/app_check_box.dart';
 import 'package:rentrella/feature/auth/core/auth_validators.dart';
 import 'package:rentrella/feature/auth/core/widgets/auth_form_layout.dart';
@@ -35,16 +36,19 @@ class _LoginView extends StatelessWidget {
     final bloc = context.read<LoginBloc>();
 
     return BlocConsumer<LoginBloc, LoginState>(
-      listenWhen: (prev, curr) => prev.status != curr.status,
+      listenWhen: (prev, curr) =>
+          prev.status != curr.status || prev.bannerError != curr.bannerError,
       listener: (context, state) {
         if (state.status == FormStatus.success) {
           context.goNamed(AppRoutes.home.name);
+        } else if (state.bannerError != null) {
+          // 서버 오류는 토스트로 알린다.
+          AppToast.show(context, state.bannerError!, type: AppToastType.error);
         }
       },
       builder: (context, state) => AuthFormLayout(
         title: '로그인',
         subtitle: '학교 계정으로 우산을 빌리고 반납해요.',
-        bannerError: state.bannerError,
         submitLabel: '로그인',
         onSubmit: state.canSubmit
             ? () => bloc.add(const LoginSubmitted())

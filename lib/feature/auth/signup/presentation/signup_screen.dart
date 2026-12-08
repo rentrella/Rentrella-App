@@ -8,6 +8,7 @@ import 'package:rentrella/core/theme/constants/app_spacing.dart';
 import 'package:rentrella/core/theme/icon/app_icon.dart';
 import 'package:rentrella/core/widgets/app_back_bar.dart';
 import 'package:rentrella/core/widgets/app_text_field.dart';
+import 'package:rentrella/core/widgets/app_toast.dart';
 import 'package:rentrella/feature/auth/core/auth_validators.dart';
 import 'package:rentrella/feature/auth/core/widgets/auth_action_button.dart';
 import 'package:rentrella/feature/auth/core/widgets/auth_form_layout.dart';
@@ -38,9 +39,16 @@ class _SignupView extends StatelessWidget {
     void toLogin() => context.goNamed(AppRoutes.login.name);
 
     return BlocConsumer<SignupBloc, SignupState>(
-      listenWhen: (prev, curr) => prev.status != curr.status,
+      listenWhen: (prev, curr) =>
+          prev.status != curr.status || prev.bannerError != curr.bannerError,
       listener: (context, state) {
-        if (state.status == FormStatus.success) toLogin();
+        if (state.status == FormStatus.success) {
+          AppToast.show(context, '회원가입이 완료됐어요.', type: AppToastType.success);
+          toLogin();
+        } else if (state.bannerError != null) {
+          // 서버 오류와 약관 미동의는 토스트로 알린다.
+          AppToast.show(context, state.bannerError!, type: AppToastType.error);
+        }
       },
       builder: (context, state) {
         final passwordsMatch =
@@ -51,7 +59,6 @@ class _SignupView extends StatelessWidget {
           appBar: AppBackBar(onBack: toLogin),
           title: '회원가입',
           subtitle: '학교 이메일로 1분이면 가입할 수 있어요.',
-          bannerError: state.bannerError,
           submitLabel: '가입하기',
           onSubmit: state.canSubmit
               ? () => bloc.add(const SignupSubmitted())

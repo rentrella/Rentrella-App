@@ -153,19 +153,6 @@ AppDialog.show(context, AppDialog(
 
 ---
 
-## AppErrorBanner
-
-하단 버튼 영역 바로 위에 붙는 에러 배너 (`Error | 메시지`). `message`가 null이면 접힌다.
-
-```dart
-AppErrorBanner(message: _bannerErr),
-Material(child: SubmitButton(...)),
-```
-
-인증 화면에서는 서버 에러(`ApiException.message`)에만 쓴다. 입력 검증 에러는 `AppTextField(error:)`로 칸 아래에 표시한다.
-
----
-
 ## AppChip / AppIconBox
 
 상태 라벨 칩과 색 배경 아이콘 박스. `UmbrellaStatusChip`·`UmbrellaStatusIcon`, `NotificationCard`가 내부적으로 사용한다.
@@ -199,7 +186,7 @@ AppSwitch(value: on, onChanged: (v) {}, semanticLabel: '알림 받기')
 
 위치: `feature/auth/core/widgets/`
 
-- `AuthFormLayout` — 인증 화면 공통 틀. `appBar`(기본 `AppBanner`, 뒤로 가기가 필요하면 `AppBackBar`), `step`(예: `'1 / 2 · 이메일 인증'`), `title`, `subtitle`, `fields`, `submitLabel`, `onSubmit`(null이면 비활성), `footerText`·`footerAction`·`onFooterAction`, `bannerError`
+- `AuthFormLayout` — 인증 화면 공통 틀. `appBar`(기본 `AppBanner`, 뒤로 가기가 필요하면 `AppBackBar`), `step`(예: `'1 / 2 · 이메일 인증'`), `title`, `subtitle`, `fields`, `submitLabel`, `onSubmit`(null이면 비활성), `footerText`·`footerAction`·`onFooterAction`. 서버 오류는 화면에서 `AppToast`(error)로 알린다
 - `AuthActionButton` — 필드 오른쪽 보조 버튼 (인증번호 받기·다시 받기)
 - `PasswordTextField` — 보기/숨기기 토글을 내부 상태로 가진 비밀번호 필드 (`onChanged` 지원)
 - `PasswordStrengthBar(password:)` — 비밀번호 칸 아래 강도 막대 3칸과 안내 한 줄. 강도 계산은 `SecurityLevel.of`

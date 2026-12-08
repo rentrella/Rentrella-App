@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rentrella/core/routes/app_route.dart';
-import 'package:rentrella/core/widgets/dialog/inquiry_dialog.dart';
 import 'package:rentrella/feature/my_page/presentation/widgets/dialogs/logout_dialog.dart';
 import 'package:rentrella/feature/my_page/presentation/widgets/dialogs/notification_setting_dialog.dart';
 import 'package:rentrella/core/theme/color/app_colors.dart';
@@ -64,7 +63,8 @@ class _AccountAndSettingView extends StatelessWidget {
                     MyPageButtonTile(
                       icon: .bubbleChatNew,
                       label: '문의하기',
-                      onPressed: () => InquiryDialog.show(context),
+                      onPressed: () =>
+                          context.pushNamed(AppRoutes.inquiry.name),
                     ),
                     MyPageButtonTile(
                       icon: .bell,

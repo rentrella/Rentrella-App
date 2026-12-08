@@ -25,30 +25,39 @@ class BorrowDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final subStyle = AppTextStyle.caption3.copyWith(color: AppColors.subL_1);
-
     return AppDialog(
       title: Text('우산 대여하기', style: AppTextStyle.title1),
       children: [
         Column(
           crossAxisAlignment: .start,
-          spacing: AppSpacing.s8,
+          spacing: AppSpacing.s4,
           children: [
-            Row(
-              crossAxisAlignment: .end,
-              spacing: AppSpacing.s10,
-              children: [
-                Text(
-                  umbrella,
-                  style: AppTextStyle.title3.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.bold,
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: umbrella,
+                    style: AppTextStyle.title3.copyWith(
+                      fontSize: AppTextStyle.title3.fontSize! * 0.9,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.primary,
+                    ),
                   ),
-                ),
-                Text('를 대여하시겠어요?', style: subStyle),
-              ],
+                  const TextSpan(text: ' 를 대여하시겠어요?'),
+                ],
+              ),
+              style: AppTextStyle.micro.copyWith(
+                color: AppColors.textSub,
+                fontWeight: FontWeight.w400,
+              ),
             ),
-            Text('분실 시 변상 책임이 있습니다.', style: subStyle),
+            Text(
+              '분실 시 변상 책임이 있습니다.',
+              style: AppTextStyle.micro.copyWith(
+                color: AppColors.textMuted,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
           ],
         ),
         Row(

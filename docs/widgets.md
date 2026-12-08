@@ -147,7 +147,7 @@ AppDialog.show(context, AppDialog(
 ```
 
 - `padding` 기본 24, `spacing` 기본 16
-- 구현체: `InquiryDialog`(core, 문의하기 — 홈·마이페이지 공용), `BorrowDialog`(home, 우산 대여 확인), `NotificationSettingDialog`·`LogoutDialog`(my_page)
+- 구현체: `BorrowDialog`(home, 우산 대여 확인), `NotificationSettingDialog`·`LogoutDialog`(my_page)
 
 ---
 

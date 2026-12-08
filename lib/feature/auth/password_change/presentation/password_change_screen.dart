@@ -56,11 +56,15 @@ class _PasswordChangeView extends StatelessWidget {
     final bloc = context.read<PasswordChangeBloc>();
 
     return BlocConsumer<PasswordChangeBloc, PasswordChangeState>(
-      listenWhen: (prev, curr) => prev.status != curr.status,
+      listenWhen: (prev, curr) =>
+          prev.status != curr.status || prev.bannerError != curr.bannerError,
       listener: (context, state) {
         if (state.status == FormStatus.success) {
           AppToast.show(context, '비밀번호를 바꿨어요.', type: AppToastType.success);
           _leave(context);
+        } else if (state.bannerError != null) {
+          // 서버 오류는 토스트로 알린다.
+          AppToast.show(context, state.bannerError!, type: AppToastType.error);
         }
       },
       builder: (context, state) {
@@ -79,7 +83,6 @@ class _PasswordChangeView extends StatelessWidget {
             appBar: appBar,
             step: '2 / 2 · 새 비밀번호',
             title: '새 비밀번호를\n만들어 주세요',
-            bannerError: state.bannerError,
             submitLabel: '비밀번호 바꾸기',
             onSubmit: state.canSubmit
                 ? () => bloc.add(const PasswordChangeSubmitted())
@@ -122,7 +125,6 @@ class _PasswordChangeView extends StatelessWidget {
           step: '1 / 2 · 이메일 인증',
           title: '가입한 학교 이메일을\n입력해 주세요',
           subtitle: '인증번호를 보내드릴게요.',
-          bannerError: state.bannerError,
           submitLabel: state.codeSent ? '확인' : '인증번호 받기',
           onSubmit: !state.canSubmit
               ? null

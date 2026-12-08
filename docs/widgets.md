@@ -147,21 +147,9 @@ AppDialog.show(context, AppDialog(
 ));
 ```
 
-- `padding` 기본 24, `spacing` 기본 16
+- `padding` 기본 24
+- 간격: 제목과 첫 본문 10, 본문 요소 사이 `spacing`(기본 12), 마지막 요소(버튼 줄) 앞 24
 - 구현체: `BorrowDialog`(home, 우산 대여 확인), `LogoutDialog`(my_page). 다이얼로그 안 버튼은 `SubElevatedButton` + `SubmitButton.small`
-
----
-
-## AppErrorBanner
-
-하단 버튼 영역 바로 위에 붙는 에러 배너 (`Error | 메시지`). `message`가 null이면 접힌다.
-
-```dart
-AppErrorBanner(message: _bannerErr),
-Material(child: SubmitButton(...)),
-```
-
-인증 화면에서는 서버 에러(`ApiException.message`)에만 쓴다. 입력 검증 에러는 `AppTextField(error:)`로 칸 아래에 표시한다.
 
 ---
 
@@ -198,7 +186,7 @@ AppSwitch(value: on, onChanged: (v) {}, semanticLabel: '알림 받기')
 
 위치: `feature/auth/core/widgets/`
 
-- `AuthFormLayout` — 인증 화면 공통 틀. `appBar`(기본 `AppBanner`, 뒤로 가기가 필요하면 `AppBackBar`), `step`(예: `'1 / 2 · 이메일 인증'`), `title`, `subtitle`, `fields`, `submitLabel`, `onSubmit`(null이면 비활성), `footerText`·`footerAction`·`onFooterAction`, `bannerError`
+- `AuthFormLayout` — 인증 화면 공통 틀. `appBar`(기본 `AppBanner`, 뒤로 가기가 필요하면 `AppBackBar`), `step`(예: `'1 / 2 · 이메일 인증'`), `title`, `subtitle`, `fields`, `submitLabel`, `onSubmit`(null이면 비활성), `footerText`·`footerAction`·`onFooterAction`. 서버 오류는 화면에서 `AppToast`(error)로 알린다
 - `AuthActionButton` — 필드 오른쪽 보조 버튼 (인증번호 받기·다시 받기)
 - `PasswordTextField` — 보기/숨기기 토글을 내부 상태로 가진 비밀번호 필드 (`onChanged` 지원)
 - `PasswordStrengthBar(password:)` — 비밀번호 칸 아래 강도 막대 3칸과 안내 한 줄. 강도 계산은 `SecurityLevel.of`

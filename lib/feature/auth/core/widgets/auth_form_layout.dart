@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:rentrella/core/theme/color/app_colors.dart';
 import 'package:rentrella/core/theme/constants/app_spacing.dart';
 import 'package:rentrella/core/theme/font/app_text_style.dart';
+import 'package:rentrella/core/theme/shadow/app_shadow.dart';
 import 'package:rentrella/core/widgets/app_banner.dart';
-import 'package:rentrella/core/widgets/app_error_banner.dart';
 import 'package:rentrella/core/widgets/base/base_scaffold.dart';
 import 'package:rentrella/core/widgets/buttons/submit_button.dart';
 
 /// 인증 화면 공통 레이아웃
 ///
 /// 상단 바 + (단계 · 제목 · 부제목 · 폼) 스크롤 영역 + 하단 제출 버튼과 안내 링크로 구성된다.
-/// 입력 오류는 각 칸 아래에 보여주고, [bannerError]는 서버 오류에만 쓴다.
+/// 입력 오류는 각 칸 아래에 보여주고, 서버 오류는 각 화면에서 `AppToast`로 알린다.
 class AuthFormLayout extends StatelessWidget {
   const AuthFormLayout({
     super.key,
@@ -24,7 +24,6 @@ class AuthFormLayout extends StatelessWidget {
     this.footerText,
     this.footerAction,
     this.onFooterAction,
-    this.bannerError,
   });
 
   /// 상단 바. 기본은 로고 바, 뒤로 가기가 필요하면 `AppBackBar`를 넘긴다.
@@ -49,7 +48,6 @@ class AuthFormLayout extends StatelessWidget {
   final VoidCallback? onFooterAction;
 
   /// 서버 오류 메시지. null이면 숨김
-  final String? bannerError;
 
   @override
   Widget build(BuildContext context) {
@@ -97,10 +95,11 @@ class AuthFormLayout extends StatelessWidget {
             ),
           ),
 
-          AppErrorBanner(message: bannerError),
-
-          Material(
-            color: AppColors.white,
+          DecoratedBox(
+            decoration: const BoxDecoration(
+              color: AppColors.white,
+              boxShadow: [AppShadow.bottomBar],
+            ),
             child: Padding(
               padding: EdgeInsets.fromLTRB(
                 AppSpacing.s20,

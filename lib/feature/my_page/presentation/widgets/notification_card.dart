@@ -12,14 +12,21 @@ import 'package:rentrella/core/widgets/app_chip.dart';
 import 'package:rentrella/core/widgets/app_icon_box.dart';
 import 'package:rentrella/feature/my_page/data/models/notification_model.dart';
 
-/// 알림 한 건. 누르면 내용이 펼쳐진다.
+/// 알림 한 건. 접힌 상태에서는 제목 줄만 보이고, 누르면 내용이 펼쳐진다.
 class NotificationCard extends StatelessWidget {
   const NotificationCard({
     super.key,
     required this.model,
     required this.expanded,
     required this.onPressed,
+    this.tucked = false,
   });
+
+  /// 다음 카드가 이 카드 아래쪽을 덮는 높이
+  static const double overlap = 14;
+
+  /// 다음 카드 밑으로 아래쪽이 깔리는지. 가려지는 만큼 아래 여백을 더 둔다.
+  final bool tucked;
 
   final NotificationModel model;
   final bool expanded;
@@ -64,10 +71,11 @@ class NotificationCard extends StatelessWidget {
                     blurRadius: 18,
                     offset: Offset(0, 6),
                   )
+                // 겹쳐 쌓인 카드는 위쪽으로 그림자가 진다.
                 : const BoxShadow(
                     color: Color(0x121E3C64),
                     blurRadius: 8,
-                    offset: Offset(0, 2),
+                    offset: Offset(0, -2),
                   ),
           ],
         ),
@@ -76,18 +84,36 @@ class NotificationCard extends StatelessWidget {
           type: MaterialType.transparency,
           child: InkWell(
             onTap: onPressed,
-            child: Padding(
-              padding: EdgeInsets.all(AppSpacing.s16),
+            child: AnimatedPadding(
+              duration: const Duration(milliseconds: 200),
+              padding: expanded
+                  ? EdgeInsets.fromLTRB(
+                      AppSpacing.s16,
+                      AppSpacing.s16,
+                      AppSpacing.s16,
+                      18,
+                    )
+                  : EdgeInsets.fromLTRB(
+                      AppSpacing.s16,
+                      AppSpacing.s14,
+                      AppSpacing.s16,
+                      tucked ? AppSpacing.s10 + overlap : AppSpacing.s14,
+                    ),
               child: Row(
-                crossAxisAlignment: .start,
+                // 접힌 카드는 제목 줄을 아이콘 가운데에 맞춘다.
+                crossAxisAlignment: expanded ? .start : .center,
                 spacing: AppSpacing.s12,
                 children: [
-                  AppIconBox(
-                    icon: icon,
-                    background: iconBackground,
-                    size: AppSize.s18,
-                    pad: 9,
-                    radius: AppRadius.r12,
+                  AnimatedOpacity(
+                    duration: const Duration(milliseconds: 200),
+                    opacity: model.read && !expanded ? 0.6 : 1,
+                    child: AppIconBox(
+                      icon: icon,
+                      background: iconBackground,
+                      size: AppSize.s18,
+                      pad: 9,
+                      radius: AppRadius.r12,
+                    ),
                   ),
                   Expanded(
                     child: AnimatedSize(
@@ -109,8 +135,14 @@ class NotificationCard extends StatelessWidget {
                                         model.title,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
+                                        // 읽은 알림은 한 단계 옅게 보여준다.
                                         style: AppTextStyle.label.copyWith(
-                                          fontWeight: FontWeight.w700,
+                                          fontWeight: model.read
+                                              ? FontWeight.w600
+                                              : FontWeight.w700,
+                                          color: model.read && !expanded
+                                              ? AppColors.subD_2
+                                              : AppColors.text,
                                         ),
                                       ),
                                     ),
@@ -159,16 +191,7 @@ class NotificationCard extends StatelessWidget {
                                   color: AppColors.danger,
                                 ),
                               ),
-                          ] else
-                            Text(
-                              model.message.replaceAll('\n', ' '),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTextStyle.micro.copyWith(
-                                fontWeight: FontWeight.w400,
-                                color: AppColors.textMuted,
-                              ),
-                            ),
+                          ],
                         ],
                       ),
                     ),

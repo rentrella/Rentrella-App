@@ -23,18 +23,21 @@ BaseScaffold(
 
 ## AppTextField
 
-Figma 스펙 기반 입력 필드.
+확정 디자인 입력칸 (높이 52 · 모서리 12 · 글자 16).
 
 ```dart
 AppTextField(
-  label: '이메일',
-  hint: '이메일을 입력해 주세요.',
+  label: '학교 이메일',
+  hint: '이메일을 입력해 주세요',
   prefixIcon: AppIcon.email,
+  suffixText: '@${AppPolicy.emailDomain}', // 칸 안쪽 고정 글자
   onChanged: (v) => bloc.add(LoginEmailChanged(v)), // BLoC 화면은 onChanged 사용
-  error: state.emailError, // null이면 정상 상태
-  suffix: IconButton(...),   // 필드 내부 우측 버튼
-  action: _ActionButton(...), // 필드 외부 우측 버튼
-  hide: true,           // 비밀번호 숨김
+  error: state.emailError,       // 빨간 테두리 + 경고 아이콘 문구
+  success: '사용할 수 있는 이메일이에요.', // 초록 체크 문구
+  helper: '메일이 안 왔다면 스팸함을 확인해 주세요.', // 회색 도움말
+  suffix: IconButton(...),       // 칸 안쪽 오른쪽 위젯
+  action: _ActionButton(...),    // 칸 바깥 오른쪽 버튼
+  hide: true,                    // 비밀번호 숨김
   textInputAction: TextInputAction.next, // 엔터 시 다음 입력칸으로
   onSubmitted: (_) => bloc.add(const LoginSubmitted()), // 마지막 칸은 done + 제출
 )
@@ -42,29 +45,44 @@ AppTextField(
 
 | prop | 설명 |
 |------|------|
-| `suffix` | Stack + Positioned 처리 → 컨테이너 높이 고정, 터치 영역 보존 |
-| `action` | Row 외부 배치 (예: "인증코드 발송") |
-| `error` | non-null 시 에러 border + 하단 메시지 표시 |
+| `suffixText` | 칸 안쪽 오른쪽 고정 글자 (`@gsm.hs.kr`) |
+| `suffix` | 칸 안쪽 오른쪽 위젯 (비밀번호 보기, 남은 시간) |
+| `action` | 칸 바깥 오른쪽 버튼 (예: "다시 받기"). 칸과 같은 높이로 늘어난다 |
+| `error` / `success` / `helper` | 칸 아래 한 줄. 이 순서로 하나만 보인다 |
 | `hide` | `obscureText` 제어 |
 | `onChanged` | 입력값 변경 콜백. BLoC 화면에서는 `controller` 대신 이벤트로 전달 |
 | `textInputAction` | 키보드 엔터 동작. 폼 중간 칸은 `next`, 마지막 칸은 `done` |
 | `onSubmitted` | 엔터 입력 콜백. 마지막 칸에서 폼 제출에 사용 |
+| `keyboardType`, `inputFormatters`, `maxLength` | 입력 제한 |
 
 `suffix`·`action` 버튼은 `ExcludeFocusTraversal`로 감싸져 있어 `next` 이동 시 건너뛰고 다음 입력칸으로 간다. `PasswordTextField`도 같은 두 prop을 전달한다.
+칸 밖에서 같은 모양의 안내 문구가 필요하면 `AppFieldMessage.error/success/helper`를 쓴다.
 
 ---
 
 ## SubmitButton
 
-화면 하단 주요 제출 버튼.
+화면 하단 주요 제출 버튼 (17/700 · 모서리 12).
 
 ```dart
-SubmitButton(title: '로그인 하기', onPressed: _validate)
+SubmitButton(title: '로그인', onPressed: _validate)
 SubmitButton(title: '확인', onPressed: null)  // 비활성
 ```
 
-- `onPressed != null` → 파란 그라디언트 활성
-- `onPressed == null` → 회색 비활성
+- `onPressed != null` → 파란 그라데이션(`actionGradientStart` → `action`) + `AppShadow.submit`
+- `onPressed == null` → 회색(`line`) 비활성
+
+---
+
+## PrimaryButton
+
+단색 버튼. 기본은 우산 카드용(12/700 · 모서리 8), `PrimaryButton.large`는 상태 카드용(14/700 · 모서리 12).
+
+```dart
+PrimaryButton(label: '대여하기', onPressed: () {})
+PrimaryButton.large(label: '반납하기', background: AppColors.g_2, onPressed: () {})
+PrimaryButton.large(label: '잠금해제', background: AppColors.white, foreground: AppColors.action, onPressed: () {})
+```
 
 ---
 
@@ -103,19 +121,23 @@ AppTextButton(label: '로그인으로 돌아가기', color: AppColors.pD_3, onPr
 
 ---
 
-## AppBanner
+## AppBanner / AppBackBar
 
-`PreferredSizeWidget`. 화면 상단 앱 로고 배너.
+상단 바 2종. `BaseScaffold`가 본문 위에 그림자를 그려 준다.
 
 ```dart
-BaseScaffold(appBar: AppBanner(), body: ...)
+BaseScaffold(appBar: const AppBanner(), body: ...)               // 로고 바 (로그인, 홈)
+BaseScaffold(appBar: const AppBackBar(title: '마이 페이지'), body: ...) // 뒤로 가기 + 제목
 ```
+
+- `AppBanner(suffix:, emphasis:)` — 높이 60, 로고 너비 128
+- `AppBackBar(title:, onBack:, trailing:, emphasis:)` — 높이 56. `onBack`이 없으면 이전 화면으로 돌아간다
 
 ---
 
 ## AppDialog
 
-로고 · 제목 · 닫기 버튼 헤더를 가진 다이얼로그 틀. `AppDialog.show`로 띄우면 Figma 기준 배경 딤(`pMulk_1` 40%)이 적용된다.
+로고 · 제목 · 닫기 버튼 헤더를 가진 다이얼로그 틀 (모서리 12). `AppDialog.show`로 띄우면 디자인 기준 배경 딤(`pMulk_1` 40%)이 적용된다.
 
 ```dart
 AppDialog.show(context, AppDialog(
@@ -124,7 +146,7 @@ AppDialog.show(context, AppDialog(
 ));
 ```
 
-- `padding` 기본 24, `spacing` 기본 18
+- `padding` 기본 24, `spacing` 기본 16
 - 구현체: `InquiryDialog`(core, 문의하기 — 홈·마이페이지 공용), `BorrowDialog`(home, 우산 대여 확인), `NotificationSettingDialog`·`LogoutDialog`(my_page)
 
 ---
@@ -147,9 +169,27 @@ Material(child: SubmitButton(...)),
 상태 라벨 칩과 색 배경 아이콘 박스. `UmbrellaStatusChip`·`UmbrellaStatusIcon`, `NotificationCard`가 내부적으로 사용한다.
 
 ```dart
-AppChip(label: '연체됨', background: AppColors.r_3, color: AppColors.r_2)
+AppChip(label: '연체됨', background: AppColors.r_3, color: AppColors.r_2)              // 12/600
+AppChip(label: '준비됨', background: AppColors.pL_4, color: AppColors.action, small: true) // 10/600
+UmbrellaStatusChip.fromStatus(status, small: true)
 AppIconBox(icon: .umbrellaFold, background: AppColors.primary, size: AppSize.s12)
 ```
+
+---
+
+## AppCheckBoxTile / AppCheckMark / AppSwitch
+
+위치: `core/widgets/inputs/`
+
+```dart
+AppCheckBoxTile(checked: keep, label: '로그인 유지', onChanged: (v) {})
+AppCheckBoxTile(checked: all, label: '약관 전체 동의', bold: true, onChanged: (v) {})
+AppCheckBoxTile(checked: a, label: '[필수] 서비스 이용약관', trailing: viewLink, onChanged: (v) {})
+AppSwitch(value: on, onChanged: (v) {}, semanticLabel: '알림 받기')
+```
+
+- `AppCheckMark` — 22px 체크 표시만 필요할 때
+- `AppSwitch` — 44 × 26, 켜짐은 `primary`
 
 ---
 
@@ -159,6 +199,7 @@ AppIconBox(icon: .umbrellaFold, background: AppColors.primary, size: AppSize.s12
 
 - `AuthFormLayout` — 인증 화면 공통 틀. `title`, `subtitle`, `fields`, `submitLabel`, `onSubmit`, `footerText`·`footerAction`·`onFooterAction`, `bannerError`
 - `PasswordTextField` — 보기/숨기기 토글을 내부 상태로 가진 비밀번호 필드 (`onChanged` 지원)
+- `PasswordStrengthBar(password:)` — 비밀번호 칸 아래 강도 막대 3칸과 안내 한 줄. 강도 계산은 `SecurityLevel.of`
 
 ---
 

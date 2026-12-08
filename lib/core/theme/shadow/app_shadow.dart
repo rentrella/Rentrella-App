@@ -35,11 +35,11 @@ class AppShadow {
 
   /// ── 확정 디자인 (Design System 보드) ──
 
-  /// 앱바 아래 그림자
+  /// 앱바 아래 그림자 (subL_3 60%, 옅게)
   static const appBar = BoxShadow(
-    color: AppColors.subL_3,
-    blurRadius: 4,
-    offset: Offset(0, 4),
+    color: Color(0x99D9E1EC),
+    blurRadius: 6,
+    offset: Offset(0, 2),
   );
 
   /// 입력칸 (높이 52)

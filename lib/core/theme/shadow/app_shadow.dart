@@ -42,6 +42,13 @@ class AppShadow {
     offset: Offset(0, 2),
   );
 
+  /// 하단 고정 영역 위쪽 그림자 (앱바 그림자를 위로 뒤집은 값)
+  static const bottomBar = BoxShadow(
+    color: Color(0x99D9E1EC),
+    blurRadius: 6,
+    offset: Offset(0, -2),
+  );
+
   /// 입력칸 (높이 52)
   static const input = BoxShadow(
     color: AppColors.subL_3,

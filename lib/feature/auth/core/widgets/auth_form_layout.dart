@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:rentrella/core/theme/color/app_colors.dart';
 import 'package:rentrella/core/theme/constants/app_spacing.dart';
 import 'package:rentrella/core/theme/font/app_text_style.dart';
+import 'package:rentrella/core/theme/shadow/app_shadow.dart';
 import 'package:rentrella/core/widgets/app_banner.dart';
 import 'package:rentrella/core/widgets/base/base_scaffold.dart';
 import 'package:rentrella/core/widgets/buttons/submit_button.dart';
@@ -94,8 +95,11 @@ class AuthFormLayout extends StatelessWidget {
             ),
           ),
 
-          Material(
-            color: AppColors.white,
+          DecoratedBox(
+            decoration: const BoxDecoration(
+              color: AppColors.white,
+              boxShadow: [AppShadow.bottomBar],
+            ),
             child: Padding(
               padding: EdgeInsets.fromLTRB(
                 AppSpacing.s20,

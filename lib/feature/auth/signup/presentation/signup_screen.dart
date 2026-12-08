@@ -129,17 +129,21 @@ class _SignupView extends StatelessWidget {
               error: passwordsMatch ? null : state.passwordConfirmError,
               success: passwordsMatch ? '비밀번호가 일치해요.' : null,
             ),
-            TermsAgreementCard(
-              agreedTerms: state.agreedTerms,
-              allAgreed: state.allAgreed,
-              onAllToggled: () => bloc.add(const SignupTermsToggled()),
-              onToggled: (term) => bloc.add(SignupTermToggled(term)),
-              onView: (term) async {
-                final agreed = await TermsSheet.show(context, term);
-                if (agreed == true) {
-                  bloc.add(SignupTermToggled(term, agreed: true));
-                }
-              },
+            // 입력 칸 묶음과 약관을 구분하도록 한 단계 더 띄운다. (22 + 10)
+            Padding(
+              padding: EdgeInsets.only(top: AppSpacing.s10),
+              child: TermsAgreementCard(
+                agreedTerms: state.agreedTerms,
+                allAgreed: state.allAgreed,
+                onAllToggled: () => bloc.add(const SignupTermsToggled()),
+                onToggled: (term) => bloc.add(SignupTermToggled(term)),
+                onView: (term) async {
+                  final agreed = await TermsSheet.show(context, term);
+                  if (agreed == true) {
+                    bloc.add(SignupTermToggled(term, agreed: true));
+                  }
+                },
+              ),
             ),
           ],
         );

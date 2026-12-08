@@ -1,0 +1,50 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rentrella/core/widgets/buttons/submit_button.dart';
+import 'package:rentrella/main.dart';
+
+void main() {
+  testWidgets('홈: 상단 영역에 나의 대여 상태가 보이고, 문의하기 화면에서 문의를 접수한다', (tester) async {
+    tester.view.physicalSize = const Size(402, 872);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const App(useMock: true));
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), 's12345');
+    await tester.enterText(fields.at(1), 'abc12345');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(SubmitButton, '로그인'));
+    // 홈 날씨 배경은 반복 애니메이션이라 settle 대신 고정 시간만큼 진행
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    // 목 데이터는 2번 우산을 내가 대여 중이다.
+    expect(find.text('우산 #02 대여 중'), findsOneWidget);
+    expect(find.text('반납하기'), findsWidgets);
+
+    await tester.tap(find.bySemanticsLabel('문의하기'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('문의 유형'), findsOneWidget);
+    final submit = find.widgetWithText(SubmitButton, '문의 제출하기');
+    expect(tester.widget<SubmitButton>(submit).onPressed, isNull);
+
+    await tester.tap(find.text('계정'));
+    await tester.enterText(find.byType(TextField), '비밀번호를 바꾸고 싶어요');
+    await tester.pump();
+    expect(find.text('13 / 500'), findsOneWidget);
+
+    await tester.tap(submit);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    // 접수 후 홈으로 돌아온다.
+    expect(find.text('우산 목록'), findsOneWidget);
+    expect(find.textContaining('문의를 접수했어요'), findsOneWidget);
+  });
+}

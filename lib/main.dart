@@ -16,6 +16,8 @@ import 'package:rentrella/feature/home/data/repositories/mock_umbrella_repositor
 import 'package:rentrella/feature/home/data/repositories/mock_weather_repository.dart';
 import 'package:rentrella/feature/home/data/repositories/umbrella_repository.dart';
 import 'package:rentrella/feature/home/data/repositories/weather_repository.dart';
+import 'package:rentrella/feature/inquiry/data/repositories/inquiry_repository.dart';
+import 'package:rentrella/feature/inquiry/data/repositories/mock_inquiry_repository.dart';
 import 'package:rentrella/feature/my_page/data/repositories/mock_notification_repository.dart';
 import 'package:rentrella/feature/my_page/data/repositories/notification_repository.dart';
 
@@ -69,9 +71,10 @@ List<RepositoryProvider> _mockRepositories() => [
   RepositoryProvider<NotificationRepository>(
     create: (_) => MockNotificationRepository(),
   ),
+  RepositoryProvider<InquiryRepository>(create: (_) => MockInquiryRepository()),
 ];
 
-/// 서버 미구현 기능(날씨·알림)은 Mock을 유지한다.
+/// 서버 미구현 기능(날씨·알림·문의)은 Mock을 유지한다.
 List<RepositoryProvider> _apiRepositories() => [
   RepositoryProvider<TokenStorage>(create: (_) => SecureTokenStorage()),
   RepositoryProvider<Dio>(
@@ -91,4 +94,5 @@ List<RepositoryProvider> _apiRepositories() => [
   RepositoryProvider<NotificationRepository>(
     create: (_) => MockNotificationRepository(),
   ),
+  RepositoryProvider<InquiryRepository>(create: (_) => MockInquiryRepository()),
 ];

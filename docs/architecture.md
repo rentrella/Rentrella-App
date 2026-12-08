@@ -17,6 +17,7 @@ lib/
 │   │   ├── signup/
 │   │   └── password_change/
 │   ├── home/
+│   ├── inquiry/     # 문의하기 (홈·마이페이지에서 진입)
 │   ├── my_page/     # StatefulShellRoute 탭 (계정·설정 / 알림 내역)
 │   └── splash/
 └── main.dart
@@ -33,7 +34,7 @@ enum AppRoutes {
   splash,                              // /splash
   auth, main,                          // shell
   login, signup, passwordChange,       // /auth/*
-  home,                                // /main/*
+  home, inquiry,                       // /main/*
   accountAndSetting, notificationHistory, // /main/* (마이페이지 탭)
 }
 ```
@@ -66,13 +67,14 @@ auth는 기능별로 `feature/auth/<기능>/bloc/`, 리포지토리는 `feature/
 |-----------|------|-----------|
 | `AuthRepository` | `auth/core/data/repositories/` | `LoginBloc`, `SignupBloc`, `PasswordChangeBloc` (+ 로그아웃) |
 | `UmbrellaRepository`, `WeatherRepository` | `home/data/repositories/` | `HomeBloc` |
+| `InquiryRepository` | `inquiry/data/repositories/` | `InquiryBloc` |
 | `NotificationRepository` | `my_page/data/repositories/` | `NotificationHistoryBloc`, `NotificationSettingBloc` |
 
 | 리포지토리 | Api 구현체 | 비고 |
 |-----------|-----------|------|
 | `AuthRepository` | `ApiAuthRepository` | `/auth/*`. 인증코드 확인 API가 없어 `verifyCode`는 형식만 확인, 실제 검증은 재설정 요청 시 서버가 한다 |
 | `UmbrellaRepository` | `ApiUmbrellaRepository` | `GET /umbrella`(개수), `GET /umbrella/me`, `POST /umbrella/Rental`·`/return`. 칸 목록 API가 없어 목록은 Mock 칸 + 내 대여만 반영 (TODO) |
-| `WeatherRepository`, `NotificationRepository` | — | 서버 미구현 → Mock 유지 |
+| `WeatherRepository`, `NotificationRepository`, `InquiryRepository` | — | 서버 미구현 → Mock 유지 |
 
 ## 서버 연동 (`core/network/`)
 
@@ -119,8 +121,12 @@ auth 내부 공통은 `feature/auth/core/` 에 위치.
 | 회원가입 | `/auth/signup` | `auth/signup/presentation/signup_screen.dart` |
 | 비밀번호 변경 | `/auth/password_change` | `auth/password_change/presentation/password_change_screen.dart` |
 | 홈 | `/main/home` | `home/presentation/screens/home_screen.dart` |
+| 문의하기 | `/main/inquiry` | `inquiry/presentation/screens/inquiry_screen.dart` |
 | 마이페이지 · 계정 정보 및 설정 | `/main/account_and_setting` | `my_page/presentation/pages/account_and_setting_page.dart` |
 | 마이페이지 · 알림 내역 | `/main/notification_history` | `my_page/presentation/pages/notification_history_page.dart` |
+
+홈은 상단 바(`AppBanner` + 문의하기·알림·마이페이지 `HomeIconButton`), `HomeHero`(날씨 배경 위 대여 가능 수·날씨·나의 대여 상태), 고정되는 "우산 목록" 머리글, 2열 `UmbrellaCard` 그리드로 구성한다. 목록 머리글이 위에 붙으면 "맨 위로" 버튼이 나타난다.
+`HomeHero`의 잠금요청·잠금해제 버튼과 대여 기간 한 줄은 서버 API가 없어 아직 넣지 않았다 (TODO).
 
 마이페이지는 `MyPageRoute`(StatefulShellRoute.indexedStack)로 두 탭을 묶고, `MyPageScreen`이 공통 앱바·탭바를 그린다.
 `MainRoute`(`/main`) 하위 라우트이므로 `path`는 `fullPath`가 아닌 상대 경로(`AppRoutes.xxx.path`)를 사용한다.

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:rentrella/core/enum/umbrella_status.dart';
 import 'package:rentrella/core/theme/color/app_colors.dart';
@@ -13,6 +14,7 @@ import 'package:rentrella/core/widgets/umbrella/umbrella_status_icon.dart';
 import 'package:rentrella/feature/home/data/models/umbrella_model.dart';
 import 'package:rentrella/feature/home/presentation/widgets/borrow_dialog.dart';
 
+/// 우산 목록 카드 (2열 그리드)
 class UmbrellaCard extends StatelessWidget {
   const UmbrellaCard._({
     required this.title,
@@ -52,6 +54,17 @@ class UmbrellaCard extends StatelessWidget {
   /// "반납하기"를 눌렀을 때
   final VoidCallback? onReturn;
 
+  /// 그리드에서 쓰는 카드 높이
+  static double get height => 156.r;
+
+  /// 내가 누를 수 있는 카드인지 (아니면 아이콘과 제목을 흐리게 한다)
+  bool get _active => switch (status) {
+    UmbrellaStatus.ready ||
+    UmbrellaStatus.rentingByMe ||
+    UmbrellaStatus.overdueByMe => true,
+    _ => false,
+  };
+
   Color? get _btnColor => switch (status) {
     UmbrellaStatus.ready => AppColors.primary,
     UmbrellaStatus.rentingByMe => AppColors.g_2,
@@ -67,67 +80,69 @@ class UmbrellaCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: AppSize.s180,
       decoration: BoxDecoration(
         color: AppColors.white,
-        border: .all(color: AppColors.subL_4, width: 1),
         borderRadius: .circular(AppRadius.r12),
-        boxShadow: const [AppShadow.card],
+        boxShadow: AppShadow.cardApp,
       ),
-      child: Padding(
-        padding: EdgeInsets.all(AppSpacing.s18),
-        child: Column(
-          spacing: AppSpacing.s8,
-          crossAxisAlignment: .start,
-          children: [
-            Row(
-              children: [
-                UmbrellaStatusIcon.fromStatus(
+      padding: EdgeInsets.all(AppSpacing.s12),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          Row(
+            mainAxisAlignment: .spaceBetween,
+            children: [
+              Opacity(
+                opacity: _active ? 1 : 0.6,
+                child: UmbrellaStatusIcon.fromStatus(
                   status,
-                  size: AppSize.s12,
-                  pad: AppSpacing.s8,
+                  size: AppSize.s14,
+                  pad: AppSpacing.s6,
                   radius: AppRadius.r8,
                 ),
-
-                const Spacer(),
-
-                UmbrellaStatusChip.fromStatus(status),
-              ],
+              ),
+              UmbrellaStatusChip.fromStatus(status, small: true),
+            ],
+          ),
+          AppSpacing.s6.gapH,
+          Text(
+            title,
+            maxLines: 1,
+            style: AppTextStyle.input.copyWith(
+              fontWeight: FontWeight.w700,
+              height: 1.2,
+              color: _active ? AppColors.text : AppColors.textMuted,
             ),
-
-            Text(title, style: AppTextStyle.title3),
-
-            Expanded(
-              child: Align(
-                alignment: .topLeft,
-                child: SizedBox(
-                  width: .infinity,
-                  child: Text(
-                    content,
-                    style: AppTextStyle.content3.copyWith(
-                      color: AppColors.subL_1,
-                    ),
-                  ),
-                ),
+          ),
+          AppSpacing.s6.gapH,
+          Expanded(
+            child: Text(
+              content,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyle.micro.copyWith(
+                fontSize: 11.sp,
+                fontWeight: FontWeight.w400,
+                color: AppColors.textMuted,
               ),
             ),
-
-            PrimaryButton(
-              onPressed: switch (status) {
-                UmbrellaStatus.ready => () => BorrowDialog.show(
-                  context,
-                  umbrella: title,
-                  onBorrow: onBorrow,
-                ),
-                UmbrellaStatus.rentingByMe ||
-                UmbrellaStatus.overdueByMe => onReturn,
-                _ => null,
-              },
-              label: _btnLabel,
-              background: _btnColor,
-            ),
-          ],
-        ),
+          ),
+          AppSpacing.s6.gapH,
+          PrimaryButton(
+            onPressed: switch (status) {
+              UmbrellaStatus.ready => () => BorrowDialog.show(
+                context,
+                umbrella: title,
+                onBorrow: onBorrow,
+              ),
+              UmbrellaStatus.rentingByMe ||
+              UmbrellaStatus.overdueByMe => onReturn,
+              _ => null,
+            },
+            label: _btnLabel,
+            background: _btnColor,
+          ),
+        ],
       ),
     );
   }

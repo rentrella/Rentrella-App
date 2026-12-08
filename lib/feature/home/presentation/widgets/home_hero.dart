@@ -1,0 +1,318 @@
+import 'dart:ui';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:intl/intl.dart';
+import 'package:rentrella/core/config/app_policy.dart';
+import 'package:rentrella/core/enum/umbrella_status.dart';
+import 'package:rentrella/core/enum/weather_status.dart';
+import 'package:rentrella/core/theme/color/app_colors.dart';
+import 'package:rentrella/core/theme/constants/app_radius.dart';
+import 'package:rentrella/core/theme/constants/app_size.dart';
+import 'package:rentrella/core/theme/constants/app_spacing.dart';
+import 'package:rentrella/core/theme/font/app_text_style.dart';
+import 'package:rentrella/core/theme/icon/app_icon.dart';
+import 'package:rentrella/core/widgets/buttons/primary_button.dart';
+import 'package:rentrella/core/widgets/umbrella/umbrella_status_chip.dart';
+import 'package:rentrella/feature/home/data/models/weather_model.dart';
+import 'package:rentrella/feature/home/presentation/widgets/banners/cloudy_banner.dart';
+import 'package:rentrella/feature/home/presentation/widgets/banners/rainy_banner.dart';
+import 'package:rentrella/feature/home/presentation/widgets/banners/snowy_banner.dart';
+import 'package:rentrella/feature/home/presentation/widgets/banners/sunny_banner.dart';
+
+/// 홈 상단 영역 — 날씨 배경 위에 대여 가능 수, 날씨, 나의 대여 상태를 함께 보여준다.
+///
+/// [status]는 나의 상태: `ready`(대여 가능), `rentingByMe`, `overdueByMe`, `unavailable`.
+class HomeHero extends StatelessWidget {
+  const HomeHero({
+    super.key,
+    required this.weather,
+    required this.availableCount,
+    required this.total,
+    required this.status,
+    this.umbrellaId,
+    this.onReturn,
+  });
+
+  /// null이면 날씨 줄을 숨기고 기본(비) 배경을 쓴다.
+  final WeatherModel? weather;
+  final int availableCount;
+  final int total;
+  final UmbrellaStatus status;
+
+  /// 내가 대여 중인 우산 번호
+  final int? umbrellaId;
+  final VoidCallback? onReturn;
+
+  static double get height => 288.r;
+
+  @override
+  Widget build(BuildContext context) {
+    const white = AppColors.white;
+
+    return SizedBox(
+      height: height,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          RepaintBoundary(
+            child: switch (weather?.status) {
+              WeatherStatus.cloudy => const CloudyBanner(),
+              WeatherStatus.sunny => const SunnyBanner(),
+              WeatherStatus.snowy => const SnowyBanner(),
+              WeatherStatus.rainy || null => const RainyBanner(),
+            },
+          ),
+          // 밝은 날씨 배경(눈·맑음·흐림)에서도 흰 글자가 읽히도록 파란 막을 덮는다.
+          if (weather != null && weather!.status != WeatherStatus.rainy)
+            const ColoredBox(color: Color(0x664A87C7)),
+          // 아래쪽이 흰 배경으로 자연스럽게 이어지도록 흐리게 덮는다.
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 36.r,
+            child: ClipRect(
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        white.withValues(alpha: 0),
+                        white.withValues(alpha: 0.7),
+                        white,
+                      ],
+                      stops: const [0, 0.55, 1],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.s24,
+              AppSpacing.s28,
+              AppSpacing.s24,
+              AppSpacing.s32,
+            ),
+            child: Column(
+              crossAxisAlignment: .stretch,
+              mainAxisAlignment: .spaceBetween,
+              children: [
+                Row(
+                  crossAxisAlignment: .end,
+                  spacing: AppSpacing.s12,
+                  children: [
+                    _Count(available: availableCount, total: total),
+                    if (weather != null)
+                      Expanded(
+                        child: Align(
+                          alignment: .bottomRight,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: _WeatherLine(weather: weather!),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                _MyState(
+                  status: status,
+                  umbrellaId: umbrellaId,
+                  onReturn: onReturn,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Count extends StatelessWidget {
+  const _Count({required this.available, required this.total});
+
+  final int available;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final big = AppPolicy.bannerShowsAvailableCount ? available : total;
+
+    return Semantics(
+      label: '현재 대여 가능한 우산 $total개 중 $available개',
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: .start,
+        children: [
+          Text(
+            available > 0 ? '현재 대여 가능' : '현재 대여 불가능',
+            style: AppTextStyle.caption.copyWith(color: AppColors.white),
+          ),
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: '$big',
+                  style: TextStyle(fontSize: 36.sp),
+                ),
+                TextSpan(
+                  text: ' / $total',
+                  style: TextStyle(
+                    fontSize: 22.sp,
+                    color: AppColors.white.withValues(alpha: 0.6),
+                  ),
+                ),
+              ],
+            ),
+            style: AppTextStyle.screenTitle.copyWith(
+              color: AppColors.white,
+              height: 1.1,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WeatherLine extends StatelessWidget {
+  const _WeatherLine({required this.weather});
+
+  final WeatherModel weather;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = AppTextStyle.micro.copyWith(
+      color: AppColors.white,
+      fontWeight: FontWeight.w400,
+    );
+    final temperature = NumberFormat('0.#').format(weather.temperature);
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppSpacing.s4),
+      child: Row(
+        mainAxisSize: .min,
+        spacing: AppSpacing.s6,
+        children: [
+          switch (weather.status) {
+            WeatherStatus.rainy => AppIcon.rain,
+            WeatherStatus.cloudy => AppIcon.cloudy,
+            WeatherStatus.sunny => AppIcon.sunny,
+            WeatherStatus.snowy => AppIcon.snow,
+          }.icon(color: AppColors.white, size: AppSize.s16),
+          Text('현재 날씨: ${weather.status.label}', style: style),
+          Text('•', style: style),
+          (weather.temperature > 25
+                  ? AppIcon.temperatureHigh
+                  : AppIcon.temperatureLow)
+              .icon(color: AppColors.white, size: AppSize.s16),
+          Text('$temperature°C', style: style),
+        ],
+      ),
+    );
+  }
+}
+
+/// 나의 대여 상태 한 줄 (+ 대여·연체 중이면 반납 버튼)
+class _MyState extends StatelessWidget {
+  const _MyState({required this.status, this.umbrellaId, this.onReturn});
+
+  final UmbrellaStatus status;
+  final int? umbrellaId;
+  final VoidCallback? onReturn;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = '우산 #${NumberFormat('00').format(umbrellaId ?? 0)}';
+    final (icon, title, description) = switch (status) {
+      UmbrellaStatus.rentingByMe => (
+        AppIcon.umbrellaOpen,
+        '$name 대여 중',
+        '남은 대여 기간에 맞춰 제시간에 반납해 주세요.',
+      ),
+      UmbrellaStatus.overdueByMe => (
+        AppIcon.umbrellaFlipped,
+        '$name 연체 중',
+        '연체 기간에 따라 패널티가 부과될 예정이에요.',
+      ),
+      UmbrellaStatus.ready => (
+        AppIcon.umbrellaFold,
+        '우산 대여가 가능해요!',
+        '대여하면 반납까지 남은 기간을 알려드릴게요.',
+      ),
+      _ => (AppIcon.umbrellaRolled, '대여 가능한 우산이 없어요', '지금은 우산을 대여할 수 없어요.'),
+    };
+    final returnColor = switch (status) {
+      UmbrellaStatus.rentingByMe => AppColors.g_2,
+      UmbrellaStatus.overdueByMe => AppColors.r_2,
+      _ => null,
+    };
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      spacing: AppSpacing.s12,
+      children: [
+        // TODO 서버에 잠금요청·잠금해제 API가 생기면 반납하기 왼쪽에 버튼을 추가한다.
+        if (returnColor != null)
+          PrimaryButton.large(
+            label: '반납하기',
+            background: AppColors.white,
+            foreground: returnColor,
+            onPressed: onReturn,
+          ),
+        Row(
+          spacing: AppSpacing.s12,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(9),
+              decoration: BoxDecoration(
+                color: AppColors.white.withValues(alpha: 0.25),
+                borderRadius: .circular(AppRadius.r14),
+              ),
+              child: icon.icon(color: AppColors.white, size: AppSize.s24),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: .start,
+                spacing: AppSpacing.s2,
+                children: [
+                  Row(
+                    spacing: AppSpacing.s8,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyle.headline.copyWith(
+                            color: AppColors.white,
+                          ),
+                        ),
+                      ),
+                      UmbrellaStatusChip.fromStatus(status),
+                    ],
+                  ),
+                  Text(
+                    description,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyle.micro.copyWith(
+                      color: AppColors.white.withValues(alpha: 0.9),
+                    ),
+                  ),
+                  // TODO 서버가 대여 시작·반납 예정 시각을 내려주면 기간 한 줄을 추가한다.
+                ],
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}

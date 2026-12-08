@@ -21,10 +21,12 @@ class BaseScaffold extends StatelessWidget {
       child: Scaffold(
         resizeToAvoidBottomInset: false,
         backgroundColor: backgroundColor ?? AppColors.bg_1,
+        // 앱바 그림자가 본문 위에 그려지도록 본문을 먼저 그린다.
         body: Column(
+          verticalDirection: VerticalDirection.up,
           children: [
-            ?appBar,
             Expanded(child: body),
+            ?appBar,
           ],
         ),
         bottomNavigationBar: bottomNavigationBar,

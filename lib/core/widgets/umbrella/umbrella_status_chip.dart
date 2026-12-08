@@ -5,36 +5,33 @@ import 'package:rentrella/core/widgets/app_chip.dart';
 import '../../theme/color/app_colors.dart';
 
 class UmbrellaStatusChip extends StatelessWidget {
-  const UmbrellaStatusChip.fromStatus(this.status, {super.key});
+  const UmbrellaStatusChip.fromStatus(
+    this.status, {
+    super.key,
+    this.small = false,
+  });
 
   final UmbrellaStatus status;
 
+  /// 우산 카드처럼 좁은 곳에서 쓰는 작은 칩
+  final bool small;
+
   @override
   Widget build(BuildContext context) {
-    return switch (status) {
-      UmbrellaStatus.ready => const AppChip(
-        label: '준비됨',
-        background: AppColors.pL_4,
-        color: AppColors.pD_3,
-      ),
-      UmbrellaStatus.rentingByMe => const AppChip(
-        label: '대여중 ',
-        background: AppColors.g_3,
-        color: AppColors.g_2,
-      ),
-      UmbrellaStatus.overdueByMe => const AppChip(
-        label: '연체됨',
-        background: AppColors.r_3,
-        color: AppColors.r_2,
-      ),
+    final (label, background, color) = switch (status) {
+      UmbrellaStatus.ready => ('준비됨', AppColors.pL_4, AppColors.action),
+      UmbrellaStatus.rentingByMe => ('대여중', AppColors.g_3, AppColors.g_2),
+      UmbrellaStatus.overdueByMe => ('연체됨', AppColors.r_3, AppColors.r_2),
       UmbrellaStatus.overdue ||
       UmbrellaStatus.rented ||
       UmbrellaStatus.unavailable ||
-      UmbrellaStatus.broken => const AppChip(
-        label: '대여불가',
-        background: AppColors.subL_3,
-        color: AppColors.subD_4,
-      ),
+      UmbrellaStatus.broken => ('대여불가', AppColors.subL_3, AppColors.subD_4),
     };
+    return AppChip(
+      label: label,
+      background: background,
+      color: color,
+      small: small,
+    );
   }
 }

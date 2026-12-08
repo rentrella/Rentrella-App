@@ -27,7 +27,7 @@ class AppDialog extends StatelessWidget {
   static double get _width => 360.r;
   static double get _logoWidth => 72.r;
 
-  /// Figma 기준 배경 딤(pMulk_1, 40%)으로 다이얼로그 표시
+  /// 디자인 기준 배경 딤(pMulk_1, 40%)으로 다이얼로그 표시
   static Future<T?> show<T>(BuildContext context, Widget dialog) =>
       showDialog<T>(
         context: context,
@@ -45,14 +45,14 @@ class AppDialog extends StatelessWidget {
         width: _width,
         decoration: BoxDecoration(
           color: AppColors.white,
-          borderRadius: .circular(AppRadius.r24),
-          boxShadow: [AppShadow.soft.copyWith(offset: const Offset(0, 4))],
+          borderRadius: .circular(AppRadius.r12),
+          boxShadow: const [AppShadow.dialog],
         ),
         padding: padding ?? .all(AppSpacing.s24),
         child: Column(
           mainAxisSize: .min,
           crossAxisAlignment: .stretch,
-          spacing: spacing ?? AppSpacing.s18,
+          spacing: spacing ?? AppSpacing.s16,
           children: [
             Row(
               crossAxisAlignment: .start,
@@ -60,7 +60,7 @@ class AppDialog extends StatelessWidget {
                 Expanded(
                   child: Column(
                     crossAxisAlignment: .start,
-                    spacing: AppSpacing.s12,
+                    spacing: AppSpacing.s10,
                     children: [
                       AppIcon.logoWordmark.icon(width: _logoWidth),
                       title,
@@ -85,15 +85,21 @@ class _CloseButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(color: AppColors.subL_4, shape: .circle),
-      child: AppBaseButton(
-        onPressed: onPressed,
-        radius: AppRadius.r60,
-        splashColor: AppColors.subL_3,
-        child: Padding(
-          padding: .all(AppSpacing.s8),
-          child: AppIcon.close.icon(size: AppSize.s16),
+    return Semantics(
+      button: true,
+      label: '닫기',
+      child: Container(
+        width: AppSize.s32,
+        height: AppSize.s32,
+        decoration: const BoxDecoration(
+          color: AppColors.subL_4,
+          shape: .circle,
+        ),
+        child: AppBaseButton(
+          onPressed: onPressed,
+          radius: AppRadius.r60,
+          splashColor: AppColors.subL_3,
+          child: Center(child: AppIcon.close.icon(size: AppSize.s14)),
         ),
       ),
     );

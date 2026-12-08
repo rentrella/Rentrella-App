@@ -101,7 +101,8 @@ class HomeHero extends StatelessWidget {
               AppSpacing.s24,
               AppSpacing.s28,
               AppSpacing.s24,
-              AppSpacing.s32,
+              // 나의 상태 줄이 아래쪽 흰 그라데이션에 묻히지 않도록 띄운다.
+              AppSpacing.s40,
             ),
             child: Column(
               crossAxisAlignment: .stretch,

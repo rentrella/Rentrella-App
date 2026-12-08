@@ -30,30 +30,26 @@ class BorrowDialog extends StatelessWidget {
       children: [
         Column(
           crossAxisAlignment: .start,
-          spacing: AppSpacing.s4,
+          spacing: AppSpacing.s6,
           children: [
             Text.rich(
               TextSpan(
                 children: [
                   TextSpan(
                     text: umbrella,
-                    style: AppTextStyle.title3.copyWith(
-                      fontSize: AppTextStyle.title3.fontSize! * 0.9,
-                      fontWeight: FontWeight.w500,
+                    style: AppTextStyle.body1.copyWith(
+                      height: 1.5,
                       color: AppColors.primary,
                     ),
                   ),
                   const TextSpan(text: ' 를 대여하시겠어요?'),
                 ],
               ),
-              style: AppTextStyle.micro.copyWith(
-                color: AppColors.textSub,
-                fontWeight: FontWeight.w400,
-              ),
+              style: AppTextStyle.body4.copyWith(color: AppColors.subD_2),
             ),
             Text(
               '분실 시 변상 책임이 있습니다.',
-              style: AppTextStyle.micro.copyWith(
+              style: AppTextStyle.caption.copyWith(
                 color: AppColors.textMuted,
                 fontWeight: FontWeight.w400,
               ),

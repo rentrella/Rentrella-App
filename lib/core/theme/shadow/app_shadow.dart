@@ -63,12 +63,8 @@ class AppShadow {
     offset: Offset(0, 3),
   );
 
-  /// 다이얼로그
-  static const dialog = BoxShadow(
-    color: AppColors.subL_3,
-    blurRadius: 2,
-    offset: Offset(0, 4),
-  );
+  /// 다이얼로그 (어두운 배경 위에서 흰빛이 은은하게 번진다)
+  static const dialog = BoxShadow(color: Color(0x99FFFFFF), blurRadius: 20);
 
   /// 우산 카드 (shadow-card-app)
   static const cardApp = [

@@ -6,7 +6,7 @@ import 'package:rentrella/core/theme/font/app_text_style.dart';
 import 'package:rentrella/core/theme/shadow/app_shadow.dart';
 import 'package:rentrella/core/widgets/base/app_base_button.dart';
 
-/// 회색 배경 보조 버튼 (Figma: button-elevated-sub). 다이얼로그 취소·선택지 등에 사용
+/// 회색 배경 보조 버튼 (14/600 · 모서리 8 · 세로 패딩 14). 다이얼로그 취소·선택지 등에 사용
 class SubElevatedButton extends StatelessWidget {
   const SubElevatedButton({
     super.key,
@@ -36,7 +36,7 @@ class SubElevatedButton extends StatelessWidget {
         child: Padding(
           padding: .symmetric(
             horizontal: AppSpacing.s16,
-            vertical: AppSpacing.s10,
+            vertical: AppSpacing.s14,
           ),
           child: Row(
             mainAxisAlignment: .center,
@@ -44,9 +44,9 @@ class SubElevatedButton extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: AppTextStyle.button2.copyWith(
+                style: AppTextStyle.label.copyWith(
                   color: AppColors.subD_2,
-                  fontWeight: FontWeight.w600,
+                  height: 1.2,
                 ),
               ),
               ?trailing,

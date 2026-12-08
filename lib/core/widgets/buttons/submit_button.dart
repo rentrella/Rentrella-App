@@ -14,7 +14,7 @@ class SubmitButton extends StatelessWidget {
     : _small = false,
       color = null;
 
-  /// 다이얼로그용 작은 버튼 (12/700 · 모서리 8 · 세로 패딩 10)
+  /// 다이얼로그용 작은 버튼 (14/700 · 모서리 8 · 세로 패딩 14)
   ///
   /// [color]를 주면 그라데이션 대신 단색으로 칠한다. (예: 로그아웃의 빨강)
   const SubmitButton.small({
@@ -55,12 +55,12 @@ class SubmitButton extends StatelessWidget {
         radius: r,
         child: Padding(
           padding: _small
-              ? .symmetric(horizontal: AppSpacing.s16, vertical: AppSpacing.s10)
+              ? .symmetric(horizontal: AppSpacing.s16, vertical: AppSpacing.s14)
               : .all(AppSpacing.s16),
           child: Center(
             child: Text(
               title,
-              style: (_small ? AppTextStyle.button2 : AppTextStyle.headline)
+              style: (_small ? AppTextStyle.label : AppTextStyle.headline)
                   .copyWith(
                     fontWeight: FontWeight.w700,
                     height: 1.2,

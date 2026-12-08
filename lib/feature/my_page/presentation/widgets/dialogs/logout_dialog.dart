@@ -22,10 +22,7 @@ class LogoutDialog extends StatelessWidget {
       children: [
         Text(
           'Rentrella 계정을 로그아웃 하시겠어요?',
-          style: AppTextStyle.micro.copyWith(
-            fontWeight: FontWeight.w400,
-            color: AppColors.textMuted,
-          ),
+          style: AppTextStyle.body4.copyWith(color: AppColors.subD_2),
         ),
         Row(
           spacing: AppSpacing.s10,

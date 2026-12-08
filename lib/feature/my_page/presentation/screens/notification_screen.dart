@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rentrella/core/enum/notification_status.dart';
 import 'package:rentrella/core/theme/color/app_colors.dart';
@@ -202,12 +205,17 @@ class _NotificationViewState extends State<_NotificationView> {
                         itemBuilder: (context, index) {
                           final item = items[index];
                           final group = AppDateUtils.formatDayGroup(item.date);
+                          String groupOf(int i) =>
+                              AppDateUtils.formatDayGroup(items[i].date);
                           final first =
-                              index == 0 ||
-                              AppDateUtils.formatDayGroup(
-                                    items[index - 1].date,
-                                  ) !=
-                                  group;
+                              index == 0 || groupOf(index - 1) != group;
+                          final hasNext =
+                              index + 1 < items.length &&
+                              groupOf(index + 1) == group;
+                          final expanded = _expandedId == item.id;
+                          // 같은 날짜의 다음 카드가 이 카드 아래쪽을 덮는다.
+                          // 펼친 카드는 가려지지 않도록 다음 카드와 간격을 둔다.
+                          final tucked = hasNext && !expanded;
 
                           return Column(
                             crossAxisAlignment: .stretch,
@@ -225,16 +233,25 @@ class _NotificationViewState extends State<_NotificationView> {
                                       color: AppColors.textMuted,
                                     ),
                                   ),
-                                )
-                              else
-                                AppSpacing.s8.gapH,
-                              NotificationCard(
-                                model: item,
-                                expanded: _expandedId == item.id,
-                                onPressed: () => setState(
-                                  () => _expandedId = _expandedId == item.id
-                                      ? null
-                                      : item.id,
+                                ),
+                              TweenAnimationBuilder<double>(
+                                duration: _tabDuration,
+                                curve: Curves.easeOut,
+                                tween: Tween(
+                                  end: tucked
+                                      ? NotificationCard.overlap
+                                      : (hasNext ? -AppSpacing.s8 : 0),
+                                ),
+                                builder: (context, overlap, child) =>
+                                    _Tuck(overlap: overlap, child: child),
+                                child: NotificationCard(
+                                  model: item,
+                                  expanded: expanded,
+                                  tucked: tucked,
+                                  onPressed: () => setState(
+                                    () =>
+                                        _expandedId = expanded ? null : item.id,
+                                  ),
                                 ),
                               ),
                             ],
@@ -259,6 +276,43 @@ class _NotificationViewState extends State<_NotificationView> {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// 자식을 [overlap]만큼 낮은 높이로 자리 잡게 해, 다음 항목이 그만큼 위로 올라와 덮게 한다.
+/// 음수면 그만큼 아래에 간격이 생긴다.
+class _Tuck extends SingleChildRenderObjectWidget {
+  const _Tuck({required this.overlap, super.child});
+
+  final double overlap;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderTuck(overlap);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderTuck renderObject) {
+    renderObject.overlap = overlap;
+  }
+}
+
+class _RenderTuck extends RenderProxyBox {
+  _RenderTuck(this._overlap);
+
+  double _overlap;
+
+  set overlap(double value) {
+    if (value == _overlap) return;
+    _overlap = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void performLayout() {
+    final child = this.child!;
+    child.layout(constraints, parentUsesSize: true);
+    size = constraints.constrain(
+      Size(child.size.width, math.max(0, child.size.height - _overlap)),
     );
   }
 }

@@ -100,15 +100,20 @@ class NotificationCard extends StatelessWidget {
                       tucked ? AppSpacing.s10 + overlap : AppSpacing.s14,
                     ),
               child: Row(
-                crossAxisAlignment: .start,
+                // 접힌 카드는 제목 줄을 아이콘 가운데에 맞춘다.
+                crossAxisAlignment: expanded ? .start : .center,
                 spacing: AppSpacing.s12,
                 children: [
-                  AppIconBox(
-                    icon: icon,
-                    background: iconBackground,
-                    size: AppSize.s18,
-                    pad: 9,
-                    radius: AppRadius.r12,
+                  AnimatedOpacity(
+                    duration: const Duration(milliseconds: 200),
+                    opacity: model.read && !expanded ? 0.6 : 1,
+                    child: AppIconBox(
+                      icon: icon,
+                      background: iconBackground,
+                      size: AppSize.s18,
+                      pad: 9,
+                      radius: AppRadius.r12,
+                    ),
                   ),
                   Expanded(
                     child: AnimatedSize(
@@ -130,8 +135,14 @@ class NotificationCard extends StatelessWidget {
                                         model.title,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
+                                        // 읽은 알림은 한 단계 옅게 보여준다.
                                         style: AppTextStyle.label.copyWith(
-                                          fontWeight: FontWeight.w700,
+                                          fontWeight: model.read
+                                              ? FontWeight.w600
+                                              : FontWeight.w700,
+                                          color: model.read && !expanded
+                                              ? AppColors.subD_2
+                                              : AppColors.text,
                                         ),
                                       ),
                                     ),

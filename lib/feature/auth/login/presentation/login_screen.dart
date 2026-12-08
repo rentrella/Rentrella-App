@@ -96,9 +96,9 @@ class _LoginView extends StatelessWidget {
                     vertical: AppSpacing.s8,
                   ),
                   minimumSize: Size.zero,
+                  // 글자 링크는 밑줄 없이 색과 굵기로만 구분한다. (하단 안내 링크와 통일)
                   textStyle: AppTextStyle.label.copyWith(
                     fontWeight: FontWeight.w700,
-                    decoration: TextDecoration.underline,
                   ),
                 ),
                 child: const Text('비밀번호를 잊었어요'),

@@ -157,11 +157,7 @@ class AuthFooterLink extends StatelessWidget {
             ),
             minimumSize: Size.zero,
             tapTargetSize: MaterialTapTargetSize.padded,
-            // '비밀번호를 잊었어요'와 같이 글자 링크는 밑줄로 표시한다.
-            textStyle: style.copyWith(
-              fontWeight: FontWeight.w700,
-              decoration: TextDecoration.underline,
-            ),
+            textStyle: style.copyWith(fontWeight: FontWeight.w700),
           ),
           child: Text(action),
         ),

@@ -1,0 +1,27 @@
+/// 디자인·기획에서 아직 확정되지 않은 값 모음
+///
+/// 값이 정해지면 여기 한 곳만 고치면 된다. (메인 색은 `AppColors.primary` / `AppColors.action`)
+class AppPolicy {
+  AppPolicy._();
+
+  /// 학교 이메일 도메인. 입력칸에는 아이디만 받고 뒤에 고정으로 붙인다.
+  static const emailDomain = 'gsm.hs.kr';
+
+  /// 비밀번호 길이 규칙
+  ///
+  /// 미확정: 디자인 안내 문구는 6~20자, 입력칸 힌트와 서버 검증은 8~20자.
+  static const passwordMinLength = 8;
+  static const passwordMaxLength = 20;
+
+  /// 홈 배너 숫자 표시 방식
+  ///
+  /// 미확정: 시안은 '12 / 12'와 '9 / 12'가 섞여 있다.
+  /// true면 "대여 가능 수 / 전체 수", false면 "전체 수 / 전체 수"로 표시한다.
+  static const bannerShowsAvailableCount = true;
+
+  /// 인증번호 유효 시간
+  static const verificationCodeLifetime = Duration(minutes: 5);
+
+  /// 문의 내용 최대 글자 수
+  static const inquiryMaxLength = 500;
+}

@@ -27,7 +27,7 @@ class SubElevatedButton extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.subL_4,
         borderRadius: .circular(AppRadius.r8),
-        boxShadow: const [AppShadow.soft],
+        boxShadow: const [AppShadow.button],
       ),
       child: AppBaseButton(
         onPressed: onPressed,
@@ -36,7 +36,7 @@ class SubElevatedButton extends StatelessWidget {
         child: Padding(
           padding: .symmetric(
             horizontal: AppSpacing.s16,
-            vertical: AppSpacing.s12,
+            vertical: AppSpacing.s10,
           ),
           child: Row(
             mainAxisAlignment: .center,
@@ -44,7 +44,10 @@ class SubElevatedButton extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: AppTextStyle.button2.copyWith(color: AppColors.subD_2),
+                style: AppTextStyle.button2.copyWith(
+                  color: AppColors.subD_2,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               ?trailing,
             ],

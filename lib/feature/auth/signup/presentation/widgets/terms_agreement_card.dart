@@ -66,9 +66,7 @@ class TermsAgreementCard extends StatelessWidget {
                       vertical: AppSpacing.s8,
                     ),
                     minimumSize: Size.zero,
-                    textStyle: AppTextStyle.label.copyWith(
-                      decoration: TextDecoration.underline,
-                    ),
+                    textStyle: AppTextStyle.label,
                   ),
                   child: Text('보기', semanticsLabel: '${term.title} 보기'),
                 ),

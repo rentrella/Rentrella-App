@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rentrella/core/config/app_policy.dart';
 import 'package:rentrella/core/enum/form_status.dart';
 import 'package:rentrella/core/routes/app_route.dart';
+import 'package:rentrella/core/theme/color/app_colors.dart';
+import 'package:rentrella/core/theme/constants/app_spacing.dart';
+import 'package:rentrella/core/theme/font/app_text_style.dart';
 import 'package:rentrella/core/theme/icon/app_icon.dart';
 import 'package:rentrella/core/widgets/app_text_field.dart';
-import 'package:rentrella/core/widgets/buttons/app_text_button.dart';
+import 'package:rentrella/core/widgets/inputs/app_check_box.dart';
+import 'package:rentrella/feature/auth/core/auth_validators.dart';
 import 'package:rentrella/feature/auth/core/widgets/auth_form_layout.dart';
 import 'package:rentrella/feature/auth/core/widgets/password_text_field.dart';
-import 'package:rentrella/feature/auth/core/widgets/custom_check_box_tile.dart';
 import 'package:rentrella/feature/auth/login/bloc/login_bloc.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -39,46 +43,63 @@ class _LoginView extends StatelessWidget {
       },
       builder: (context, state) => AuthFormLayout(
         title: '로그인',
-        subtitle: 'Rentrella 계정으로 우산 대여 서비스를 이용하세요.',
+        subtitle: '학교 계정으로 우산을 빌리고 반납해요.',
         bannerError: state.bannerError,
-        submitLabel: '로그인 하기',
-        onSubmit: state.status.isSubmitting
-            ? null
-            : () => bloc.add(const LoginSubmitted()),
-        footerText: '계정이 없나요?',
+        submitLabel: '로그인',
+        onSubmit: state.canSubmit
+            ? () => bloc.add(const LoginSubmitted())
+            : null,
+        footerText: '처음 오셨나요?',
         footerAction: '회원가입',
         onFooterAction: () => context.goNamed(AppRoutes.signup.name),
         fields: [
           AppTextField(
-            label: '이메일',
-            hint: '이메일을 입력해 주세요.',
+            label: '학교 이메일',
+            hint: '이메일을 입력해 주세요',
             prefixIcon: AppIcon.email,
-            onChanged: (v) => bloc.add(LoginEmailChanged(v)),
+            suffixText: '@${AppPolicy.emailDomain}',
+            keyboardType: TextInputType.emailAddress,
+            inputFormatters: AuthValidators.emailIdFormatters,
+            onChanged: (v) =>
+                bloc.add(LoginEmailChanged(AuthValidators.withDomain(v))),
             textInputAction: TextInputAction.next,
             error: state.emailError,
           ),
           PasswordTextField(
             label: '비밀번호',
-            hint: '비밀번호를 입력해 주세요.',
+            hint: '비밀번호를 입력해 주세요',
             onChanged: (v) => bloc.add(LoginPasswordChanged(v)),
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => bloc.add(const LoginSubmitted()),
             error: state.passwordError,
           ),
-          CustomCheckBoxTile(
-            check: state.keepLoggedIn,
-            action: (_) => bloc.add(const LoginKeepToggled()),
-            label: '로그인 유지',
-            suffix: Expanded(
-              child: Align(
-                alignment: .centerRight,
-                child: AppTextButton(
-                  label: '비밀번호 찾기',
-                  onPressed: () =>
-                      context.goNamed(AppRoutes.passwordChange.name),
+          Row(
+            mainAxisAlignment: .spaceBetween,
+            children: [
+              Flexible(
+                child: AppCheckBoxTile(
+                  checked: state.keepLoggedIn,
+                  label: '로그인 유지',
+                  onChanged: (_) => bloc.add(const LoginKeepToggled()),
                 ),
               ),
-            ),
+              TextButton(
+                onPressed: () => context.goNamed(AppRoutes.passwordChange.name),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.action,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppSpacing.s4,
+                    vertical: AppSpacing.s8,
+                  ),
+                  minimumSize: Size.zero,
+                  textStyle: AppTextStyle.label.copyWith(
+                    fontWeight: FontWeight.w700,
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
+                child: const Text('비밀번호를 잊었어요'),
+              ),
+            ],
           ),
         ],
       ),

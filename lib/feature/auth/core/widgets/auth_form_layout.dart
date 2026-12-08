@@ -5,67 +5,93 @@ import 'package:rentrella/core/theme/font/app_text_style.dart';
 import 'package:rentrella/core/widgets/app_banner.dart';
 import 'package:rentrella/core/widgets/app_error_banner.dart';
 import 'package:rentrella/core/widgets/base/base_scaffold.dart';
-import 'package:rentrella/core/widgets/buttons/app_text_button.dart';
 import 'package:rentrella/core/widgets/buttons/submit_button.dart';
 
 /// 인증 화면 공통 레이아웃
 ///
-/// 제목/부제목 + 스크롤 폼 영역, 하단 에러 배너, 제출 버튼과 안내 링크로 구성된다.
+/// 상단 바 + (단계 · 제목 · 부제목 · 폼) 스크롤 영역 + 하단 제출 버튼과 안내 링크로 구성된다.
+/// 입력 오류는 각 칸 아래에 보여주고, [bannerError]는 서버 오류에만 쓴다.
 class AuthFormLayout extends StatelessWidget {
   const AuthFormLayout({
     super.key,
+    this.appBar = const AppBanner(),
+    this.step,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.fields,
     required this.submitLabel,
     required this.onSubmit,
-    required this.footerText,
-    required this.footerAction,
-    required this.onFooterAction,
+    this.footerText,
+    this.footerAction,
+    this.onFooterAction,
     this.bannerError,
   });
 
-  final String title;
-  final String subtitle;
+  /// 상단 바. 기본은 로고 바, 뒤로 가기가 필요하면 `AppBackBar`를 넘긴다.
+  final Widget appBar;
 
-  /// 폼 필드 목록 (간격 28로 배치)
+  /// 제목 위 단계 표시 (예: "1 / 2 · 이메일 인증")
+  final String? step;
+  final String title;
+  final String? subtitle;
+
+  /// 폼 필드 목록 (간격 22로 배치)
   final List<Widget> fields;
 
   final String submitLabel;
+
+  /// null이면 제출 버튼이 비활성으로 보인다.
   final VoidCallback? onSubmit;
 
-  /// 하단 안내 문구와 링크 (예: "계정이 없나요?" / "회원가입")
-  final String footerText;
-  final String footerAction;
-  final VoidCallback onFooterAction;
+  /// 하단 안내 문구와 링크 (예: "처음 오셨나요?" / "회원가입")
+  final String? footerText;
+  final String? footerAction;
+  final VoidCallback? onFooterAction;
 
-  /// 하단 에러 배너 메시지. null이면 숨김
+  /// 서버 오류 메시지. null이면 숨김
   final String? bannerError;
 
   @override
   Widget build(BuildContext context) {
     return BaseScaffold(
-      appBar: const AppBanner(),
+      backgroundColor: AppColors.white,
+      appBar: appBar,
       body: Column(
         children: [
           Expanded(
             child: SingleChildScrollView(
               padding: .symmetric(
-                vertical: AppSpacing.s24,
-                horizontal: AppSpacing.s16,
+                vertical: AppSpacing.s28,
+                horizontal: AppSpacing.s20,
               ),
               child: Column(
-                crossAxisAlignment: .start,
+                crossAxisAlignment: .stretch,
+                spacing: AppSpacing.s22,
                 children: [
-                  Text(title, style: AppTextStyle.title1),
-                  Text(
-                    subtitle,
-                    style: AppTextStyle.body4.copyWith(color: AppColors.subD_4),
+                  Column(
+                    crossAxisAlignment: .start,
+                    spacing: AppSpacing.s8,
+                    children: [
+                      if (step != null)
+                        Text(
+                          step!,
+                          style: AppTextStyle.label.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      Text(title, style: AppTextStyle.screenTitle),
+                      if (subtitle != null)
+                        Text(
+                          subtitle!,
+                          style: AppTextStyle.body.copyWith(
+                            color: AppColors.textSub,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                    ],
                   ),
-
-                  AppSpacing.s24.gapH,
-
-                  Column(spacing: AppSpacing.s28, children: fields),
+                  ...fields,
                 ],
               ),
             ),
@@ -76,40 +102,71 @@ class AuthFormLayout extends StatelessWidget {
           Material(
             color: AppColors.white,
             child: Padding(
-              padding: .symmetric(
-                horizontal: AppSpacing.s16,
-                vertical: AppSpacing.s12,
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.s20,
+                AppSpacing.s12,
+                AppSpacing.s20,
+                AppSpacing.s28,
               ),
               child: Column(
-                spacing: AppSpacing.s12,
+                crossAxisAlignment: .stretch,
+                spacing: AppSpacing.s8,
                 children: [
                   SubmitButton(onPressed: onSubmit, title: submitLabel),
-                  Padding(
-                    padding: .all(AppSpacing.s4),
-                    child: Row(
-                      spacing: AppSpacing.s16,
-                      mainAxisAlignment: .center,
-                      children: [
-                        Text(
-                          footerText,
-                          style: AppTextStyle.content2.copyWith(
-                            color: AppColors.subL_1,
-                          ),
-                        ),
-                        AppTextButton(
-                          label: footerAction,
-                          color: AppColors.pD_3,
-                          onPressed: onFooterAction,
-                        ),
-                      ],
+                  if (footerText != null && footerAction != null)
+                    AuthFooterLink(
+                      text: footerText!,
+                      action: footerAction!,
+                      onPressed: onFooterAction,
                     ),
-                  ),
                 ],
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// 하단 안내 한 줄 (회색 문구 + 파란 링크)
+class AuthFooterLink extends StatelessWidget {
+  const AuthFooterLink({
+    super.key,
+    required this.text,
+    required this.action,
+    required this.onPressed,
+  });
+
+  final String text;
+  final String action;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = AppTextStyle.label.copyWith(
+      color: AppColors.textMuted,
+      fontWeight: FontWeight.w400,
+    );
+    return Row(
+      mainAxisAlignment: .center,
+      children: [
+        Text(text, style: style),
+        TextButton(
+          onPressed: onPressed,
+          style: TextButton.styleFrom(
+            foregroundColor: AppColors.action,
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.s6,
+              vertical: AppSpacing.s8,
+            ),
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.padded,
+            textStyle: style.copyWith(fontWeight: FontWeight.w700),
+          ),
+          child: Text(action),
+        ),
+      ],
     );
   }
 }

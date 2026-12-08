@@ -5,6 +5,7 @@ import 'package:rentrella/core/enum/form_status.dart';
 import 'package:rentrella/core/network/api_exception.dart';
 import 'package:rentrella/feature/auth/core/auth_validators.dart';
 import 'package:rentrella/feature/auth/core/data/repositories/auth_repository.dart';
+import 'package:rentrella/feature/auth/signup/signup_term.dart';
 
 part 'signup_event.dart';
 part 'signup_state.dart';
@@ -21,8 +22,21 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
       (e, emit) => emit(state.copyWith(passwordConfirm: e.passwordConfirm)),
     );
     on<SignupTermsToggled>(
-      (e, emit) => emit(state.copyWith(agreed: !state.agreed)),
+      (e, emit) => emit(
+        state.copyWith(
+          agreedTerms: state.allAgreed ? const {} : SignupTerm.values.toSet(),
+        ),
+      ),
     );
+    on<SignupTermToggled>((e, emit) {
+      final next = {...state.agreedTerms};
+      if (e.agreed ?? !next.contains(e.term)) {
+        next.add(e.term);
+      } else {
+        next.remove(e.term);
+      }
+      emit(state.copyWith(agreedTerms: next));
+    });
     on<SignupCodeRequested>(_onCodeRequested);
     on<SignupSubmitted>(_onSubmitted);
   }
@@ -42,7 +56,7 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
     emit(state.copyWith(emailError: () => null, bannerError: () => null));
     try {
       await _authRepository.sendSignupCode(email: email);
-      emit(state.copyWith(codeSent: true));
+      emit(state.copyWith(codeSent: true, codeError: () => null));
     } on ApiException catch (e) {
       emit(state.copyWith(bannerError: () => e.message));
     }

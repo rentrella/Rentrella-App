@@ -12,14 +12,18 @@ import 'package:rentrella/feature/auth/core/data/repositories/api_auth_repositor
 import 'package:rentrella/feature/auth/core/data/repositories/auth_repository.dart';
 import 'package:rentrella/feature/auth/core/data/repositories/mock_auth_repository.dart';
 import 'package:rentrella/feature/home/data/repositories/api_umbrella_repository.dart';
+import 'package:rentrella/feature/home/data/repositories/api_weather_repository.dart';
 import 'package:rentrella/feature/home/data/repositories/mock_umbrella_repository.dart';
 import 'package:rentrella/feature/home/data/repositories/mock_weather_repository.dart';
 import 'package:rentrella/feature/home/data/repositories/umbrella_repository.dart';
 import 'package:rentrella/feature/home/data/repositories/weather_repository.dart';
+import 'package:rentrella/feature/inquiry/data/repositories/api_inquiry_repository.dart';
 import 'package:rentrella/feature/inquiry/data/repositories/inquiry_repository.dart';
 import 'package:rentrella/feature/inquiry/data/repositories/mock_inquiry_repository.dart';
+import 'package:rentrella/feature/my_page/data/repositories/api_notification_repository.dart';
 import 'package:rentrella/feature/my_page/data/repositories/mock_notification_repository.dart';
 import 'package:rentrella/feature/my_page/data/repositories/notification_repository.dart';
+import 'package:rentrella/feature/my_page/data/repositories/profile_repository.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -72,9 +76,9 @@ List<RepositoryProvider> _mockRepositories() => [
     create: (_) => MockNotificationRepository(),
   ),
   RepositoryProvider<InquiryRepository>(create: (_) => MockInquiryRepository()),
+  RepositoryProvider<ProfileRepository>(create: (_) => MockProfileRepository()),
 ];
 
-/// 서버 미구현 기능(날씨·알림·문의)은 Mock을 유지한다.
 List<RepositoryProvider> _apiRepositories() => [
   RepositoryProvider<TokenStorage>(create: (_) => SecureTokenStorage()),
   RepositoryProvider<Dio>(
@@ -90,9 +94,16 @@ List<RepositoryProvider> _apiRepositories() => [
   RepositoryProvider<UmbrellaRepository>(
     create: (context) => ApiUmbrellaRepository(dio: context.read()),
   ),
-  RepositoryProvider<WeatherRepository>(create: (_) => MockWeatherRepository()),
-  RepositoryProvider<NotificationRepository>(
-    create: (_) => MockNotificationRepository(),
+  RepositoryProvider<WeatherRepository>(
+    create: (context) => ApiWeatherRepository(dio: context.read()),
   ),
-  RepositoryProvider<InquiryRepository>(create: (_) => MockInquiryRepository()),
+  RepositoryProvider<NotificationRepository>(
+    create: (context) => ApiNotificationRepository(dio: context.read()),
+  ),
+  RepositoryProvider<InquiryRepository>(
+    create: (context) => ApiInquiryRepository(dio: context.read()),
+  ),
+  RepositoryProvider<ProfileRepository>(
+    create: (context) => ApiProfileRepository(dio: context.read()),
+  ),
 ];

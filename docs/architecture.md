@@ -80,14 +80,14 @@ auth는 기능별로 `feature/auth/<기능>/bloc/`, 리포지토리는 `feature/
 
 | 파일 | 역할 |
 |------|------|
-| `api_config.dart` | `API_BASE_URL`(기본 `http://10.0.2.2:8888`, 안드로이드 에뮬레이터), `USE_MOCK` — `--dart-define`으로 주입 |
+| `api_config.dart` | `API_BASE_URL`(기본 배포 서버 `https://rentrella.https.gsmsv.site`), `USE_MOCK` — `--dart-define`으로 주입 |
 | `api_client.dart` | `createApiClient()` — Dio 생성 + `AuthInterceptor` 장착 |
 | `auth_interceptor.dart` | `/auth/*` 외 요청에 `Authorization: Bearer` 부착. 401이면 `/auth/reissue`로 한 번 재발급 후 재시도, 실패하면 토큰 삭제 + 로그인 화면 이동 |
 | `token_storage.dart` | `SecureTokenStorage`(flutter_secure_storage). 로그인 유지 체크 시에만 기기에 저장, 아니면 메모리. 스플래시는 저장된 토큰이 있으면 홈으로 이동 |
 | `api_exception.dart` | `ApiException`, `guardApi()` |
 
 ```bash
-flutter run --dart-define=API_BASE_URL=http://192.168.0.10:8888   # 실기기
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8888       # 로컬 서버(에뮬레이터)
 flutter run --dart-define=USE_MOCK=true                            # 서버 없이
 ```
 
@@ -132,3 +132,16 @@ auth 내부 공통은 `feature/auth/core/` 에 위치.
 마이페이지(`MyPageScreen`)는 `SectionCard` 세 개(프로필, `MyStateCard` 현재 상태, `MyMenuTile` 메뉴)로 구성한다. 현재 상태 카드는 화면에서 `HomeBloc`을 따로 만들어 홈과 같은 데이터를 쓰고, 홈은 마이페이지에서 돌아오면 `HomeStarted`로 다시 불러온다. 프로필 값은 내 정보 API가 없어 자리 표시 문구다 (TODO).
 알림(`NotificationScreen`)은 홈 상단 종 버튼에서 들어가는 별도 화면이다. 분류 탭(전체·미확인·대여·반납·서비스)은 불러온 페이지 안에서만 거르고, 카드를 누르면 내용이 펼쳐진다.
 `MainRoute`(`/main`) 하위 라우트이므로 `path`는 `fullPath`가 아닌 상대 경로(`AppRoutes.xxx.path`)를 사용한다.
+
+## 서버 연동 범위
+
+| 기능 | API | 비고 |
+|------|-----|------|
+| 인증 | `/auth/*` | 영어 오류 문구는 `ApiException`에서 한국어로 바꾼다 |
+| 우산 | `/umbrella/slots`, `/umbrella/me`, `/umbrella/Rental`, `/umbrella/return` | 대여자 이름·반납 기한 없음 |
+| 날씨 | `GET /weather` | 실패해도 홈은 표시 |
+| 알림 | `GET /alarm`, `PATCH /profile/notifications` | 읽음·삭제는 기기에 저장 |
+| 문의 | `POST /inquiry` | 유형은 내용 앞에 `[유형]`으로 붙임 |
+| 프로필 | `GET /profile` | 학년·반·번호·가입일자는 아직 안 내려와 '-' 표시 |
+| 잠금 | 없음 | "준비 중" 안내 |
+

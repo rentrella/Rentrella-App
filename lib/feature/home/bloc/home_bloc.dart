@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rentrella/core/enum/load_status.dart';
+import 'package:rentrella/core/enum/umbrella_status.dart';
 import 'package:rentrella/core/network/api_exception.dart';
 import 'package:rentrella/feature/home/data/models/my_rental_model.dart';
 import 'package:rentrella/feature/home/data/models/umbrella_model.dart';
@@ -41,16 +42,20 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   Future<void> _onStarted(HomeStarted event, Emitter<HomeState> emit) async {
     emit(state.copyWith(status: LoadStatus.loading, errorMessage: () => null));
     try {
-      final weather = await _weatherRepository.fetchWeather();
-      final umbrellas = await _umbrellaRepository.fetchUmbrellas();
-      final availableCount = await _umbrellaRepository.fetchAvailableCount();
+      // 날씨는 외부 서비스라 실패해도 우산 목록은 보여준다.
+      WeatherModel? weather;
+      try {
+        weather = await _weatherRepository.fetchWeather();
+      } on ApiException {
+        weather = null;
+      }
       final myRental = await _umbrellaRepository.fetchMyRental();
+      final umbrellas = await _umbrellaRepository.fetchUmbrellas(myRental);
       emit(
         state.copyWith(
           status: LoadStatus.success,
           weather: weather,
           umbrellas: umbrellas,
-          availableCount: availableCount,
           myRental: myRental,
         ),
       );
@@ -85,7 +90,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     }
   }
 
-  /// 대여/반납 결과로 받은 우산을 목록에서 교체하고 개수·내 대여를 다시 조회
+  /// 대여/반납 후 내 대여와 칸 목록을 다시 조회
   Future<void> _replace(
     Emitter<HomeState> emit,
     Future<UmbrellaModel> Function() request, {
@@ -93,15 +98,13 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   }) async {
     emit(state.copyWith(errorMessage: () => null, notice: () => null));
     try {
-      final updated = await request();
-      final availableCount = await _umbrellaRepository.fetchAvailableCount();
+      await request();
+      // 반납한 칸이 잠겨 있을 수 있어 칸 상태를 서버에서 다시 읽는다.
       final myRental = await _umbrellaRepository.fetchMyRental();
+      final umbrellas = await _umbrellaRepository.fetchUmbrellas(myRental);
       emit(
         state.copyWith(
-          umbrellas: [
-            for (final e in state.umbrellas) e.id == updated.id ? updated : e,
-          ],
-          availableCount: availableCount,
+          umbrellas: umbrellas,
           myRental: myRental,
           notice: () => notice,
         ),

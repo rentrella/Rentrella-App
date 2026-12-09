@@ -45,7 +45,7 @@ void main() {
     await tester.tap(find.text('계정'));
     await tester.enterText(find.byType(TextField), '비밀번호를 바꾸고 싶어요');
     await tester.pump();
-    expect(find.text('13 / 500'), findsOneWidget);
+    expect(find.text('13 / 1900'), findsOneWidget);
 
     await tester.tap(submit);
     await tester.pump();

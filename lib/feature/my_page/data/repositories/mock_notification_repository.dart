@@ -37,8 +37,8 @@ class MockNotificationRepository implements NotificationRepository {
     NotificationModel(
       id: 0,
       status: NotificationStatus.inquiry,
-      title: '문의 접수',
-      message: '문의 접수가 성공적으로 완료되었어요!\n좀 더 나은 서비스를 제공하기 위해 노력할게요.',
+      title: '문의 처리 완료',
+      message: '문의 처리가 완료되었습니다.\n좀 더 나은 서비스를 제공하기 위해 노력할게요.',
       date: _start,
     ),
   ];

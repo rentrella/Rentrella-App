@@ -16,6 +16,8 @@ import 'package:rentrella/core/widgets/inputs/app_switch.dart';
 import 'package:rentrella/feature/auth/core/data/repositories/auth_repository.dart';
 import 'package:rentrella/feature/home/bloc/home_bloc.dart';
 import 'package:rentrella/feature/my_page/bloc/notification_setting/notification_setting_bloc.dart';
+import 'package:rentrella/feature/my_page/data/models/profile_model.dart';
+import 'package:rentrella/feature/my_page/data/repositories/profile_repository.dart';
 import 'package:rentrella/feature/my_page/presentation/widgets/dialogs/logout_dialog.dart';
 import 'package:rentrella/feature/my_page/presentation/widgets/my_menu_tile.dart';
 import 'package:rentrella/feature/my_page/presentation/widgets/my_state_card.dart';
@@ -176,14 +178,27 @@ class _MyPageView extends StatelessWidget {
   }
 }
 
-/// 프로필 카드
-///
-/// TODO 서버에 내 정보 API가 생기면 이름·학번·이메일·가입일자를 실제 값으로 채운다.
-class _ProfileCard extends StatelessWidget {
+/// 프로필 카드. 서버가 학번·가입일자를 주지 않아 이메일과 대여 횟수를 보여준다.
+class _ProfileCard extends StatefulWidget {
   const _ProfileCard();
 
   @override
-  Widget build(BuildContext context) {
+  State<_ProfileCard> createState() => _ProfileCardState();
+}
+
+class _ProfileCardState extends State<_ProfileCard> {
+  late final Future<ProfileModel> _profile = context
+      .read<ProfileRepository>()
+      .fetchProfile();
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder(
+    future: _profile,
+    // 불러오는 중이거나 실패하면 '-'로 둔다.
+    builder: (context, snapshot) => _card(snapshot.data),
+  );
+
+  Widget _card(ProfileModel? profile) {
     return SectionCard(
       child: Column(
         spacing: AppSpacing.s16,
@@ -200,7 +215,7 @@ class _ProfileCard extends StatelessWidget {
                 ),
                 alignment: .center,
                 child: Text(
-                  'U',
+                  profile?.name.characters.firstOrNull ?? '-',
                   style: AppTextStyle.screenTitle.copyWith(
                     fontSize: 30.sp,
                     height: 1,
@@ -209,45 +224,24 @@ class _ProfileCard extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: .start,
-                  spacing: AppSpacing.s6,
-                  children: [
-                    Text(
-                      '{이름}',
-                      style: AppTextStyle.title2.copyWith(height: 1.2),
-                    ),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: AppColors.chipBlue,
-                        borderRadius: .circular(AppRadius.full),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 3,
-                      ),
-                      child: Text(
-                        '{학년 반 번호}',
-                        style: AppTextStyle.micro.copyWith(
-                          fontWeight: FontWeight.w600,
-                          height: 1.4,
-                          color: AppColors.action,
-                        ),
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  profile?.name ?? '-',
+                  style: AppTextStyle.title2.copyWith(height: 1.2),
                 ),
               ),
             ],
           ),
           Row(
             spacing: AppSpacing.s8,
-            children: const [
+            children: [
               Expanded(
-                child: _InfoBox(label: '이메일', value: '{이메일}'),
+                child: _InfoBox(label: '이메일', value: profile?.email ?? '-'),
               ),
               Expanded(
-                child: _InfoBox(label: '가입일자', value: '{가입일자}'),
+                child: _InfoBox(
+                  label: '대여 횟수',
+                  value: profile == null ? '-' : '${profile.rentalCount}회',
+                ),
               ),
             ],
           ),

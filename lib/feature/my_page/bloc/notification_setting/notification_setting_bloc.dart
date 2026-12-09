@@ -10,11 +10,15 @@ class NotificationSettingBloc
   NotificationSettingBloc({required this._notificationRepository})
     : super(const NotificationSettingState()) {
     on<NotificationSettingStarted>((e, emit) async {
-      emit(
-        NotificationSettingState(
-          allowed: await _notificationRepository.fetchAllowed(),
-        ),
-      );
+      try {
+        emit(
+          NotificationSettingState(
+            allowed: await _notificationRepository.fetchAllowed(),
+          ),
+        );
+      } on Exception {
+        // 조회 실패 시 기본값 유지
+      }
     });
     on<NotificationSettingChanged>((e, emit) async {
       if (e.allowed == state.allowed) return;

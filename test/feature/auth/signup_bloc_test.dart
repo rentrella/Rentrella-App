@@ -45,10 +45,10 @@ void main() {
   );
 
   blocTest<SignupBloc, SignupState>(
-    '비밀번호가 8자 미만이면 에러',
+    '비밀번호가 6자 미만이면 에러',
     build: build,
     act: (bloc) => bloc
-      ..add(const SignupPasswordChanged('abc1234'))
+      ..add(const SignupPasswordChanged('abc12'))
       ..add(const SignupSubmitted()),
     verify: (bloc) => expect(bloc.state.passwordError, AuthErrors.password),
   );

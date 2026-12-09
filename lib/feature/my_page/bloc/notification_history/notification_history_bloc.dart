@@ -14,11 +14,19 @@ class NotificationHistoryBloc
     on<NotificationHistoryStarted>((e, emit) => _load(emit, page: 1));
     on<NotificationHistoryPageChanged>((e, emit) => _load(emit, page: e.page));
     on<NotificationHistoryReadAllRequested>((e, emit) async {
-      await _notificationRepository.readAll();
+      try {
+        await _notificationRepository.readAll();
+      } on Exception {
+        // 실패하면 아래에서 다시 불러온 상태 그대로 둔다.
+      }
       await _load(emit, page: state.page);
     });
     on<NotificationHistoryDeleteReadRequested>((e, emit) async {
-      await _notificationRepository.deleteRead();
+      try {
+        await _notificationRepository.deleteRead();
+      } on Exception {
+        // 실패하면 아래에서 다시 불러온 상태 그대로 둔다.
+      }
       await _load(emit, page: state.page);
     });
   }

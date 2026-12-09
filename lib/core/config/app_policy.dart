@@ -9,8 +9,8 @@ class AppPolicy {
 
   /// 비밀번호 길이 규칙
   ///
-  /// 미확정: 디자인 안내 문구는 6~20자, 입력칸 힌트와 서버 검증은 8~20자.
-  static const passwordMinLength = 8;
+  /// 디자인 안내 문구와 서버 검증 모두 6~20자.
+  static const passwordMinLength = 6;
   static const passwordMaxLength = 20;
 
   /// 홈 배너 숫자 표시 방식

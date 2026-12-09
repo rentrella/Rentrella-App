@@ -41,7 +41,13 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   Future<void> _onStarted(HomeStarted event, Emitter<HomeState> emit) async {
     emit(state.copyWith(status: LoadStatus.loading, errorMessage: () => null));
     try {
-      final weather = await _weatherRepository.fetchWeather();
+      // 날씨는 외부 서비스라 실패해도 우산 목록은 보여준다.
+      WeatherModel? weather;
+      try {
+        weather = await _weatherRepository.fetchWeather();
+      } on ApiException {
+        weather = null;
+      }
       final umbrellas = await _umbrellaRepository.fetchUmbrellas();
       final availableCount = await _umbrellaRepository.fetchAvailableCount();
       final myRental = await _umbrellaRepository.fetchMyRental();
@@ -93,14 +99,14 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   }) async {
     emit(state.copyWith(errorMessage: () => null, notice: () => null));
     try {
-      final updated = await request();
+      await request();
+      // 반납한 칸이 잠겨 있을 수 있어 칸 상태를 서버에서 다시 읽는다.
+      final umbrellas = await _umbrellaRepository.fetchUmbrellas();
       final availableCount = await _umbrellaRepository.fetchAvailableCount();
       final myRental = await _umbrellaRepository.fetchMyRental();
       emit(
         state.copyWith(
-          umbrellas: [
-            for (final e in state.umbrellas) e.id == updated.id ? updated : e,
-          ],
+          umbrellas: umbrellas,
           availableCount: availableCount,
           myRental: myRental,
           notice: () => notice,

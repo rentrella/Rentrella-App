@@ -3,44 +3,36 @@ import 'package:rentrella/core/enum/umbrella_status.dart';
 import 'package:rentrella/core/network/api_exception.dart';
 import 'package:rentrella/feature/home/data/models/my_rental_model.dart';
 import 'package:rentrella/feature/home/data/models/umbrella_model.dart';
-import 'package:rentrella/feature/home/data/repositories/mock_umbrella_repository.dart';
 import 'package:rentrella/feature/home/data/repositories/umbrella_repository.dart';
 
 /// rentrella/backend `/umbrella/*` 연동 구현체
-///
-/// 서버는 대여 가능 개수와 내 대여 칸(deviceId)만 제공한다.
 class ApiUmbrellaRepository implements UmbrellaRepository {
-  ApiUmbrellaRepository({required this._dio, UmbrellaRepository? slots})
-    : _slots = slots ?? MockUmbrellaRepository();
+  ApiUmbrellaRepository({required this._dio});
 
   final Dio _dio;
 
-  // TODO 서버에 칸(device) 목록 API가 생기면 교체. 지금은 목 칸 목록에 내 대여만 반영한다.
-  final UmbrellaRepository _slots;
-
+  /// 칸별 상태(`GET /umbrella/slots`)에 내 대여 칸을 겹쳐 보여준다.
+  /// 서버는 대여자 이름과 반납 기한을 주지 않는다.
   @override
   Future<List<UmbrellaModel>> fetchUmbrellas() async {
-    final slots = await _slots.fetchUmbrellas();
     final myDeviceId = (await fetchMyRental()).deviceId;
 
-    return [
-      for (final e in slots)
-        if (e.id == myDeviceId)
-          e.copyWith(status: UmbrellaStatus.rentingByMe, user: e.user)
-        else
-          // 목 데이터의 "나의" 상태는 서버 기준이 아니므로 다른 유저 상태로 바꾼다.
-          switch (e.status) {
-            UmbrellaStatus.rentingByMe => e.copyWith(
-              status: UmbrellaStatus.rented,
-              user: e.user,
-            ),
-            UmbrellaStatus.overdueByMe => e.copyWith(
-              status: UmbrellaStatus.overdue,
-              user: e.user,
-            ),
-            _ => e,
-          },
-    ];
+    return guardApi(() async {
+      final res = await _dio.get<List<dynamic>>('/umbrella/slots');
+      return [
+        for (final slot in res.data!.cast<Map<String, dynamic>>())
+          UmbrellaModel(
+            id: (slot['deviceId'] as num).toInt(),
+            status: (slot['deviceId'] as num).toInt() == myDeviceId
+                ? UmbrellaStatus.rentingByMe
+                : switch (slot['status']) {
+                    'AVAILABLE' => UmbrellaStatus.ready,
+                    'RENTED' => UmbrellaStatus.rented,
+                    _ => UmbrellaStatus.unavailable,
+                  },
+          ),
+      ];
+    });
   }
 
   @override

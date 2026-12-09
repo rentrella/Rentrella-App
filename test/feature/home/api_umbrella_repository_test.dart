@@ -48,22 +48,23 @@ void main() {
     expect(await repository.fetchMyRental(), MyRentalModel.none);
   });
 
-  test('우산 목록: 내 대여 칸만 나의 대여로 표시한다', () async {
-    adapter.on('GET /umbrella/me', 200, {'hasRental': true, 'deviceId': 1});
+  test('우산 목록: 칸 상태에 내 대여를 겹쳐 보여준다', () async {
+    adapter.on('GET /umbrella/me', 200, {'hasRental': true, 'deviceId': 2});
+    adapter.on('GET /umbrella/slots', 200, [
+      {'deviceId': 1, 'status': 'AVAILABLE'},
+      {'deviceId': 2, 'status': 'RENTED'},
+      {'deviceId': 3, 'status': 'RENTED'},
+      {'deviceId': 4, 'status': 'LOCKED'},
+    ]);
 
     final list = await repository.fetchUmbrellas();
 
-    expect(list.first.status, UmbrellaStatus.rentingByMe);
-    expect(
-      list
-          .skip(1)
-          .where(
-            (e) =>
-                e.status == UmbrellaStatus.rentingByMe ||
-                e.status == UmbrellaStatus.overdueByMe,
-          ),
-      isEmpty,
-    );
+    expect(list.map((e) => e.status), [
+      UmbrellaStatus.ready,
+      UmbrellaStatus.rentingByMe,
+      UmbrellaStatus.rented,
+      UmbrellaStatus.unavailable,
+    ]);
   });
 
   test('대여: POST /umbrella/Rental {deviceId}', () async {

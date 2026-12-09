@@ -11,7 +11,7 @@ class ApiException implements Exception {
 
     return ApiException(
       serverMessage is String && serverMessage.isNotEmpty
-          ? serverMessage
+          ? _korean(serverMessage)
           : switch (e.type) {
               .connectionTimeout ||
               .sendTimeout ||
@@ -21,6 +21,27 @@ class ApiException implements Exception {
             },
       statusCode: e.response?.statusCode,
     );
+  }
+
+  /// 서버가 영어로 내려주는 인증 오류는 한국어로 바꾼다.
+  static String _korean(String message) {
+    const known = {
+      'Invalid email or password.': '이메일 또는 비밀번호가 맞지 않아요.',
+      'Student information was not found.': '학생 정보를 찾을 수 없어요.',
+      'Email already exists.': '이미 가입된 이메일이에요.',
+      'School email is required.': '학교 이메일을 입력해 주세요.',
+      'Email is not registered.': '가입되지 않은 이메일이에요.',
+      'Email verification code not found.': '인증번호를 먼저 받아 주세요.',
+      'Email verification code is invalid or expired.': '인증번호가 맞지 않거나 만료됐어요.',
+      'Email sender is not configured.': '지금은 인증 메일을 보낼 수 없어요.',
+      'Failed to send verification email.': '인증 메일을 보내지 못했어요.',
+    };
+    const banned = 'This account is banned until ';
+    if (message.startsWith(banned)) {
+      final until = message.substring(banned.length).replaceAll('.', '');
+      return '$until까지 이용이 제한된 계정이에요.';
+    }
+    return known[message] ?? message;
   }
 
   final String message;

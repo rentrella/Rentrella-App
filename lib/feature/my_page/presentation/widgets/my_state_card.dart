@@ -6,6 +6,9 @@ import 'package:rentrella/core/theme/constants/app_radius.dart';
 import 'package:rentrella/core/theme/constants/app_size.dart';
 import 'package:rentrella/core/theme/constants/app_spacing.dart';
 import 'package:rentrella/core/theme/font/app_text_style.dart';
+import 'package:rentrella/core/theme/icon/app_icon.dart';
+import 'package:rentrella/core/theme/shadow/app_shadow.dart';
+import 'package:rentrella/core/widgets/base/app_base_button.dart';
 import 'package:rentrella/core/widgets/buttons/primary_button.dart';
 import 'package:rentrella/core/widgets/umbrella/umbrella_status_chip.dart';
 import 'package:rentrella/core/widgets/umbrella/umbrella_status_icon.dart';
@@ -23,6 +26,7 @@ class MyStateCard extends StatelessWidget {
     this.umbrellaId,
     this.onBorrow,
     this.onReturn,
+    this.onReport,
     this.locked = true,
     this.onLockChanged,
   });
@@ -37,6 +41,9 @@ class MyStateCard extends StatelessWidget {
   /// "우산 대여하기"를 눌렀을 때 (우산 목록으로 이동)
   final VoidCallback? onBorrow;
   final VoidCallback? onReturn;
+
+  /// 분실 신고 버튼을 눌렀을 때. null이면 버튼을 숨긴다.
+  final VoidCallback? onReport;
 
   /// 대여 중인 우산이 잠겨 있는지
   final bool locked;
@@ -74,6 +81,10 @@ class MyStateCard extends StatelessWidget {
                 ),
               ),
               UmbrellaStatusChip.fromStatus(status),
+              if (onReport != null) ...[
+                AppSpacing.s8.gapW,
+                _ReportButton(onPressed: onReport!),
+              ],
             ],
           ),
           AppSpacing.s16.gapH,
@@ -143,6 +154,38 @@ class MyStateCard extends StatelessWidget {
             _ => const PrimaryButton.large(label: '우산 대여하기', onPressed: null),
           },
         ],
+      ),
+    );
+  }
+}
+
+/// 상태 칩 오른쪽 끝의 원형 분실 신고 버튼
+class _ReportButton extends StatelessWidget {
+  const _ReportButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: '분실 신고',
+      child: Container(
+        width: AppSize.s30,
+        height: AppSize.s30,
+        decoration: BoxDecoration(
+          shape: .circle,
+          color: AppColors.white,
+          border: .all(color: AppColors.subL_3),
+          boxShadow: const [AppShadow.button],
+        ),
+        child: AppBaseButton(
+          onPressed: onPressed,
+          radius: 99,
+          child: Center(
+            child: AppIcon.alertOutline.icon(size: 13, color: AppColors.subD_2),
+          ),
+        ),
       ),
     );
   }

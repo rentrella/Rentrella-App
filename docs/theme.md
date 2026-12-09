@@ -37,7 +37,7 @@ Claude 디자인 캔버스(App · Design System 페이지)가 기준이다. Figm
 | `AppTextStyle` | `theme/font/app_text_style.dart` | 텍스트 스타일 |
 | `AppShadow` | `theme/shadow/app_shadow.dart` | 그림자 |
 | `AppSpacing` | `theme/constants/app_spacing.dart` | 여백 (s1~s60) |
-| `AppSize` | `theme/constants/app_size.dart` | 고정 크기 (s2~s88) |
+| `AppSize` | `theme/constants/app_size.dart` | 고정 크기 (s2~s88, s30 포함) |
 | `AppRadius` | `theme/constants/app_radius.dart` | 모서리 반경 (r4~r60) |
 | `AppIcon` | `theme/icon/app_icon.dart` | SVG 아이콘 enum |
 

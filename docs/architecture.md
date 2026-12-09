@@ -17,7 +17,8 @@ lib/
 │   │   ├── signup/
 │   │   └── password_change/
 │   ├── home/
-│   ├── inquiry/     # 문의하기 (홈·마이페이지에서 진입)
+│   ├── inquiry/     # 문의하기 바텀시트 (홈·마이페이지에서 진입)
+│   ├── loss_report/ # 분실 신고 바텀시트 (마이페이지 현재 상태 카드)
 │   ├── my_page/     # 마이페이지, 알림 (각각 별도 화면)
 │   └── splash/
 └── main.dart
@@ -34,7 +35,7 @@ enum AppRoutes {
   splash,                              // /splash
   auth, main,                          // shell
   login, signup, passwordChange,       // /auth/*
-  home, inquiry,                       // /main/*
+  home,                                // /main/*
   accountAndSetting, notificationHistory, // /main/* (마이페이지, 알림)
 }
 ```
@@ -68,6 +69,7 @@ auth는 기능별로 `feature/auth/<기능>/bloc/`, 리포지토리는 `feature/
 | `AuthRepository` | `auth/core/data/repositories/` | `LoginBloc`, `SignupBloc`, `PasswordChangeBloc` (+ 로그아웃) |
 | `UmbrellaRepository`, `WeatherRepository` | `home/data/repositories/` | `HomeBloc` |
 | `InquiryRepository` | `inquiry/data/repositories/` | `InquiryBloc` |
+| `LossReportRepository` | `loss_report/data/repositories/` | `LossReportBloc` |
 | `NotificationRepository` | `my_page/data/repositories/` | `NotificationHistoryBloc`, `NotificationSettingBloc` |
 
 | 리포지토리 | Api 구현체 | 비고 |
@@ -121,13 +123,14 @@ auth 내부 공통은 `feature/auth/core/` 에 위치.
 | 회원가입 | `/auth/signup` | `auth/signup/presentation/signup_screen.dart` |
 | 비밀번호 변경 | `/auth/password_change` | `auth/password_change/presentation/password_change_screen.dart` |
 | 홈 | `/main/home` | `home/presentation/screens/home_screen.dart` |
-| 문의하기 | `/main/inquiry` | `inquiry/presentation/screens/inquiry_screen.dart` |
 | 마이페이지 | `/main/account_and_setting` | `my_page/presentation/screens/my_page_screen.dart` |
 | 알림 | `/main/notification_history` | `my_page/presentation/screens/notification_screen.dart` |
 
 홈은 상단 바(`AppBanner` + 문의하기·알림·마이페이지 `HomeIconButton`), `HomeHero`(날씨 배경 위 대여 가능 수·날씨·나의 대여 상태), 고정되는 "우산 목록" 머리글, 2열 `UmbrellaCard` 그리드로 구성한다. 목록 머리글이 위에 붙으면 "맨 위로" 버튼이 나타난다.
 맨 위에서 더 당기면 `HomeHero`가 늘어났다가 놓으면 돌아온다(`SliverLayoutBuilder`의 `overlap` + `BouncingScrollPhysics`).
 대여 중에는 `HomeHero`와 `MyStateCard`의 반납하기 왼쪽에 잠금 버튼이 붙는다(잠겨 있으면 "잠금해제", 풀려 있으면 "잠금요청", `HomeUmbrellaLockChanged`). 서버에 잠금 API가 없어 Mock에서만 상태가 바뀌고, 실제 서버 연결에서는 준비 중 안내가 뜬다 (TODO). 대여 기간 한 줄도 서버 값이 없어 아직 넣지 않았다 (TODO).
+
+문의하기와 분실 신고는 별도 라우트가 아니라 `TextInputSheet`(core/widgets/sheet) 바텀시트다. `showInquirySheet`(홈 상단 바·마이페이지 메뉴), `showLossReportSheet`(마이페이지 `MyStateCard`의 상태 칩 오른쪽 경고 버튼)이 연다.
 
 마이페이지(`MyPageScreen`)는 `SectionCard` 세 개(프로필, `MyStateCard` 현재 상태, `MyMenuTile` 메뉴)로 구성한다. 현재 상태 카드는 화면에서 `HomeBloc`을 따로 만들어 홈과 같은 데이터를 쓰고, 홈은 마이페이지에서 돌아오면 `HomeStarted`로 다시 불러온다. 프로필 값은 내 정보 API가 없어 자리 표시 문구다 (TODO).
 알림(`NotificationScreen`)은 홈 상단 종 버튼에서 들어가는 별도 화면이다. 분류 탭(전체·미확인·대여·반납·서비스)은 불러온 페이지 안에서만 거르고, 카드를 누르면 내용이 펼쳐진다.
@@ -141,7 +144,8 @@ auth 내부 공통은 `feature/auth/core/` 에 위치.
 | 우산 | `/umbrella/slots`, `/umbrella/me`, `/umbrella/Rental`, `/umbrella/return` | 대여자 이름·반납 기한 없음 |
 | 날씨 | `GET /weather` | 실패해도 홈은 표시 |
 | 알림 | `GET /alarm`, `PATCH /profile/notifications` | 읽음·삭제는 기기에 저장 |
-| 문의 | `POST /inquiry` | 유형은 내용 앞에 `[유형]`으로 붙임 |
+| 문의 | `POST /inquiry` | 내용만 보냄 (유형 없음) |
+| 분실 신고 | `POST /umbrella/loss-reports` | 명세서에는 없고 백엔드 코드에만 있음. `/umbrella/me`가 `rentalId`를 줘야 신고 버튼이 보인다 |
 | 프로필 | `GET /profile` | 학년·반·번호·가입일자는 아직 안 내려와 '-' 표시 |
 | 잠금 | 없음 | "준비 중" 안내 |
 

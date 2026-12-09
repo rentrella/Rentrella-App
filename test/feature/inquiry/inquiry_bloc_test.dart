@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rentrella/core/enum/form_status.dart';
 import 'package:rentrella/feature/inquiry/bloc/inquiry_bloc.dart';
 import 'package:rentrella/feature/inquiry/data/repositories/mock_inquiry_repository.dart';
-import 'package:rentrella/feature/inquiry/inquiry_type.dart';
 
 void main() {
   late MockInquiryRepository repository;
@@ -27,18 +26,14 @@ void main() {
   );
 
   blocTest<InquiryBloc, InquiryState>(
-    '유형과 내용을 접수하면 success가 된다',
+    '내용을 접수하면 success가 된다',
     build: build,
     act: (bloc) => bloc
-      ..add(const InquiryTypeChanged(InquiryType.account))
       ..add(const InquiryContentChanged(' 비밀번호를 바꾸고 싶어요 '))
       ..add(const InquirySubmitted()),
     verify: (bloc) {
       expect(bloc.state.status, FormStatus.success);
-      expect(repository.submitted.single, (
-        type: InquiryType.account,
-        content: '비밀번호를 바꾸고 싶어요',
-      ));
+      expect(repository.submitted.single, '비밀번호를 바꾸고 싶어요');
     },
   );
 }

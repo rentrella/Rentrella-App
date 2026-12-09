@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rentrella/core/network/api_client.dart';
 import 'package:rentrella/core/network/api_config.dart';
 import 'package:rentrella/core/network/token_storage.dart';
+import 'package:rentrella/core/push/push_registrar.dart';
 import 'package:rentrella/core/routes/app_route.dart';
 import 'package:rentrella/core/theme/font/app_text_style.dart';
 import 'package:rentrella/feature/auth/core/data/repositories/api_auth_repository.dart';
@@ -87,9 +88,16 @@ List<RepositoryProvider> _apiRepositories() => [
       onSessionExpired: () => appRoute.goNamed(AppRoutes.login.name),
     ),
   ),
-  RepositoryProvider<AuthRepository>(
+  RepositoryProvider<PushRegistrar>(
     create: (context) =>
-        ApiAuthRepository(dio: context.read(), tokenStorage: context.read()),
+        PushRegistrar(dio: context.read(), source: FirebasePushTokenSource()),
+  ),
+  RepositoryProvider<AuthRepository>(
+    create: (context) => ApiAuthRepository(
+      dio: context.read(),
+      tokenStorage: context.read(),
+      push: context.read<PushRegistrar>(),
+    ),
   ),
   RepositoryProvider<UmbrellaRepository>(
     create: (context) => ApiUmbrellaRepository(dio: context.read()),

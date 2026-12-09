@@ -4,6 +4,11 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// 푸시 알림 설정 파일이 있을 때만 적용한다. 없어도 빌드되고 푸시만 꺼진다.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "com.example.rentrella"
     compileSdk = flutter.compileSdkVersion

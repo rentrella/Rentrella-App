@@ -145,3 +145,7 @@ auth 내부 공통은 `feature/auth/core/` 에 위치.
 | 프로필 | `GET /profile` | 학년·반·번호·가입일자는 아직 안 내려와 '-' 표시 |
 | 잠금 | 없음 | "준비 중" 안내 |
 
+### 푸시 알림
+
+`lib/core/push/push_registrar.dart`가 로그인·앱 시작 때 FCM 토큰을 `POST /alarm/push-tokens`에 등록하고, 로그아웃 때 `DELETE`로 해제한다.
+서버와 같은 Firebase 프로젝트의 `android/app/google-services.json`이 있어야 동작한다. iOS는 APNs 설정이 아직 없다.

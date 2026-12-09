@@ -6,7 +6,7 @@ import 'package:rentrella/core/network/api_exception.dart';
 import 'package:rentrella/core/network/token_storage.dart';
 import 'package:rentrella/feature/home/data/repositories/api_weather_repository.dart';
 import 'package:rentrella/feature/inquiry/data/repositories/api_inquiry_repository.dart';
-import 'package:rentrella/feature/inquiry/inquiry_type.dart';
+import 'package:rentrella/feature/loss_report/data/repositories/api_loss_report_repository.dart';
 import 'package:rentrella/feature/my_page/data/repositories/api_notification_repository.dart';
 
 import '../helpers/fake_http_adapter.dart';
@@ -34,14 +34,25 @@ void main() {
     expect(weather.temperature, 5);
   });
 
-  test('문의는 유형을 내용 앞에 붙여 보낸다', () async {
+  test('문의는 내용만 보낸다', () async {
     adapter.on('POST /inquiry', 200, {'id': 1, 'status': 'pending'});
 
-    await ApiInquiryRepository(
-      dio: client(),
-    ).submit(type: InquiryType.account, content: '도와주세요');
+    await ApiInquiryRepository(dio: client()).submit(content: '도와주세요');
 
-    expect(adapter.bodyOf(adapter.requests.single), {'content': '[계정] 도와주세요'});
+    expect(adapter.bodyOf(adapter.requests.single), {'content': '도와주세요'});
+  });
+
+  test('분실 신고는 대여 id와 경위를 보낸다', () async {
+    adapter.on('POST /umbrella/loss-reports', 201, {'id': 1});
+
+    await ApiLossReportRepository(
+      dio: client(),
+    ).submit(rentalId: 7, description: '버스에 두고 내렸어요');
+
+    expect(adapter.bodyOf(adapter.requests.single), {
+      'rentalId': 7,
+      'description': '버스에 두고 내렸어요',
+    });
   });
 
   test('알림: 모두 읽음 처리 후 읽은 알림을 지운다', () async {

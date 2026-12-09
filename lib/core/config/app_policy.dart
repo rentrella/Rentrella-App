@@ -22,6 +22,9 @@ class AppPolicy {
   /// 인증번호 유효 시간
   static const verificationCodeLifetime = Duration(minutes: 3);
 
-  /// 문의 내용 최대 글자 수. 서버 제한은 2000자이고, 앞에 붙는 `[유형] ` 몫을 남긴다.
+  /// 문의 내용 최대 글자 수 (디자인 기준. 서버 제한은 2000자)
   static const inquiryMaxLength = 1900;
+
+  /// 분실 경위 최대 글자 수 (서버 제한과 같다)
+  static const lossReportMaxLength = 1000;
 }

@@ -142,6 +142,6 @@ auth 내부 공통은 `feature/auth/core/` 에 위치.
 | 날씨 | `GET /weather` | 실패해도 홈은 표시 |
 | 알림 | `GET /alarm`, `PATCH /profile/notifications` | 읽음·삭제는 기기에 저장 |
 | 문의 | `POST /inquiry` | 유형은 내용 앞에 `[유형]`으로 붙임 |
-| 프로필 | `GET /profile` | 학번·가입일자 없음 |
+| 프로필 | `GET /profile` | 학년·반·번호·가입일자는 아직 안 내려와 '-' 표시 |
 | 잠금 | 없음 | "준비 중" 안내 |
 

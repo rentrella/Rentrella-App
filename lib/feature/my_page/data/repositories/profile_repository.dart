@@ -21,9 +21,12 @@ class ApiProfileRepository implements ProfileRepository {
 
 class MockProfileRepository implements ProfileRepository {
   @override
-  Future<ProfileModel> fetchProfile() async => const ProfileModel(
+  Future<ProfileModel> fetchProfile() async => ProfileModel(
     name: '홍길동',
     email: 's12345@gsm.hs.kr',
-    rentalCount: 5,
+    grade: 2,
+    classNumber: 1,
+    number: 5,
+    joinedAt: DateTime(2026, 9, 7),
   );
 }

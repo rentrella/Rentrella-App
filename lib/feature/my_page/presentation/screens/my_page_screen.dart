@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:rentrella/core/enum/umbrella_status.dart';
 import 'package:rentrella/core/routes/app_route.dart';
 import 'package:rentrella/core/theme/color/app_colors.dart';
@@ -178,7 +179,7 @@ class _MyPageView extends StatelessWidget {
   }
 }
 
-/// 프로필 카드. 서버가 학번·가입일자를 주지 않아 이메일과 대여 횟수를 보여준다.
+/// 프로필 카드. 서버가 주지 않는 값은 '-'로 둔다.
 class _ProfileCard extends StatefulWidget {
   const _ProfileCard();
 
@@ -224,9 +225,33 @@ class _ProfileCardState extends State<_ProfileCard> {
                 ),
               ),
               Expanded(
-                child: Text(
-                  profile?.name ?? '-',
-                  style: AppTextStyle.title2.copyWith(height: 1.2),
+                child: Column(
+                  crossAxisAlignment: .start,
+                  spacing: AppSpacing.s6,
+                  children: [
+                    Text(
+                      profile?.name ?? '-',
+                      style: AppTextStyle.title2.copyWith(height: 1.2),
+                    ),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.chipBlue,
+                        borderRadius: .circular(AppRadius.full),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 3,
+                      ),
+                      child: Text(
+                        profile?.studentLabel ?? '-',
+                        style: AppTextStyle.micro.copyWith(
+                          fontWeight: FontWeight.w600,
+                          height: 1.4,
+                          color: AppColors.action,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -239,8 +264,11 @@ class _ProfileCardState extends State<_ProfileCard> {
               ),
               Expanded(
                 child: _InfoBox(
-                  label: '대여 횟수',
-                  value: profile == null ? '-' : '${profile.rentalCount}회',
+                  label: '가입일자',
+                  value: switch (profile?.joinedAt) {
+                    final date? => DateFormat('yyyy-MM-dd').format(date),
+                    null => '-',
+                  },
                 ),
               ),
             ],

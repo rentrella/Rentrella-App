@@ -22,6 +22,6 @@ class AppPolicy {
   /// 인증번호 유효 시간
   static const verificationCodeLifetime = Duration(minutes: 5);
 
-  /// 문의 내용 최대 글자 수
-  static const inquiryMaxLength = 500;
+  /// 문의 내용 최대 글자 수. 서버 제한은 2000자이고, 앞에 붙는 `[유형] ` 몫을 남긴다.
+  static const inquiryMaxLength = 1900;
 }

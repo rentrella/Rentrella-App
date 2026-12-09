@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rentrella/core/enum/load_status.dart';
+import 'package:rentrella/core/enum/umbrella_status.dart';
 import 'package:rentrella/core/network/api_exception.dart';
 import 'package:rentrella/feature/home/data/models/my_rental_model.dart';
 import 'package:rentrella/feature/home/data/models/umbrella_model.dart';
@@ -48,15 +49,13 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       } on ApiException {
         weather = null;
       }
-      final umbrellas = await _umbrellaRepository.fetchUmbrellas();
-      final availableCount = await _umbrellaRepository.fetchAvailableCount();
       final myRental = await _umbrellaRepository.fetchMyRental();
+      final umbrellas = await _umbrellaRepository.fetchUmbrellas(myRental);
       emit(
         state.copyWith(
           status: LoadStatus.success,
           weather: weather,
           umbrellas: umbrellas,
-          availableCount: availableCount,
           myRental: myRental,
         ),
       );
@@ -91,7 +90,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     }
   }
 
-  /// 대여/반납 결과로 받은 우산을 목록에서 교체하고 개수·내 대여를 다시 조회
+  /// 대여/반납 후 내 대여와 칸 목록을 다시 조회
   Future<void> _replace(
     Emitter<HomeState> emit,
     Future<UmbrellaModel> Function() request, {
@@ -101,13 +100,11 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     try {
       await request();
       // 반납한 칸이 잠겨 있을 수 있어 칸 상태를 서버에서 다시 읽는다.
-      final umbrellas = await _umbrellaRepository.fetchUmbrellas();
-      final availableCount = await _umbrellaRepository.fetchAvailableCount();
       final myRental = await _umbrellaRepository.fetchMyRental();
+      final umbrellas = await _umbrellaRepository.fetchUmbrellas(myRental);
       emit(
         state.copyWith(
           umbrellas: umbrellas,
-          availableCount: availableCount,
           myRental: myRental,
           notice: () => notice,
         ),

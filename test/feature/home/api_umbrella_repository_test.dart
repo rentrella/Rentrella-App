@@ -27,12 +27,6 @@ void main() {
     );
   });
 
-  test('GET /umbrella → 대여 가능 개수', () async {
-    adapter.on('GET /umbrella', 200, {'count': 4});
-
-    expect(await repository.fetchAvailableCount(), 4);
-  });
-
   test('GET /umbrella/me → 내 대여', () async {
     adapter.on('GET /umbrella/me', 200, {'hasRental': true, 'deviceId': 3});
 
@@ -49,7 +43,6 @@ void main() {
   });
 
   test('우산 목록: 칸 상태에 내 대여를 겹쳐 보여준다', () async {
-    adapter.on('GET /umbrella/me', 200, {'hasRental': true, 'deviceId': 2});
     adapter.on('GET /umbrella/slots', 200, [
       {'deviceId': 1, 'status': 'AVAILABLE'},
       {'deviceId': 2, 'status': 'RENTED'},
@@ -57,7 +50,9 @@ void main() {
       {'deviceId': 4, 'status': 'LOCKED'},
     ]);
 
-    final list = await repository.fetchUmbrellas();
+    final list = await repository.fetchUmbrellas(
+      const MyRentalModel(hasRental: true, deviceId: 2),
+    );
 
     expect(list.map((e) => e.status), [
       UmbrellaStatus.ready,

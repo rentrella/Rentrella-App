@@ -138,7 +138,7 @@ auth 내부 공통은 `feature/auth/core/` 에 위치.
 | 기능 | API | 비고 |
 |------|-----|------|
 | 인증 | `/auth/*` | 영어 오류 문구는 `ApiException`에서 한국어로 바꾼다 |
-| 우산 | `/umbrella`, `/umbrella/slots`, `/umbrella/me`, `/umbrella/Rental`, `/umbrella/return` | 대여자 이름·반납 기한 없음 |
+| 우산 | `/umbrella/slots`, `/umbrella/me`, `/umbrella/Rental`, `/umbrella/return` | 대여자 이름·반납 기한 없음 |
 | 날씨 | `GET /weather` | 실패해도 홈은 표시 |
 | 알림 | `GET /alarm`, `PATCH /profile/notifications` | 읽음·삭제는 기기에 저장 |
 | 문의 | `POST /inquiry` | 유형은 내용 앞에 `[유형]`으로 붙임 |

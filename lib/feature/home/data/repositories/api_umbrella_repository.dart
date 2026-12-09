@@ -14,32 +14,23 @@ class ApiUmbrellaRepository implements UmbrellaRepository {
   /// 칸별 상태(`GET /umbrella/slots`)에 내 대여 칸을 겹쳐 보여준다.
   /// 서버는 대여자 이름과 반납 기한을 주지 않는다.
   @override
-  Future<List<UmbrellaModel>> fetchUmbrellas() async {
-    final myDeviceId = (await fetchMyRental()).deviceId;
-
-    return guardApi(() async {
-      final res = await _dio.get<List<dynamic>>('/umbrella/slots');
-      return [
-        for (final slot in res.data!.cast<Map<String, dynamic>>())
-          UmbrellaModel(
-            id: (slot['deviceId'] as num).toInt(),
-            status: (slot['deviceId'] as num).toInt() == myDeviceId
-                ? UmbrellaStatus.rentingByMe
-                : switch (slot['status']) {
-                    'AVAILABLE' => UmbrellaStatus.ready,
-                    'RENTED' => UmbrellaStatus.rented,
-                    _ => UmbrellaStatus.unavailable,
-                  },
-          ),
-      ];
-    });
-  }
-
-  @override
-  Future<int> fetchAvailableCount() => guardApi(() async {
-    final res = await _dio.get<Map<String, dynamic>>('/umbrella');
-    return (res.data!['count'] as num).toInt();
-  });
+  Future<List<UmbrellaModel>> fetchUmbrellas(MyRentalModel myRental) =>
+      guardApi(() async {
+        final res = await _dio.get<List<dynamic>>('/umbrella/slots');
+        return [
+          for (final slot in res.data!.cast<Map<String, dynamic>>())
+            UmbrellaModel(
+              id: (slot['deviceId'] as num).toInt(),
+              status: (slot['deviceId'] as num).toInt() == myRental.deviceId
+                  ? UmbrellaStatus.rentingByMe
+                  : switch (slot['status']) {
+                      'AVAILABLE' => UmbrellaStatus.ready,
+                      'RENTED' => UmbrellaStatus.rented,
+                      _ => UmbrellaStatus.unavailable,
+                    },
+            ),
+        ];
+      });
 
   @override
   Future<MyRentalModel> fetchMyRental() => guardApi(() async {

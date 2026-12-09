@@ -36,7 +36,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     // 남은 시간이 1초씩 줄어든다
-    expect(find.text('04:59'), findsOneWidget);
+    expect(find.text('02:59'), findsOneWidget);
 
     await tester.enterText(
       find.byType(TextField).at(1),

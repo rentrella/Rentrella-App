@@ -9,7 +9,6 @@ void main() {
   SignupBloc build() => SignupBloc(authRepository: MockAuthRepository());
 
   SignupBloc fill(SignupBloc bloc, {required String code}) => bloc
-    ..add(const SignupNameChanged('홍길동'))
     ..add(const SignupEmailChanged('s12345@gsm.hs.kr'))
     ..add(SignupCodeChanged(code))
     ..add(const SignupPasswordChanged('abc12345'))
@@ -17,7 +16,7 @@ void main() {
     ..add(const SignupTermsToggled());
 
   blocTest<SignupBloc, SignupState>(
-    '이름·인증코드가 비어 있으면 필드 에러를 표시하고 제출하지 않는다',
+    '인증코드가 비어 있으면 필드 에러를 표시하고 제출하지 않는다',
     build: build,
     act: (bloc) => bloc
       ..add(const SignupEmailChanged('s12345@gsm.hs.kr'))
@@ -25,7 +24,6 @@ void main() {
       ..add(const SignupPasswordConfirmChanged('abc12345'))
       ..add(const SignupSubmitted()),
     verify: (bloc) {
-      expect(bloc.state.nameError, AuthErrors.name);
       expect(bloc.state.codeError, AuthErrors.codeRequired);
       expect(bloc.state.status, FormStatus.initial);
     },

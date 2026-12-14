@@ -17,7 +17,7 @@ lib/
 │   │   ├── signup/
 │   │   └── password_change/
 │   ├── home/
-│   ├── inquiry/     # 문의하기 바텀시트 (홈·마이페이지에서 진입)
+│   ├── inquiry/     # 문의 내역 화면 + 문의하기 바텀시트 (홈·마이페이지에서 진입)
 │   ├── loss_report/ # 분실 신고 바텀시트 (마이페이지 현재 상태 카드)
 │   ├── my_page/     # 마이페이지, 알림 (각각 별도 화면)
 │   └── splash/
@@ -35,7 +35,7 @@ enum AppRoutes {
   splash,                              // /splash
   auth, main,                          // shell
   login, signup, passwordChange,       // /auth/*
-  home,                                // /main/*
+  home, inquiry,                       // /main/* (문의 내역)
   accountAndSetting, notificationHistory, // /main/* (마이페이지, 알림)
 }
 ```
@@ -68,7 +68,7 @@ auth는 기능별로 `feature/auth/<기능>/bloc/`, 리포지토리는 `feature/
 |-----------|------|-----------|
 | `AuthRepository` | `auth/core/data/repositories/` | `LoginBloc`, `SignupBloc`, `PasswordChangeBloc` (+ 로그아웃) |
 | `UmbrellaRepository`, `WeatherRepository` | `home/data/repositories/` | `HomeBloc` |
-| `InquiryRepository` | `inquiry/data/repositories/` | `InquiryBloc` |
+| `InquiryRepository` | `inquiry/data/repositories/` | `InquiryBloc`(접수), `InquiryHistoryBloc`(내역) |
 | `LossReportRepository` | `loss_report/data/repositories/` | `LossReportBloc` |
 | `NotificationRepository` | `my_page/data/repositories/` | `NotificationHistoryBloc`, `NotificationSettingBloc` |
 
@@ -123,14 +123,16 @@ auth 내부 공통은 `feature/auth/core/` 에 위치.
 | 회원가입 | `/auth/signup` | `auth/signup/presentation/signup_screen.dart` |
 | 비밀번호 변경 | `/auth/password_change` | `auth/password_change/presentation/password_change_screen.dart` |
 | 홈 | `/main/home` | `home/presentation/screens/home_screen.dart` |
+| 문의 내역 | `/main/inquiry` | `inquiry/presentation/screens/inquiry_history_screen.dart` |
 | 마이페이지 | `/main/account_and_setting` | `my_page/presentation/screens/my_page_screen.dart` |
 | 알림 | `/main/notification_history` | `my_page/presentation/screens/notification_screen.dart` |
 
 홈은 상단 바(`AppBanner` + 문의하기·알림·마이페이지 `HomeIconButton`), `HomeHero`(날씨 배경 위 대여 가능 수·날씨·나의 대여 상태), 고정되는 "우산 목록" 머리글, 2열 `UmbrellaCard` 그리드로 구성한다. 목록 머리글이 위에 붙으면 "맨 위로" 버튼이 나타난다.
 맨 위에서 더 당기면 `HomeHero`가 늘어났다가 놓으면 돌아온다(`SliverLayoutBuilder`의 `overlap` + `BouncingScrollPhysics`).
-대여 중에는 `HomeHero`와 `MyStateCard`의 반납하기 왼쪽에 잠금 버튼이 붙는다(잠겨 있으면 "잠금해제", 풀려 있으면 "잠금요청", `HomeUmbrellaLockChanged`). 서버에 잠금 API가 없어 Mock에서만 상태가 바뀌고, 실제 서버 연결에서는 준비 중 안내가 뜬다 (TODO). 대여 기간 한 줄도 서버 값이 없어 아직 넣지 않았다 (TODO).
+대여 중에는 `HomeHero`와 `MyStateCard`의 반납하기 왼쪽에 잠금 버튼이 붙는다(잠겨 있으면 "잠금해제", 풀려 있으면 "잠금요청", `HomeUmbrellaLockChanged`). 서버에 잠금 API가 없어 Mock에서만 상태가 바뀌고, 실제 서버 연결에서는 준비 중 안내가 뜬다 (TODO).
+마이페이지 현재 상태 카드는 서버가 기한을 주면 대여 시작·반납 기한·남은 기간(연체는 연체 시간) 줄을 보여주고, 없으면 대여 가능·전체 우산 수를 보여준다. 나의 상태(`HomeState.myStatus`)는 `/umbrella/me`의 `status`를 따른다.
 
-문의하기와 분실 신고는 별도 라우트가 아니라 `TextInputSheet`(core/widgets/sheet) 바텀시트다. `showInquirySheet`(홈 상단 바·마이페이지 메뉴), `showLossReportSheet`(마이페이지 `MyStateCard`의 상태 칩 오른쪽 경고 버튼)이 연다.
+문의는 `InquiryHistoryScreen`(`/main/inquiry`, 홈 상단 말풍선·마이페이지 "문의 내역"에서 진입)에서 내가 남긴 문의와 관리자 답변을 보고(전체·처리 중·처리 완료 탭, 카드를 누르면 펼침), "새 문의하기"로 `showInquirySheet` 바텀시트를 연다. 분실 신고도 `TextInputSheet`(core/widgets/sheet) 바텀시트이고 `showLossReportSheet`(마이페이지 `MyStateCard`의 상태 칩 오른쪽 경고 버튼)이 연다.
 
 마이페이지(`MyPageScreen`)는 `SectionCard` 세 개(프로필, `MyStateCard` 현재 상태, `MyMenuTile` 메뉴)로 구성한다. 현재 상태 카드는 화면에서 `HomeBloc`을 따로 만들어 홈과 같은 데이터를 쓰고, 홈은 마이페이지에서 돌아오면 `HomeStarted`로 다시 불러온다. 프로필 값은 내 정보 API가 없어 자리 표시 문구다 (TODO).
 알림(`NotificationScreen`)은 홈 상단 종 버튼에서 들어가는 별도 화면이다. 분류 탭(전체·미확인·대여·반납·서비스)은 불러온 페이지 안에서만 거르고, 카드를 누르면 내용이 펼쳐진다.
@@ -141,12 +143,12 @@ auth 내부 공통은 `feature/auth/core/` 에 위치.
 | 기능 | API | 비고 |
 |------|-----|------|
 | 인증 | `/auth/*` | 영어 오류 문구는 `ApiException`에서 한국어로 바꾼다 |
-| 우산 | `/umbrella/slots`, `/umbrella/me`, `/umbrella/Rental`, `/umbrella/return` | 대여자 이름·반납 기한 없음 |
+| 우산 | `/umbrella/slots`, `/umbrella/me`, `/umbrella/Rental`, `/umbrella/return` | `/me`: 상태·대여 시작·반납 기한·잠금·사유. 칸별 대여자 이름·연체와 `rentalId`는 아직 없음 |
 | 날씨 | `GET /weather` | 실패해도 홈은 표시 |
-| 알림 | `GET /alarm`, `PATCH /profile/notifications` | 읽음·삭제는 기기에 저장 |
-| 문의 | `POST /inquiry` | 내용만 보냄 (유형 없음) |
+| 알림 | `GET /alarm`, `PATCH·DELETE /alarm/read`, `PATCH /profile/notifications` | 읽음은 서버 `read`, 연체·반납 알림은 `deviceId`·기한 포함 |
+| 문의 | `POST /inquiry`, `GET /inquiry/me` | 내용만 보냄 (유형 없음). 내역에 관리자 답변 표시 |
 | 분실 신고 | `POST /umbrella/loss-reports` | 명세서에는 없고 백엔드 코드에만 있음. `/umbrella/me`가 `rentalId`를 줘야 신고 버튼이 보인다 |
-| 프로필 | `GET /profile` | 학년·반·번호·가입일자는 아직 안 내려와 '-' 표시 |
+| 프로필 | `GET /profile` | 학년·반·번호·`registeredAt`(가입일자) |
 | 잠금 | 없음 | "준비 중" 안내 |
 
 ### 푸시 알림

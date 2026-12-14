@@ -60,6 +60,10 @@ class AppColors {
   static const chipBlue = Color(0xffE8F3FD); // 학번 칩 배경
   static const warningSoft = Color(0xffFFEDD5); // 주의 토스트 아이콘 배경
   static const cardBorder = Color(0xffE3EAF3); // 알림 카드 테두리
+  static const pendingSoft = Color(0xffFEF3C7); // 문의 처리 중 배지 배경
+  static const pending = Color(0xffB45309); // 문의 처리 중 글자
+  static const answerBox = Color(0xffEEF6FE); // 관리자 답변 상자
+  static const answerBorder = Color(0xffBFDDF8); // 펼친 문의 카드 테두리
   static const success = g_1; // 성공 안내 문구
   static const danger = r_2; // 오류·연체
   static const scrim = Color(0x73111827); // 바텀시트 딤 (45%)

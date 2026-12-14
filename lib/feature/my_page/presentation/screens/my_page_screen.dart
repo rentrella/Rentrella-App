@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:rentrella/core/enum/umbrella_status.dart';
 import 'package:rentrella/core/routes/app_route.dart';
 import 'package:rentrella/core/theme/color/app_colors.dart';
 import 'package:rentrella/core/theme/constants/app_radius.dart';
@@ -16,7 +15,6 @@ import 'package:rentrella/core/widgets/base/base_scaffold.dart';
 import 'package:rentrella/core/widgets/inputs/app_switch.dart';
 import 'package:rentrella/feature/auth/core/data/repositories/auth_repository.dart';
 import 'package:rentrella/feature/home/bloc/home_bloc.dart';
-import 'package:rentrella/feature/inquiry/presentation/widgets/inquiry_sheet.dart';
 import 'package:rentrella/feature/loss_report/presentation/widgets/loss_report_sheet.dart';
 import 'package:rentrella/feature/my_page/bloc/notification_setting/notification_setting_bloc.dart';
 import 'package:rentrella/feature/my_page/data/models/profile_model.dart';
@@ -87,15 +85,7 @@ class _MyPageView extends StatelessWidget {
     final settingBloc = context.read<NotificationSettingBloc>();
 
     final myId = home.myRental.hasRental ? home.myRental.deviceId : null;
-    final status = myId != null
-        ? (home.umbrellas.any(
-                (e) => e.id == myId && e.status == UmbrellaStatus.overdueByMe,
-              )
-              ? UmbrellaStatus.overdueByMe
-              : UmbrellaStatus.rentingByMe)
-        : (home.availableCount > 0
-              ? UmbrellaStatus.ready
-              : UmbrellaStatus.unavailable);
+    final status = home.myStatus;
 
     return BaseScaffold(
       backgroundColor: AppColors.bg_1,
@@ -112,6 +102,8 @@ class _MyPageView extends StatelessWidget {
               availableCount: home.availableCount,
               total: home.total,
               umbrellaId: myId,
+              rentedAt: home.myRental.rentedAt,
+              dueAt: home.myRental.dueAt,
               // 홈의 우산 목록에서 고르도록 돌아간다.
               onBorrow: () {
                 if (context.canPop()) context.pop();
@@ -139,8 +131,8 @@ class _MyPageView extends StatelessWidget {
                 children: [
                   MyMenuTile(
                     icon: .bubbleChat,
-                    label: '문의하기',
-                    onPressed: () => showInquirySheet(context),
+                    label: '문의 내역',
+                    onPressed: () => context.pushNamed(AppRoutes.inquiry.name),
                   ),
                   MyMenuTile(
                     icon: .bell,

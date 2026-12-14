@@ -56,7 +56,6 @@ class ApiAuthRepository implements AuthRepository {
   Future<void> signup({
     required String email,
     required String password,
-    required String name,
     required String verificationCode,
   }) => guardApi(
     () => _dio.post(
@@ -64,7 +63,6 @@ class ApiAuthRepository implements AuthRepository {
       data: {
         'email': email,
         'password': password,
-        'name': name,
         'verificationCode': verificationCode,
       },
     ),

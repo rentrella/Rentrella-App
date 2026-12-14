@@ -24,6 +24,8 @@ class MyStateCard extends StatelessWidget {
     required this.availableCount,
     required this.total,
     this.umbrellaId,
+    this.rentedAt,
+    this.dueAt,
     this.onBorrow,
     this.onReturn,
     this.onReport,
@@ -38,6 +40,10 @@ class MyStateCard extends StatelessWidget {
   /// 내가 대여 중인 우산 번호
   final int? umbrellaId;
 
+  /// 대여 시작 시각, 반납 기한 (대여·연체 중일 때 기간 줄에 쓴다)
+  final DateTime? rentedAt;
+  final DateTime? dueAt;
+
   /// "우산 대여하기"를 눌렀을 때 (우산 목록으로 이동)
   final VoidCallback? onBorrow;
   final VoidCallback? onReturn;
@@ -50,6 +56,47 @@ class MyStateCard extends StatelessWidget {
 
   /// 잠금요청(true) · 잠금해제(false)를 눌렀을 때
   final ValueChanged<bool>? onLockChanged;
+
+  static final _dateFormat = DateFormat('yyyy-MM-dd HH:mm');
+
+  /// 대여·연체 중이고 서버가 기간을 알려주면 대여 시작·반납 기한·남은 기간(연체 시간),
+  /// 아니면 대여 가능 우산 수와 전체 우산 수를 보여준다.
+  List<Widget> _rows() {
+    final renting =
+        status == UmbrellaStatus.rentingByMe ||
+        status == UmbrellaStatus.overdueByMe;
+    final start = rentedAt;
+    final due = dueAt;
+    if (!renting || start == null || due == null) {
+      return [
+        _InfoRow(label: '대여 가능 우산', value: '$availableCount개'),
+        _InfoRow(label: '전체 우산', value: '$total개'),
+      ];
+    }
+
+    final overdue = status == UmbrellaStatus.overdueByMe;
+    final now = DateTime.now();
+    final Duration gap = overdue ? now.difference(due) : due.difference(now);
+    final hours = gap.inHours.clamp(0, 1 << 30);
+    final remaining = gap.isNegative
+        ? '0일 0:00'
+        : '${gap.inDays}일 ${gap.inHours % 24}:'
+              '${'${gap.inMinutes % 60}'.padLeft(2, '0')}';
+
+    return [
+      _InfoRow(label: '대여 시작', value: _dateFormat.format(start)),
+      _InfoRow(
+        label: '반납 기한',
+        value: _dateFormat.format(due),
+        valueColor: overdue ? AppColors.danger : null,
+      ),
+      _InfoRow(
+        label: overdue ? '연체 시간' : '남은 기간',
+        value: overdue ? '+$hours시간' : remaining,
+        valueColor: overdue ? AppColors.danger : AppColors.success,
+      ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -116,9 +163,7 @@ class MyStateCard extends StatelessWidget {
             ],
           ),
           AppSpacing.s12.gapH,
-          // TODO 서버가 대여 시작·반납 기한을 내려주면 대여·연체 중일 때 기간 줄로 바꾼다.
-          _InfoRow(label: '대여 가능 우산', value: '$availableCount개'),
-          _InfoRow(label: '전체 우산', value: '$total개'),
+          ..._rows(),
           AppSpacing.s12.gapH,
           switch (status) {
             UmbrellaStatus.rentingByMe => Row(
@@ -192,10 +237,11 @@ class _ReportButton extends StatelessWidget {
 }
 
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.value});
+  const _InfoRow({required this.label, required this.value, this.valueColor});
 
   final String label;
   final String value;
+  final Color? valueColor;
 
   @override
   Widget build(BuildContext context) {
@@ -214,7 +260,10 @@ class _InfoRow extends StatelessWidget {
           ),
           Text(
             value,
-            style: AppTextStyle.caption.copyWith(fontWeight: FontWeight.w600),
+            style: AppTextStyle.caption.copyWith(
+              fontWeight: FontWeight.w600,
+              color: valueColor,
+            ),
           ),
         ],
       ),

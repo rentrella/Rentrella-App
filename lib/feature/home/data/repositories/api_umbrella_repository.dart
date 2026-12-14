@@ -12,7 +12,7 @@ class ApiUmbrellaRepository implements UmbrellaRepository {
   final Dio _dio;
 
   /// 칸별 상태(`GET /umbrella/slots`)에 내 대여 칸을 겹쳐 보여준다.
-  /// 서버는 대여자 이름과 반납 기한을 주지 않는다.
+  /// 서버는 칸별 대여자 이름과 연체 여부를 주지 않는다.
   @override
   Future<List<UmbrellaModel>> fetchUmbrellas(MyRentalModel myRental) =>
       guardApi(() async {
@@ -22,7 +22,9 @@ class ApiUmbrellaRepository implements UmbrellaRepository {
             UmbrellaModel(
               id: (slot['deviceId'] as num).toInt(),
               status: (slot['deviceId'] as num).toInt() == myRental.deviceId
-                  ? UmbrellaStatus.rentingByMe
+                  ? (myRental.isOverdue
+                        ? UmbrellaStatus.overdueByMe
+                        : UmbrellaStatus.rentingByMe)
                   : switch (slot['status']) {
                       'AVAILABLE' => UmbrellaStatus.ready,
                       'RENTED' => UmbrellaStatus.rented,

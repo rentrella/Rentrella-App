@@ -7,16 +7,19 @@ import 'package:rentrella/core/widgets/sheet/text_input_sheet.dart';
 import 'package:rentrella/feature/inquiry/bloc/inquiry_bloc.dart';
 import 'package:rentrella/feature/inquiry/data/repositories/inquiry_repository.dart';
 
-/// 문의하기 바텀시트 (홈 · 마이페이지에서 연다)
-Future<void> showInquirySheet(BuildContext context) {
+/// 문의하기 바텀시트 (문의 내역의 "새 문의하기"로 연다)
+///
+/// 문의를 접수하면 true, 그냥 닫으면 false를 돌려준다.
+Future<bool> showInquirySheet(BuildContext context) async {
   final repository = context.read<InquiryRepository>();
-  return TextInputSheet.show(
+  final submitted = await TextInputSheet.show<bool>(
     context,
     (_) => BlocProvider(
       create: (_) => InquiryBloc(inquiryRepository: repository),
       child: const _InquirySheet(),
     ),
   );
+  return submitted ?? false;
 }
 
 class _InquirySheet extends StatelessWidget {
@@ -30,7 +33,7 @@ class _InquirySheet extends StatelessWidget {
       listenWhen: (prev, curr) => prev.status != curr.status,
       listener: (context, state) {
         if (state.status == FormStatus.success) {
-          Navigator.of(context).pop();
+          Navigator.of(context).pop(true);
           AppToast.show(context, '문의가 접수됐어요.', type: AppToastType.success);
         } else if (state.status == FormStatus.failure) {
           AppToast.show(

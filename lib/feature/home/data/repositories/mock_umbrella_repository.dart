@@ -24,14 +24,23 @@ class MockUmbrellaRepository implements UmbrellaRepository {
           e.status == UmbrellaStatus.rentingByMe ||
           e.status == UmbrellaStatus.overdueByMe,
     );
-    return mine.isEmpty
-        ? MyRentalModel.none
-        : MyRentalModel(
-            hasRental: true,
-            deviceId: mine.first.id,
-            rentalId: mine.first.id,
-            locked: _locked,
-          );
+    if (mine.isEmpty) return MyRentalModel.none;
+
+    final overdue = mine.first.status == UmbrellaStatus.overdueByMe;
+    final rentedAt = DateTime.now().subtract(
+      overdue
+          ? const Duration(days: 8, hours: 3)
+          : const Duration(days: 1, hours: 2),
+    );
+    return MyRentalModel(
+      hasRental: true,
+      deviceId: mine.first.id,
+      rentalId: mine.first.id,
+      status: overdue ? MyRentalStatus.overdue : MyRentalStatus.renting,
+      rentedAt: rentedAt,
+      dueAt: rentedAt.add(const Duration(days: 7)),
+      locked: _locked,
+    );
   }
 
   @override

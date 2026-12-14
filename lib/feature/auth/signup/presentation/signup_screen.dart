@@ -68,14 +68,6 @@ class _SignupView extends StatelessWidget {
           onFooterAction: toLogin,
           fields: [
             AppTextField(
-              label: '이름',
-              hint: '이름을 입력해 주세요',
-              prefixIcon: AppIcon.personOutline,
-              onChanged: (v) => bloc.add(SignupNameChanged(v)),
-              textInputAction: TextInputAction.next,
-              error: state.nameError,
-            ),
-            AppTextField(
               label: '학교 이메일',
               hint: '이메일을 입력해 주세요',
               prefixIcon: AppIcon.email,

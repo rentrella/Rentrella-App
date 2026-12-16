@@ -42,7 +42,6 @@ class MyRentalModel extends Equatable {
     status: MyRentalStatus.parse(json['status']),
     rentedAt: _date(json['rentedAt']),
     dueAt: _date(json['dueAt']),
-    locked: json['locked'] as bool? ?? true,
     lockAvailableAt: _date(json['lockAvailableAt']),
     unavailableReason: json['unavailableReason'] as String?,
     totalCount: (json['totalCount'] as num?)?.toInt(),
@@ -72,6 +71,7 @@ class MyRentalModel extends Equatable {
   final DateTime? dueAt;
 
   /// 우산이 잠겨 있는지. 잠겨 있으면 "잠금해제", 풀려 있으면 "잠금요청" 버튼을 보여준다.
+  /// 서버에는 우산 잠금 값이 없다. 응답의 `locked`는 계정의 대여 정지 여부라 읽지 않는다.
   final bool locked;
 
   /// 다음 잠금 변경이 가능해지는 시각 (쿨다운)

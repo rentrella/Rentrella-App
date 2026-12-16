@@ -143,11 +143,11 @@ auth 내부 공통은 `feature/auth/core/` 에 위치.
 | 기능 | API | 비고 |
 |------|-----|------|
 | 인증 | `/auth/*` | 영어 오류 문구는 `ApiException`에서 한국어로 바꾼다 |
-| 우산 | `/umbrella/slots`, `/umbrella/me`, `/umbrella/Rental`, `/umbrella/return` | `/me`: 상태·대여 시작·반납 기한·잠금·사유. 칸별 대여자 이름·연체와 `rentalId`는 아직 없음 |
+| 우산 | `/umbrella/slots`, `/umbrella/me`, `/umbrella/Rental`, `/umbrella/return` | `/me`: 상태·대여 시작·반납 기한·`rentalId`(`locked`는 계정 대여 정지라 읽지 않음). `/slots`: 연체와 잠긴 사유. 칸별 대여자 이름은 없음 |
 | 날씨 | `GET /weather` | 실패해도 홈은 표시 |
 | 알림 | `GET /alarm`, `PATCH·DELETE /alarm/read`, `PATCH /profile/notifications` | 읽음은 서버 `read`, 연체·반납 알림은 `deviceId`·기한 포함 |
 | 문의 | `POST /inquiry`, `GET /inquiry/me` | 내용만 보냄 (유형 없음). 내역에 관리자 답변 표시 |
-| 분실 신고 | `POST /umbrella/loss-reports` | 명세서에는 없고 백엔드 코드에만 있음. `/umbrella/me`가 `rentalId`를 줘야 신고 버튼이 보인다 |
+| 분실 신고 | `POST /umbrella/loss-reports` | 명세서에는 없고 백엔드 코드에만 있음 |
 | 프로필 | `GET /profile` | 학년·반·번호·`registeredAt`(가입일자) |
 | 잠금 | 없음 | "준비 중" 안내 |
 

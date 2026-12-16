@@ -62,6 +62,33 @@ void main() {
     ]);
   });
 
+  test('우산 목록: 연체와 잠긴 사유를 반영한다', () async {
+    adapter.on('GET /umbrella/slots', 200, [
+      {'deviceId': 1, 'status': 'RENTED', 'rentalStatus': 'OVERDUE'},
+      {
+        'deviceId': 2,
+        'status': 'LOCKED',
+        'lockReason': 'BROKEN',
+        'message': '고장으로 사용할 수 없어요',
+      },
+      {
+        'deviceId': 3,
+        'status': 'LOCKED',
+        'lockReason': 'MAINTENANCE',
+        'message': '점검 중이라 사용할 수 없어요',
+      },
+    ]);
+
+    final list = await repository.fetchUmbrellas(MyRentalModel.none);
+
+    expect(list.map((e) => e.status), [
+      UmbrellaStatus.overdue,
+      UmbrellaStatus.broken,
+      UmbrellaStatus.unavailable,
+    ]);
+    expect(list[1].message, '고장으로 사용할 수 없어요');
+  });
+
   test('대여: POST /umbrella/Rental {deviceId}', () async {
     adapter.on('POST /umbrella/Rental', 200, accepted);
 

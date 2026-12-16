@@ -106,7 +106,8 @@ void main() {
     expect(me.status, MyRentalStatus.overdue);
     expect(me.isOverdue, isTrue);
     expect(me.dueAt, DateTime(2026, 12, 8, 9));
-    expect(me.locked, isFalse);
+    // 응답의 locked는 계정 대여 정지 여부라 우산 잠금으로 읽지 않는다.
+    expect(me.locked, isTrue);
     expect(me.availableCount, 9);
     expect(me.rentalId, isNull);
   });

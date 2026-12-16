@@ -38,8 +38,8 @@ class UmbrellaCard extends StatelessWidget {
       UmbrellaStatus.overdue =>
         '${model.user == null ? '' : '${model.user}님의 '}반납이 지연되고 있어요.',
       UmbrellaStatus.overdueByMe => '우산을 반납하지 않아 연체 되었어요.',
-      UmbrellaStatus.unavailable => '현재 우산 대여가 가능하지 않아요.',
-      UmbrellaStatus.broken => '우산이 파손되어 사용할 수 없어요.',
+      UmbrellaStatus.unavailable => model.message ?? '현재 우산 대여가 가능하지 않아요.',
+      UmbrellaStatus.broken => model.message ?? '우산이 파손되어 사용할 수 없어요.',
     },
     status: model.status,
     onBorrow: onBorrow,

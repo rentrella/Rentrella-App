@@ -30,11 +30,11 @@ void main() {
     expect(find.text('잠금해제'), findsNothing);
     expect(find.textContaining('보관함이 잠겨요'), findsNothing);
 
-    // 문의 내역 화면에서 "새 문의하기"로 바텀시트를 연다.
+    // 문의·신고 내역 화면에서 "새 문의하기"로 바텀시트를 연다.
     await tester.tap(find.bySemanticsLabel('문의하기'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('문의 내역'), findsOneWidget);
+    expect(find.text('문의·신고 내역'), findsOneWidget);
     expect(find.text('처리 중'), findsWidgets);
 
     await tester.tap(find.widgetWithText(SubmitButton, '새 문의하기'));

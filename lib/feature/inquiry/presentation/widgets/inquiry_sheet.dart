@@ -7,7 +7,7 @@ import 'package:rentrella/core/widgets/sheet/text_input_sheet.dart';
 import 'package:rentrella/feature/inquiry/bloc/inquiry_bloc.dart';
 import 'package:rentrella/feature/inquiry/data/repositories/inquiry_repository.dart';
 
-/// 문의하기 바텀시트 (문의 내역의 "새 문의하기"로 연다)
+/// 문의하기 바텀시트 (문의·신고 내역의 "새 문의하기"로 연다)
 ///
 /// 문의를 접수하면 true, 그냥 닫으면 false를 돌려준다.
 Future<bool> showInquirySheet(BuildContext context) async {

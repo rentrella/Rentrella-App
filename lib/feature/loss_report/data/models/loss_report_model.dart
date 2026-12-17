@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:rentrella/core/network/server_date.dart';
 
 /// 분실 신고 처리 상태
 enum LossReportStatus {
@@ -33,11 +34,11 @@ class LossReportModel extends Equatable {
         id: (json['id'] as num).toInt(),
         description: json['description'] as String,
         status: LossReportStatus.parse(json['status']),
-        createdAt: DateTime.parse(json['createdAt'] as String),
+        createdAt: parseServerDate(json['createdAt'])!,
         deviceId: (json['deviceId'] as num?)?.toInt(),
         isKey: json['category'] == 'KEY',
         resolutionNote: json['resolutionNote'] as String?,
-        resolvedAt: DateTime.tryParse(json['resolvedAt'] as String? ?? ''),
+        resolvedAt: parseServerDate(json['resolvedAt']),
       );
 
   final int id;

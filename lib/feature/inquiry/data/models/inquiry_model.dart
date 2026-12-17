@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:rentrella/core/network/server_date.dart';
 
 /// 내가 남긴 문의 (`GET /inquiry/me`)
 class InquiryModel extends Equatable {
@@ -14,10 +15,10 @@ class InquiryModel extends Equatable {
   factory InquiryModel.fromJson(Map<String, dynamic> json) => InquiryModel(
     id: (json['id'] as num).toInt(),
     content: json['content'] as String,
-    createdAt: DateTime.parse(json['createdAt'] as String),
-    completedAt: DateTime.tryParse(json['completedAt'] as String? ?? ''),
+    createdAt: parseServerDate(json['createdAt'])!,
+    completedAt: parseServerDate(json['completedAt']),
     answer: json['answer'] as String?,
-    answeredAt: DateTime.tryParse(json['answeredAt'] as String? ?? ''),
+    answeredAt: parseServerDate(json['answeredAt']),
   );
 
   final int id;

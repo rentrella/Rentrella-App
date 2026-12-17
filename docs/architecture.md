@@ -113,6 +113,7 @@ auth 내부 공통은 `feature/auth/core/` 에 위치.
 - 비밀번호 재설정은 `PasswordChangeState.step`(1 이메일 인증, 2 새 비밀번호)으로 화면을 나눈다.
 
 탭 페이지처럼 화면 일부를 채우는 페이지는 `presentation/pages/`, 화면 전용 위젯은 `presentation/widgets/`에 둔다.
+- 서버 시각은 `parseServerDate()`(`core/network/server_date.dart`)로 읽는다. 서버가 UTC로 돌면서 시간대 표시 없이 보내므로, 표시가 없으면 UTC로 보고 기기 현지 시각으로 바꾼다. `DateTime.parse`를 직접 쓰지 않는다.
 
 ## 구현된 화면
 

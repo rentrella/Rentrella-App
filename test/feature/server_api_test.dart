@@ -144,7 +144,7 @@ void main() {
 
     expect(me.status, MyRentalStatus.overdue);
     expect(me.isOverdue, isTrue);
-    expect(me.dueAt, DateTime(2026, 12, 8, 9));
+    expect(me.dueAt, DateTime.utc(2026, 12, 8, 9).toLocal());
     expect(me.availableCount, 9);
     expect(me.rentalId, isNull);
   });
@@ -181,7 +181,7 @@ void main() {
     final page = await repository.fetchNotifications(page: 1);
     expect(page.unread, 1);
     expect(page.items.first.title, '우산 #03');
-    expect(page.items.first.date, DateTime(2026, 12, 1, 9));
+    expect(page.items.first.date, DateTime.utc(2026, 12, 1, 9).toLocal());
     expect(page.items.first.overdue, isNotNull);
     expect(page.items.last.read, isTrue);
 

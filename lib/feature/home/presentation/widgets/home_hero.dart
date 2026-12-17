@@ -15,10 +15,7 @@ import 'package:rentrella/core/widgets/buttons/report_button.dart';
 import 'package:rentrella/core/widgets/umbrella/closing_countdown.dart';
 import 'package:rentrella/core/widgets/umbrella/umbrella_status_chip.dart';
 import 'package:rentrella/feature/home/data/models/weather_model.dart';
-import 'package:rentrella/feature/home/presentation/widgets/banners/cloudy_banner.dart';
-import 'package:rentrella/feature/home/presentation/widgets/banners/rainy_banner.dart';
-import 'package:rentrella/feature/home/presentation/widgets/banners/snowy_banner.dart';
-import 'package:rentrella/feature/home/presentation/widgets/banners/sunny_banner.dart';
+import 'package:rentrella/feature/home/presentation/widgets/banners/weather_banner.dart';
 
 /// 홈 상단 영역 — 날씨 배경 위에 대여 가능 수, 날씨, 나의 대여 상태를 함께 보여준다.
 ///
@@ -71,16 +68,10 @@ class HomeHero extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           RepaintBoundary(
-            child: switch (weather?.status) {
-              WeatherStatus.cloudy => const CloudyBanner(),
-              WeatherStatus.sunny => const SunnyBanner(),
-              WeatherStatus.snowy => const SnowyBanner(),
-              WeatherStatus.rainy || null => const RainyBanner(),
-            },
+            child: WeatherBanner(
+              weather: weather?.status ?? WeatherStatus.rainy,
+            ),
           ),
-          // 밝은 날씨 배경(눈·맑음·흐림)에서도 흰 글자가 읽히도록 파란 막을 덮는다.
-          if (weather != null && weather!.status != WeatherStatus.rainy)
-            const ColoredBox(color: Color(0x664A87C7)),
           // 아래쪽이 흰 배경으로 자연스럽게 이어지도록 서서히 희게 덮는다.
           // 흐림 효과(BackdropFilter)는 시작 지점에 가로선이 생겨 쓰지 않는다.
           // 맨 아래는 완전히 희게 끝나 아래 머리글과의 경계가 보이지 않는다.

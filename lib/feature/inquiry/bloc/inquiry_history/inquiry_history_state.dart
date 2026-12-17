@@ -8,17 +8,18 @@ final class InquiryHistoryState extends Equatable {
   });
 
   final LoadStatus status;
-  final List<InquiryModel> items;
+  final List<HistoryEntry> items;
 
   /// 조회 실패 메시지 (에러 토스트로 표시)
   final String? errorMessage;
 
-  int get pendingCount => items.where((e) => !e.completed).length;
-  int get completedCount => items.where((e) => e.completed).length;
+  int get pendingCount => items.where((e) => !e.done).length;
+  int get inquiryCount => items.where((e) => e.isInquiry).length;
+  int get reportCount => items.length - inquiryCount;
 
   InquiryHistoryState copyWith({
     LoadStatus? status,
-    List<InquiryModel>? items,
+    List<HistoryEntry>? items,
     ValueGetter<String?>? errorMessage,
   }) => InquiryHistoryState(
     status: status ?? this.status,

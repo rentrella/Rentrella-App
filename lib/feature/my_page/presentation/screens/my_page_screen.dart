@@ -125,14 +125,8 @@ class _MyPageView extends StatelessWidget {
                 children: [
                   MyMenuTile(
                     icon: .bubbleChat,
-                    label: '문의 내역',
+                    label: '문의·신고 내역',
                     onPressed: () => context.pushNamed(AppRoutes.inquiry.name),
-                  ),
-                  MyMenuTile(
-                    icon: .alertOutline,
-                    label: '분실 신고 내역',
-                    onPressed: () =>
-                        context.pushNamed(AppRoutes.lossReports.name),
                   ),
                   MyMenuTile(
                     icon: .bell,

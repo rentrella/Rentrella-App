@@ -17,7 +17,7 @@ lib/
 │   │   ├── signup/
 │   │   └── password_change/
 │   ├── home/
-│   ├── inquiry/     # 문의 내역 화면 + 문의하기 바텀시트 (홈·마이페이지에서 진입)
+│   ├── inquiry/     # 문의·신고 내역 화면 + 문의하기 바텀시트 (홈·마이페이지에서 진입)
 │   ├── loss_report/ # 분실 신고 바텀시트 (마이페이지 현재 상태 카드)
 │   ├── my_page/     # 마이페이지, 알림 (각각 별도 화면)
 │   └── splash/
@@ -35,7 +35,7 @@ enum AppRoutes {
   splash,                              // /splash
   auth, main,                          // shell
   login, signup, passwordChange,       // /auth/*
-  home, inquiry, lossReports,          // /main/* (문의 내역, 분실 신고 내역)
+  home, inquiry,                       // /main/* (문의·신고 내역)
   accountAndSetting, notificationHistory, // /main/* (마이페이지, 알림)
 }
 ```
@@ -123,8 +123,7 @@ auth 내부 공통은 `feature/auth/core/` 에 위치.
 | 회원가입 | `/auth/signup` | `auth/signup/presentation/signup_screen.dart` |
 | 비밀번호 변경 | `/auth/password_change` | `auth/password_change/presentation/password_change_screen.dart` |
 | 홈 | `/main/home` | `home/presentation/screens/home_screen.dart` |
-| 문의 내역 | `/main/inquiry` | `inquiry/presentation/screens/inquiry_history_screen.dart` |
-| 분실 신고 내역 | `/main/loss_reports` | `loss_report/presentation/screens/loss_report_history_screen.dart` |
+| 문의·신고 내역 | `/main/inquiry` | `inquiry/presentation/screens/inquiry_history_screen.dart` |
 | 마이페이지 | `/main/account_and_setting` | `my_page/presentation/screens/my_page_screen.dart` |
 | 알림 | `/main/notification_history` | `my_page/presentation/screens/notification_screen.dart` |
 
@@ -133,7 +132,7 @@ auth 내부 공통은 `feature/auth/core/` 에 위치.
 대여·연체 중에는 `HomeHero`와 `MyStateCard`에 반납하기 버튼과 분실 신고 버튼이 나온다. 잠금은 서버가 대여 1분 뒤 자동으로 처리해 앱에 잠금 버튼이 없고, 그 1분 동안은 반납 버튼 자리에 "N초 후 보관함이 잠겨요"가 보인다(`ClosingCountdown`, `AppPolicy.autoLockDelay`). `HomeHero`에는 대여 시작 ~ 반납 기한(남은 기간·연체 시간) 한 줄이 붙는다.
 마이페이지 현재 상태 카드는 서버가 기한을 주면 대여 시작·반납 기한·남은 기간(연체는 연체 시간) 줄을 보여주고, 없으면 대여 가능·전체 우산 수를 보여준다. 나의 상태(`HomeState.myStatus`)는 `/umbrella/me`의 `status`를 따른다.
 
-문의는 `InquiryHistoryScreen`(`/main/inquiry`, 홈 상단 말풍선·마이페이지 "문의 내역"에서 진입)에서 내가 남긴 문의와 관리자 답변을 보고(전체·처리 중·처리 완료 탭, 카드를 누르면 펼침), "새 문의하기"로 `showInquirySheet` 바텀시트를 연다. 분실 신고도 `TextInputSheet`(core/widgets/sheet) 바텀시트이고 `showLossReportSheet`(마이페이지 `MyStateCard`의 상태 칩 오른쪽 경고 버튼)이 연다.
+문의와 분실 신고는 `InquiryHistoryScreen`(`/main/inquiry`, 홈 상단 말풍선·마이페이지 "문의·신고 내역"에서 진입)에서 함께 보고(전체·문의·신고 탭, 최신순·오래된순·처리 중 먼저 정렬, 카드를 누르면 관리자 답변·처리 메모가 펼쳐짐. 두 목록은 `HistoryEntry`로 합친다), "새 문의하기"로 `showInquirySheet` 바텀시트를 연다. 분실 신고도 `TextInputSheet`(core/widgets/sheet) 바텀시트이고 `showLossReportSheet`(마이페이지 `MyStateCard`의 상태 칩 오른쪽 경고 버튼)이 연다.
 
 마이페이지(`MyPageScreen`)는 `SectionCard` 세 개(프로필, `MyStateCard` 현재 상태, `MyMenuTile` 메뉴)로 구성한다. 현재 상태 카드는 화면에서 `HomeBloc`을 따로 만들어 홈과 같은 데이터를 쓰고, 홈은 마이페이지에서 돌아오면 `HomeStarted`로 다시 불러온다. 프로필 값은 내 정보 API가 없어 자리 표시 문구다 (TODO).
 알림(`NotificationScreen`)은 홈 상단 종 버튼에서 들어가는 별도 화면이다. 분류 탭(전체·미확인·대여·반납·서비스)은 불러온 페이지 안에서만 거르고, 카드를 누르면 내용이 펼쳐진다.

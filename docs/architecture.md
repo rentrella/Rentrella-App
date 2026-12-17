@@ -130,7 +130,7 @@ auth 내부 공통은 `feature/auth/core/` 에 위치.
 
 홈은 상단 바(`AppBanner` + 문의하기·알림·마이페이지 `HomeIconButton`), `HomeHero`(날씨 배경 위 대여 가능 수·날씨·나의 대여 상태), 고정되는 "우산 목록" 머리글, 2열 `UmbrellaCard` 그리드로 구성한다. 목록 머리글이 위에 붙으면 "맨 위로" 버튼이 나타난다.
 맨 위에서 더 당기면 `HomeHero`가 늘어났다가 놓으면 돌아온다(`SliverLayoutBuilder`의 `overlap` + `BouncingScrollPhysics`).
-대여·연체 중에는 `HomeHero`와 `MyStateCard`에 반납하기 버튼과 분실 신고 버튼이 나온다. 잠금은 서버가 대여 1분 뒤 자동으로 처리해 앱에 잠금 버튼이 없고, 그 1분 동안은 반납 버튼 자리에 "N초 후 보관함이 잠겨요"가 보인다(`ClosingCountdown`, `AppPolicy.autoLockDelay`). `HomeHero`에는 대여 시작 ~ 반납 기한(남은 기간·연체 시간) 한 줄이 붙는다.
+대여·연체 중에는 `HomeHero`와 `MyStateCard`에 반납하기 버튼과 분실 신고 버튼이 나온다. 잠금은 서버가 대여 1분 뒤 자동으로 처리해 앱에 잠금 버튼이 없고, 그 1분 동안은 반납 버튼 자리(우산 목록 카드 포함)에 "N초 후 보관함이 잠겨요"가 보인다(`ClosingCountdown`, `AppPolicy.autoLockDelay`). `HomeHero`에는 대여 시작 ~ 반납 기한(남은 기간·연체 시간) 한 줄이 붙는다.
 마이페이지 현재 상태 카드는 서버가 기한을 주면 대여 시작·반납 기한·남은 기간(연체는 연체 시간) 줄을 보여주고, 없으면 대여 가능·전체 우산 수를 보여준다. 나의 상태(`HomeState.myStatus`)는 `/umbrella/me`의 `status`를 따른다.
 
 문의는 `InquiryHistoryScreen`(`/main/inquiry`, 홈 상단 말풍선·마이페이지 "문의 내역"에서 진입)에서 내가 남긴 문의와 관리자 답변을 보고(전체·처리 중·처리 완료 탭, 카드를 누르면 펼침), "새 문의하기"로 `showInquirySheet` 바텀시트를 연다. 분실 신고도 `TextInputSheet`(core/widgets/sheet) 바텀시트이고 `showLossReportSheet`(마이페이지 `MyStateCard`의 상태 칩 오른쪽 경고 버튼)이 연다.

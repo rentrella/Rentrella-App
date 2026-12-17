@@ -11,6 +11,7 @@ import 'package:rentrella/core/theme/shadow/app_shadow.dart';
 import 'package:rentrella/core/widgets/buttons/primary_button.dart';
 import 'package:rentrella/core/widgets/umbrella/umbrella_status_chip.dart';
 import 'package:rentrella/core/widgets/umbrella/umbrella_status_icon.dart';
+import 'package:rentrella/core/widgets/umbrella/closing_countdown.dart';
 import 'package:rentrella/feature/home/data/models/umbrella_model.dart';
 import 'package:rentrella/feature/home/presentation/widgets/borrow_dialog.dart';
 
@@ -22,12 +23,14 @@ class UmbrellaCard extends StatelessWidget {
     required this.status,
     this.onBorrow,
     this.onReturn,
+    this.rentedAt,
   });
 
   factory UmbrellaCard.formMode(
     UmbrellaModel model, {
     VoidCallback? onBorrow,
     VoidCallback? onReturn,
+    DateTime? rentedAt,
   }) => UmbrellaCard._(
     title: '우산 #${NumberFormat('00').format(model.id)}',
     content: switch (model.status) {
@@ -44,6 +47,7 @@ class UmbrellaCard extends StatelessWidget {
     status: model.status,
     onBorrow: onBorrow,
     onReturn: onReturn,
+    rentedAt: rentedAt,
   );
 
   final String title;
@@ -55,6 +59,9 @@ class UmbrellaCard extends StatelessWidget {
 
   /// "반납하기"를 눌렀을 때
   final VoidCallback? onReturn;
+
+  /// 내 대여의 시작 시각. 직후에는 반납 대신 잠금 카운트다운을 보여준다.
+  final DateTime? rentedAt;
 
   /// 그리드에서 쓰는 카드 높이
   static double get height => 156.r;
@@ -130,19 +137,28 @@ class UmbrellaCard extends StatelessWidget {
             ),
           ),
           AppSpacing.s6.gapH,
-          PrimaryButton(
-            onPressed: switch (status) {
-              UmbrellaStatus.ready => () => BorrowDialog.show(
-                context,
-                umbrella: title,
-                onBorrow: onBorrow,
-              ),
-              UmbrellaStatus.rentingByMe ||
-              UmbrellaStatus.overdueByMe => onReturn,
-              _ => null,
-            },
-            label: _btnLabel,
-            background: _btnColor,
+          ClosingCountdown(
+            rentedAt:
+                status == UmbrellaStatus.rentingByMe ||
+                    status == UmbrellaStatus.overdueByMe
+                ? rentedAt
+                : null,
+            builder: (context, seconds) => seconds != null
+                ? PrimaryButton(label: '$seconds초 후 잠겨요', onPressed: null)
+                : PrimaryButton(
+                    onPressed: switch (status) {
+                      UmbrellaStatus.ready => () => BorrowDialog.show(
+                        context,
+                        umbrella: title,
+                        onBorrow: onBorrow,
+                      ),
+                      UmbrellaStatus.rentingByMe ||
+                      UmbrellaStatus.overdueByMe => onReturn,
+                      _ => null,
+                    },
+                    label: _btnLabel,
+                    background: _btnColor,
+                  ),
           ),
         ],
       ),

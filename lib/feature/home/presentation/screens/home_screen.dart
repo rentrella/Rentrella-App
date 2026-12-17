@@ -187,6 +187,7 @@ class _HomeViewState extends State<_HomeView> {
                       item,
                       onBorrow: () => bloc.add(HomeUmbrellaBorrowed(item.id)),
                       onReturn: () => bloc.add(HomeUmbrellaReturned(item.id)),
+                      rentedAt: state.myRental.rentedAt,
                     );
                   },
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(

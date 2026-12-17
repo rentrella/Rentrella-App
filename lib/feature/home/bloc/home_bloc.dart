@@ -38,7 +38,11 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   final UmbrellaRepository _umbrellaRepository;
   final WeatherRepository _weatherRepository;
 
+  /// 가장 최근에 시작한 조회. 늦게 도착한 이전 조회가 덮어쓰지 않게 한다.
+  int _latestFetch = 0;
+
   Future<void> _onStarted(HomeStarted event, Emitter<HomeState> emit) async {
+    final fetch = ++_latestFetch;
     emit(state.copyWith(status: LoadStatus.loading, errorMessage: () => null));
     try {
       // 날씨는 외부 서비스라 실패해도 우산 목록은 보여준다.
@@ -50,6 +54,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       }
       final myRental = await _umbrellaRepository.fetchMyRental();
       final umbrellas = await _umbrellaRepository.fetchUmbrellas(myRental);
+      if (fetch != _latestFetch) return;
       emit(
         state.copyWith(
           status: LoadStatus.success,
@@ -59,6 +64,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         ),
       );
     } on ApiException catch (e) {
+      if (fetch != _latestFetch) return;
       emit(
         state.copyWith(
           status: LoadStatus.failure,
@@ -77,11 +83,18 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     emit(state.copyWith(errorMessage: () => null, notice: () => null));
     try {
       await request();
+      // 요청 전에 시작한 조회 결과는 대여·반납 전 상태라 버린다.
+      final fetch = ++_latestFetch;
       // 반납한 칸이 잠겨 있을 수 있어 칸 상태를 서버에서 다시 읽는다.
       final myRental = await _umbrellaRepository.fetchMyRental();
       final umbrellas = await _umbrellaRepository.fetchUmbrellas(myRental);
+      if (fetch != _latestFetch) {
+        emit(state.copyWith(notice: () => notice));
+        return;
+      }
       emit(
         state.copyWith(
+          status: LoadStatus.success,
           umbrellas: umbrellas,
           myRental: myRental,
           notice: () => notice,

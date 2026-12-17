@@ -30,52 +30,36 @@ class MyPageScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(
-          create: (context) =>
-              NotificationSettingBloc(notificationRepository: context.read())
-                ..add(const NotificationSettingStarted()),
-        ),
-        // 현재 상태 카드는 홈과 같은 데이터(대여 가능 수·내 대여)를 쓴다.
-        BlocProvider(
-          create: (context) => HomeBloc(
-            umbrellaRepository: context.read(),
-            weatherRepository: context.read(),
-          )..add(const HomeStarted()),
-        ),
-      ],
+    return BlocProvider(
+      create: (context) =>
+          NotificationSettingBloc(notificationRepository: context.read())
+            ..add(const NotificationSettingStarted()),
       child: BlocListener<NotificationSettingBloc, NotificationSettingState>(
         listenWhen: (prev, curr) => prev.allowed != curr.allowed,
         listener: (context, state) => AppToast.show(
           context,
           state.allowed ? '알림 받기를 켰어요.' : '알림 받기를 껐어요.',
         ),
-        child: BlocListener<HomeBloc, HomeState>(
-          listenWhen: (prev, curr) =>
-              (curr.errorMessage != null &&
-                  prev.errorMessage != curr.errorMessage) ||
-              (curr.notice != null && prev.notice != curr.notice),
-          listener: (context, state) => state.errorMessage != null
-              ? AppToast.show(
-                  context,
-                  state.errorMessage!,
-                  type: AppToastType.error,
-                )
-              : AppToast.show(
-                  context,
-                  state.notice!,
-                  type: AppToastType.success,
-                ),
-          child: const _MyPageView(),
-        ),
+        child: const _MyPageView(),
       ),
     );
   }
 }
 
-class _MyPageView extends StatelessWidget {
+class _MyPageView extends StatefulWidget {
   const _MyPageView();
+
+  @override
+  State<_MyPageView> createState() => _MyPageViewState();
+}
+
+class _MyPageViewState extends State<_MyPageView> {
+  @override
+  void initState() {
+    super.initState();
+    // 홈에서 불러온 상태를 먼저 보여주고 뒤에서 새로 불러온다.
+    context.read<HomeBloc>().add(const HomeStarted());
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -98,6 +98,7 @@ Api 구현체 테스트는 `test/helpers/fake_http_adapter.dart`(요청 기록 +
 ### 화면과 BLoC
 
 - 화면(`StatelessWidget`)이 `BlocProvider`로 BLoC을 만들고(`context.read()`로 리포지토리 주입), 내부 `_XxxView`가 `BlocBuilder`/`BlocConsumer`로 그린다.
+- 공유 BLoC: 여러 화면이 같은 서버 데이터를 보면 화면이 아니라 `ShellRoute`에서 만든다. `HomeBloc`은 `MainRoute`의 `HomeScope`(`home/presentation/widgets/home_scope.dart`)가 제공한다. 화면에 들어오면 `HomeStarted`를 보내며, 이전에 불러온 값을 먼저 보여주고 새 값이 오면 바꾼다. 대여·반납 토스트도 `HomeScope`에서 한 번만 띄운다.
 - 폼 입력은 `TextEditingController` 대신 `onChanged` → 이벤트로 BLoC state에 보관한다. 제출 결과(`FormStatus.success`)에 따른 화면 이동은 `BlocConsumer.listener`에서 처리한다.
 - 순수 UI 상태(비밀번호 보기 토글, 약관 펼침, 스크롤 그림자, 애니메이션)는 위젯 로컬 상태로 둔다.
 - 다이얼로그는 별도 route라 BLoC을 직접 찾지 못하므로 값과 콜백(`onChanged` 등)으로 전달한다.
@@ -135,7 +136,7 @@ auth 내부 공통은 `feature/auth/core/` 에 위치.
 
 문의와 분실 신고는 `InquiryHistoryScreen`(`/main/inquiry`, 홈 상단 말풍선·마이페이지 "문의·신고 내역"에서 진입)에서 함께 보고(전체·문의·신고 탭, 최신순·오래된순·처리 중 먼저 정렬, 카드를 누르면 관리자 답변·처리 메모가 펼쳐짐. 두 목록은 `HistoryEntry`로 합친다), "새 문의하기"로 `showInquirySheet` 바텀시트를 연다. 분실 신고도 `TextInputSheet`(core/widgets/sheet) 바텀시트이고 `showLossReportSheet`(마이페이지 `MyStateCard`의 상태 칩 오른쪽 경고 버튼)이 연다.
 
-마이페이지(`MyPageScreen`)는 `SectionCard` 세 개(프로필, `MyStateCard` 현재 상태, `MyMenuTile` 메뉴)로 구성한다. 현재 상태 카드는 화면에서 `HomeBloc`을 따로 만들어 홈과 같은 데이터를 쓰고, 홈은 마이페이지에서 돌아오면 `HomeStarted`로 다시 불러온다. 프로필 값은 내 정보 API가 없어 자리 표시 문구다 (TODO).
+마이페이지(`MyPageScreen`)는 `SectionCard` 세 개(프로필, `MyStateCard` 현재 상태, `MyMenuTile` 메뉴)로 구성한다. 현재 상태 카드는 홈과 같은 `HomeBloc`을 쓴다(아래 '공유 BLoC'). 프로필 값은 내 정보 API가 없어 자리 표시 문구다 (TODO).
 알림(`NotificationScreen`)은 홈 상단 종 버튼에서 들어가는 별도 화면이다. 분류 탭(전체·미확인·대여·반납·서비스)은 불러온 페이지 안에서만 거르고, 카드를 누르면 내용이 펼쳐진다.
 `MainRoute`(`/main`) 하위 라우트이므로 `path`는 `fullPath`가 아닌 상대 경로(`AppRoutes.xxx.path`)를 사용한다.
 

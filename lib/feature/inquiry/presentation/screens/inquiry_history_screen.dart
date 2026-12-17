@@ -512,7 +512,7 @@ class _KindLabel extends StatelessWidget {
           height: 26.r,
           alignment: .center,
           decoration: BoxDecoration(
-            color: inquiry ? AppColors.subL_4 : AppColors.r_3,
+            color: AppColors.subL_4,
             borderRadius: .circular(8.r),
           ),
           child: icon.icon(
@@ -539,7 +539,6 @@ class _StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (background, foreground) = switch (status) {
-      HistoryStatus.received => (AppColors.chipBlue, AppColors.action),
       HistoryStatus.inProgress => (AppColors.pendingSoft, AppColors.pending),
       HistoryStatus.done => (AppColors.g_3, AppColors.g_2),
     };

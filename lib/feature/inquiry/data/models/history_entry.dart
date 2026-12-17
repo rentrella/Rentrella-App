@@ -5,7 +5,6 @@ import 'package:rentrella/feature/loss_report/data/models/loss_report_model.dart
 enum HistoryKind { inquiry, umbrellaLoss, keyLoss }
 
 enum HistoryStatus {
-  received('접수'),
   inProgress('처리 중'),
   done('처리 완료');
 
@@ -45,7 +44,7 @@ class HistoryEntry extends Equatable {
       id: model.id,
       content: model.description,
       status: switch (model.status) {
-        LossReportStatus.open => HistoryStatus.received,
+        LossReportStatus.open ||
         LossReportStatus.inProgress => HistoryStatus.inProgress,
         LossReportStatus.resolved => HistoryStatus.done,
       },

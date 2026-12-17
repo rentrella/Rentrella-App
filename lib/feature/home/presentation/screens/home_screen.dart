@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rentrella/feature/loss_report/presentation/widgets/loss_report_sheet.dart';
 import 'package:rentrella/core/routes/app_route.dart';
 import 'package:rentrella/core/theme/color/app_colors.dart';
 import 'package:rentrella/core/theme/constants/app_size.dart';
@@ -122,11 +123,14 @@ class _HomeViewState extends State<_HomeView> {
                           onReturn: myId == null
                               ? null
                               : () => bloc.add(HomeUmbrellaReturned(myId)),
-                          locked: state.myRental.locked,
-                          onLockChanged: myId == null
+                          rentedAt: state.myRental.rentedAt,
+                          dueAt: state.myRental.dueAt,
+                          onReport:
+                              myId == null || state.myRental.rentalId == null
                               ? null
-                              : (locked) => bloc.add(
-                                  HomeUmbrellaLockChanged(myId, locked: locked),
+                              : () => showLossReportSheet(
+                                  context,
+                                  rentalId: state.myRental.rentalId!,
                                 ),
                           stretch: stretch,
                         ),

@@ -22,6 +22,9 @@ class AppPolicy {
   /// 인증번호 유효 시간
   static const verificationCodeLifetime = Duration(minutes: 3);
 
+  /// 대여 후 보관함이 자동으로 잠기기까지의 시간 (서버 `AUTO_CLOSE_SECONDS` 기본값과 같다)
+  static const autoLockDelay = Duration(seconds: 60);
+
   /// 문의 내용 최대 글자 수 (서버 제한과 같다)
   static const inquiryMaxLength = 2000;
 

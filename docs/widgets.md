@@ -82,7 +82,7 @@ SubmitButton.small(title: '로그아웃', color: AppColors.danger, onPressed: _l
 ```dart
 PrimaryButton(label: '대여하기', onPressed: () {})
 PrimaryButton.large(label: '반납하기', background: AppColors.g_2, onPressed: () {})
-PrimaryButton.large(label: '잠금해제', background: AppColors.white, foreground: AppColors.action, onPressed: () {})
+PrimaryButton.large(label: '반납하기', background: AppColors.white, foreground: AppColors.action, onPressed: () {})
 ```
 
 ---
@@ -238,3 +238,11 @@ AppToast.show(context, '알림 받기를 켰어요.'); // 기본 info
 
 - 2개 이상의 화면에서 동일한 UI가 반복되면 `core/widgets/`로 추출
 - 특정 feature에서만 쓰이는 위젯은 `feature/<도메인>/core/widgets/` 또는 `presentation/` 내부에 private 클래스로 유지
+
+---
+
+## ReportButton · ClosingCountdown
+
+- `ReportButton` (`core/widgets/buttons/`): 상태 칩 오른쪽의 원형 분실 신고 버튼. 홈 상단과 마이페이지 현재 상태 카드에서 쓴다.
+- `ClosingCountdown` (`core/widgets/umbrella/`): 대여 직후 자동 잠금까지 남은 초를 `builder`에 1초마다 넘긴다. 남은 시간이 없으면 null.
+

@@ -6,10 +6,9 @@ import 'package:rentrella/core/theme/constants/app_radius.dart';
 import 'package:rentrella/core/theme/constants/app_size.dart';
 import 'package:rentrella/core/theme/constants/app_spacing.dart';
 import 'package:rentrella/core/theme/font/app_text_style.dart';
-import 'package:rentrella/core/theme/icon/app_icon.dart';
-import 'package:rentrella/core/theme/shadow/app_shadow.dart';
-import 'package:rentrella/core/widgets/base/app_base_button.dart';
 import 'package:rentrella/core/widgets/buttons/primary_button.dart';
+import 'package:rentrella/core/widgets/buttons/report_button.dart';
+import 'package:rentrella/core/widgets/umbrella/closing_countdown.dart';
 import 'package:rentrella/core/widgets/umbrella/umbrella_status_chip.dart';
 import 'package:rentrella/core/widgets/umbrella/umbrella_status_icon.dart';
 import 'package:rentrella/feature/my_page/presentation/widgets/section_card.dart';
@@ -29,8 +28,6 @@ class MyStateCard extends StatelessWidget {
     this.onBorrow,
     this.onReturn,
     this.onReport,
-    this.locked = true,
-    this.onLockChanged,
   });
 
   final UmbrellaStatus status;
@@ -50,12 +47,6 @@ class MyStateCard extends StatelessWidget {
 
   /// 분실 신고 버튼을 눌렀을 때. null이면 버튼을 숨긴다.
   final VoidCallback? onReport;
-
-  /// 대여 중인 우산이 잠겨 있는지
-  final bool locked;
-
-  /// 잠금요청(true) · 잠금해제(false)를 눌렀을 때
-  final ValueChanged<bool>? onLockChanged;
 
   static final _dateFormat = DateFormat('yyyy-MM-dd HH:mm');
 
@@ -130,7 +121,7 @@ class MyStateCard extends StatelessWidget {
               UmbrellaStatusChip.fromStatus(status),
               if (onReport != null) ...[
                 AppSpacing.s8.gapW,
-                _ReportButton(onPressed: onReport!),
+                ReportButton(onPressed: onReport!),
               ],
             ],
           ),
@@ -166,31 +157,21 @@ class MyStateCard extends StatelessWidget {
           ..._rows(),
           AppSpacing.s12.gapH,
           switch (status) {
-            UmbrellaStatus.rentingByMe => Row(
-              spacing: AppSpacing.s8,
-              children: [
-                Expanded(
-                  child: PrimaryButton.large(
-                    label: locked ? '잠금해제' : '잠금요청',
-                    background: locked ? AppColors.primary : AppColors.subL_2,
-                    onPressed: onLockChanged == null
-                        ? null
-                        : () => onLockChanged!(!locked),
-                  ),
-                ),
-                Expanded(
-                  child: PrimaryButton.large(
-                    label: '반납하기',
-                    background: AppColors.g_2,
-                    onPressed: onReturn,
-                  ),
-                ),
-              ],
-            ),
-            UmbrellaStatus.overdueByMe => PrimaryButton.large(
-              label: '반납하기',
-              background: AppColors.r_2,
-              onPressed: onReturn,
+            UmbrellaStatus.rentingByMe ||
+            UmbrellaStatus.overdueByMe => ClosingCountdown(
+              rentedAt: rentedAt,
+              builder: (context, seconds) => seconds != null
+                  ? PrimaryButton.large(
+                      label: '$seconds초 후 보관함이 잠겨요',
+                      onPressed: null,
+                    )
+                  : PrimaryButton.large(
+                      label: '반납하기',
+                      background: status == UmbrellaStatus.overdueByMe
+                          ? AppColors.r_2
+                          : AppColors.g_2,
+                      onPressed: onReturn,
+                    ),
             ),
             UmbrellaStatus.ready => PrimaryButton.large(
               label: '우산 대여하기',
@@ -199,38 +180,6 @@ class MyStateCard extends StatelessWidget {
             _ => const PrimaryButton.large(label: '우산 대여하기', onPressed: null),
           },
         ],
-      ),
-    );
-  }
-}
-
-/// 상태 칩 오른쪽 끝의 원형 분실 신고 버튼
-class _ReportButton extends StatelessWidget {
-  const _ReportButton({required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: '분실 신고',
-      child: Container(
-        width: AppSize.s30,
-        height: AppSize.s30,
-        decoration: BoxDecoration(
-          shape: .circle,
-          color: AppColors.white,
-          border: .all(color: AppColors.subL_3),
-          boxShadow: const [AppShadow.button],
-        ),
-        child: AppBaseButton(
-          onPressed: onPressed,
-          radius: 99,
-          child: Center(
-            child: AppIcon.alertOutline.icon(size: 13, color: AppColors.subD_2),
-          ),
-        ),
       ),
     );
   }

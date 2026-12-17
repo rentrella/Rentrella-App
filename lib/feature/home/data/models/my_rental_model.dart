@@ -28,8 +28,6 @@ class MyRentalModel extends Equatable {
     this.status,
     this.rentedAt,
     this.dueAt,
-    this.locked = true,
-    this.lockAvailableAt,
     this.unavailableReason,
     this.totalCount,
     this.availableCount,
@@ -42,7 +40,6 @@ class MyRentalModel extends Equatable {
     status: MyRentalStatus.parse(json['status']),
     rentedAt: _date(json['rentedAt']),
     dueAt: _date(json['dueAt']),
-    lockAvailableAt: _date(json['lockAvailableAt']),
     unavailableReason: json['unavailableReason'] as String?,
     totalCount: (json['totalCount'] as num?)?.toInt(),
     availableCount: (json['availableCount'] as num?)?.toInt(),
@@ -70,13 +67,6 @@ class MyRentalModel extends Equatable {
   /// 반납 기한
   final DateTime? dueAt;
 
-  /// 우산이 잠겨 있는지. 잠겨 있으면 "잠금해제", 풀려 있으면 "잠금요청" 버튼을 보여준다.
-  /// 서버에는 우산 잠금 값이 없다. 응답의 `locked`는 계정의 대여 정지 여부라 읽지 않는다.
-  final bool locked;
-
-  /// 다음 잠금 변경이 가능해지는 시각 (쿨다운)
-  final DateTime? lockAvailableAt;
-
   /// 대여할 수 없는 사유 (대여 불가일 때)
   final String? unavailableReason;
 
@@ -94,8 +84,6 @@ class MyRentalModel extends Equatable {
     status,
     rentedAt,
     dueAt,
-    locked,
-    lockAvailableAt,
     unavailableReason,
     totalCount,
     availableCount,

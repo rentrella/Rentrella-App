@@ -7,7 +7,7 @@ import 'package:rentrella/core/network/api_exception.dart';
 import 'package:rentrella/feature/my_page/data/models/notification_model.dart';
 import 'package:rentrella/feature/my_page/data/repositories/notification_repository.dart';
 
-/// `GET /alarm`, `PATCH·DELETE /alarm/read`, `PATCH /profile/notifications` 연동 구현체
+/// `GET /alarm`, `PATCH /alarm/{id}/read`, `PATCH·DELETE /alarm/read`, `PATCH /profile/notifications` 연동 구현체
 class ApiNotificationRepository implements NotificationRepository {
   ApiNotificationRepository({required this._dio});
 
@@ -71,6 +71,9 @@ class ApiNotificationRepository implements NotificationRepository {
       unread: items.where((e) => !e.read).length,
     );
   }
+
+  @override
+  Future<void> read(int id) => guardApi(() => _dio.patch('/alarm/$id/read'));
 
   @override
   Future<void> readAll() => guardApi(() => _dio.patch('/alarm/read'));

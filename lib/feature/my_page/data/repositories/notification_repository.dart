@@ -7,6 +7,9 @@ abstract interface class NotificationRepository {
   /// [page]는 1부터 시작한다.
   Future<NotificationPage> fetchNotifications({required int page});
 
+  /// 알림 하나를 읽음 처리한다.
+  Future<void> read(int id);
+
   Future<void> readAll();
 
   /// 읽은 알림 전체 삭제

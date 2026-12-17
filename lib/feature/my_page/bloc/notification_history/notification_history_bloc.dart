@@ -13,6 +13,15 @@ class NotificationHistoryBloc
     : super(const NotificationHistoryState()) {
     on<NotificationHistoryStarted>((e, emit) => _load(emit, page: 1));
     on<NotificationHistoryPageChanged>((e, emit) => _load(emit, page: e.page));
+    on<NotificationHistoryOpened>((e, emit) async {
+      if (!state.items.any((item) => item.id == e.id && !item.read)) return;
+      try {
+        await _notificationRepository.read(e.id);
+      } on Exception {
+        return; // 실패하면 미확인으로 남겨 두고 다음에 다시 시도한다.
+      }
+      emit(state.withRead(e.id));
+    });
     on<NotificationHistoryReadAllRequested>((e, emit) async {
       try {
         await _notificationRepository.readAll();

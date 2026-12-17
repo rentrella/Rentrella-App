@@ -129,6 +129,12 @@ class _MyPageView extends StatelessWidget {
                     onPressed: () => context.pushNamed(AppRoutes.inquiry.name),
                   ),
                   MyMenuTile(
+                    icon: .alertOutline,
+                    label: '분실 신고 내역',
+                    onPressed: () =>
+                        context.pushNamed(AppRoutes.lossReports.name),
+                  ),
+                  MyMenuTile(
                     icon: .bell,
                     label: '알림 받기',
                     onPressed: () => settingBloc.add(

@@ -20,6 +20,16 @@ final class NotificationHistoryPageChanged extends NotificationHistoryEvent {
   List<Object?> get props => [page];
 }
 
+/// 알림 카드를 펼쳤을 때
+final class NotificationHistoryOpened extends NotificationHistoryEvent {
+  const NotificationHistoryOpened(this.id);
+
+  final int id;
+
+  @override
+  List<Object?> get props => [id];
+}
+
 final class NotificationHistoryReadAllRequested
     extends NotificationHistoryEvent {
   const NotificationHistoryReadAllRequested();

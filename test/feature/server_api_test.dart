@@ -1,5 +1,6 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rentrella/feature/loss_report/data/models/loss_report_model.dart';
 import 'package:rentrella/core/enum/weather_status.dart';
 import 'package:rentrella/core/network/api_client.dart';
 import 'package:rentrella/core/network/api_exception.dart';
@@ -72,6 +73,44 @@ void main() {
     expect(items.first.answer, '해결했어요.');
     expect(items.last.completed, isFalse);
     expect(items.last.hasAnswer, isFalse);
+  });
+
+  test('알림 하나만 읽음 처리한다', () async {
+    adapter.on('PATCH /alarm/7/read', 204, null);
+
+    await ApiNotificationRepository(dio: client()).read(7);
+
+    expect(adapter.requests.single.path, '/alarm/7/read');
+  });
+
+  test('내 분실 신고는 상태와 메모를 최신순으로 읽는다', () async {
+    adapter.on('GET /umbrella/loss-reports/me', 200, [
+      {
+        'id': 1,
+        'deviceId': 3,
+        'description': '첫 신고',
+        'status': 'RESOLVED',
+        'resolutionNote': '찾았어요.',
+        'createdAt': '2026-12-01T10:00:00',
+        'resolvedAt': '2026-12-02T10:00:00',
+        'category': 'UMBRELLA',
+      },
+      {
+        'id': 2,
+        'deviceId': 4,
+        'description': '두 번째 신고',
+        'status': 'IN_PROGRESS',
+        'createdAt': '2026-12-03T10:00:00',
+        'category': 'KEY',
+      },
+    ]);
+
+    final items = await ApiLossReportRepository(dio: client()).fetchMine();
+
+    expect(items.map((e) => e.id), [2, 1]);
+    expect(items.first.status, LossReportStatus.inProgress);
+    expect(items.first.isKey, isTrue);
+    expect(items.last.resolutionNote, '찾았어요.');
   });
 
   test('분실 신고는 대여 id와 경위를 보낸다', () async {

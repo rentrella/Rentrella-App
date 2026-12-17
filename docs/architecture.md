@@ -35,7 +35,7 @@ enum AppRoutes {
   splash,                              // /splash
   auth, main,                          // shell
   login, signup, passwordChange,       // /auth/*
-  home, inquiry,                       // /main/* (문의 내역)
+  home, inquiry, lossReports,          // /main/* (문의 내역, 분실 신고 내역)
   accountAndSetting, notificationHistory, // /main/* (마이페이지, 알림)
 }
 ```
@@ -124,6 +124,7 @@ auth 내부 공통은 `feature/auth/core/` 에 위치.
 | 비밀번호 변경 | `/auth/password_change` | `auth/password_change/presentation/password_change_screen.dart` |
 | 홈 | `/main/home` | `home/presentation/screens/home_screen.dart` |
 | 문의 내역 | `/main/inquiry` | `inquiry/presentation/screens/inquiry_history_screen.dart` |
+| 분실 신고 내역 | `/main/loss_reports` | `loss_report/presentation/screens/loss_report_history_screen.dart` |
 | 마이페이지 | `/main/account_and_setting` | `my_page/presentation/screens/my_page_screen.dart` |
 | 알림 | `/main/notification_history` | `my_page/presentation/screens/notification_screen.dart` |
 
@@ -145,9 +146,9 @@ auth 내부 공통은 `feature/auth/core/` 에 위치.
 | 인증 | `/auth/*` | 영어 오류 문구는 `ApiException`에서 한국어로 바꾼다 |
 | 우산 | `/umbrella/slots`, `/umbrella/me`, `/umbrella/Rental`, `/umbrella/return` | `/me`: 상태·대여 시작·반납 기한·`rentalId`(`locked`는 계정 대여 정지라 읽지 않음). `/slots`: 연체와 잠긴 사유. 칸별 대여자 이름은 없음 |
 | 날씨 | `GET /weather` | 실패해도 홈은 표시 |
-| 알림 | `GET /alarm`, `PATCH·DELETE /alarm/read`, `PATCH /profile/notifications` | 읽음은 서버 `read`, 연체·반납 알림은 `deviceId`·기한 포함 |
+| 알림 | `GET /alarm`, `PATCH /alarm/{id}/read`, `PATCH·DELETE /alarm/read`, `PATCH /profile/notifications` | 읽음은 서버 `read`, 연체·반납 알림은 `deviceId`·기한 포함 |
 | 문의 | `POST /inquiry`, `GET /inquiry/me` | 내용만 보냄 (유형 없음). 내역에 관리자 답변 표시 |
-| 분실 신고 | `POST /umbrella/loss-reports` | 명세서에는 없고 백엔드 코드에만 있음 |
+| 분실 신고 | `POST /umbrella/loss-reports`, `GET /umbrella/loss-reports/me` | 명세서에는 없고 백엔드 코드에만 있음 |
 | 프로필 | `GET /profile` | 학년·반·번호·`registeredAt`(가입일자) |
 | 잠금 | 없음 | 서버·기기가 대여 1분 뒤 자동으로 닫음. 앱은 남은 초만 표시 |
 

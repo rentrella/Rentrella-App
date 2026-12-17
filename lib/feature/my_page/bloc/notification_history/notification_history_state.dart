@@ -30,6 +30,19 @@ final class NotificationHistoryState extends Equatable {
         unread: unread,
       );
 
+  /// [id] 알림만 읽음으로 바꾼 상태
+  NotificationHistoryState withRead(int id) => NotificationHistoryState(
+    status: status,
+    items: [
+      for (final item in items)
+        item.id == id ? item.copyWith(read: true) : item,
+    ],
+    page: page,
+    lastPage: lastPage,
+    total: total,
+    unread: unread > 0 ? unread - 1 : 0,
+  );
+
   NotificationHistoryState withPage(NotificationPage p) =>
       NotificationHistoryState(
         status: LoadStatus.success,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -20,7 +22,14 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
+  /// 첫 화면이 그려진 뒤 이만큼 기다렸다 애니메이션을 시작한다.
+  /// 바로 시작하면 OS 시작 화면에 가려 앞부분이 잘린다.
+  static const _startDelay = Duration(milliseconds: 700);
+
+  /// 애니메이션 시작부터 다음 화면으로 넘어가기까지
   static const _duration = Duration(seconds: 2);
+
+  Timer? _startTimer;
 
   /// 워드마크(0.1~0.8초) → 아이콘(0.5~1.1초) → 문구(0.9~1.6초) 순으로 등장
   late final _controller = AnimationController(
@@ -40,8 +49,13 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void initState() {
     super.initState();
-    _controller.forward();
-    _route();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _startTimer = Timer(_startDelay, () {
+        _controller.forward();
+        _route();
+      });
+    });
   }
 
   @override
@@ -53,6 +67,7 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   void dispose() {
+    _startTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }

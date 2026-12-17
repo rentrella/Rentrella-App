@@ -11,6 +11,8 @@ import 'package:rentrella/core/theme/constants/app_spacing.dart';
 import 'package:rentrella/core/theme/font/app_text_style.dart';
 import 'package:rentrella/core/theme/icon/app_icon.dart';
 import 'package:rentrella/core/widgets/buttons/primary_button.dart';
+import 'package:rentrella/core/widgets/buttons/report_button.dart';
+import 'package:rentrella/core/widgets/umbrella/closing_countdown.dart';
 import 'package:rentrella/core/widgets/umbrella/umbrella_status_chip.dart';
 import 'package:rentrella/feature/home/data/models/weather_model.dart';
 import 'package:rentrella/feature/home/presentation/widgets/banners/cloudy_banner.dart';
@@ -30,8 +32,9 @@ class HomeHero extends StatelessWidget {
     required this.status,
     this.umbrellaId,
     this.onReturn,
-    this.locked = true,
-    this.onLockChanged,
+    this.rentedAt,
+    this.dueAt,
+    this.onReport,
     this.stretch = 0,
   });
 
@@ -45,11 +48,12 @@ class HomeHero extends StatelessWidget {
   final int? umbrellaId;
   final VoidCallback? onReturn;
 
-  /// 대여 중인 우산이 잠겨 있는지
-  final bool locked;
+  /// 대여 시작 시각, 반납 기한
+  final DateTime? rentedAt;
+  final DateTime? dueAt;
 
-  /// 잠금요청(true) · 잠금해제(false)를 눌렀을 때
-  final ValueChanged<bool>? onLockChanged;
+  /// 분실 신고 버튼을 눌렀을 때. null이면 버튼을 숨긴다.
+  final VoidCallback? onReport;
 
   /// 맨 위에서 더 당겼을 때 늘어나는 높이. 놓으면 0으로 돌아온다.
   final double stretch;
@@ -137,8 +141,9 @@ class HomeHero extends StatelessWidget {
                   status: status,
                   umbrellaId: umbrellaId,
                   onReturn: onReturn,
-                  locked: locked,
-                  onLockChanged: onLockChanged,
+                  rentedAt: rentedAt,
+                  dueAt: dueAt,
+                  onReport: onReport,
                 ),
               ],
             ),
@@ -240,15 +245,17 @@ class _MyState extends StatelessWidget {
     required this.status,
     this.umbrellaId,
     this.onReturn,
-    required this.locked,
-    this.onLockChanged,
+    this.rentedAt,
+    this.dueAt,
+    this.onReport,
   });
 
   final UmbrellaStatus status;
   final int? umbrellaId;
   final VoidCallback? onReturn;
-  final bool locked;
-  final ValueChanged<bool>? onLockChanged;
+  final DateTime? rentedAt;
+  final DateTime? dueAt;
+  final VoidCallback? onReport;
 
   @override
   Widget build(BuildContext context) {
@@ -282,30 +289,21 @@ class _MyState extends StatelessWidget {
       spacing: AppSpacing.s12,
       children: [
         if (returnColor != null)
-          Row(
-            spacing: AppSpacing.s8,
-            children: [
-              // 잠금 버튼은 대여 중일 때만 (연체 중에는 반납만 가능)
-              if (status == UmbrellaStatus.rentingByMe)
-                Expanded(
-                  child: PrimaryButton.large(
-                    label: locked ? '잠금해제' : '잠금요청',
+          ClosingCountdown(
+            rentedAt: rentedAt,
+            builder: (context, seconds) => seconds != null
+                ? PrimaryButton.large(
+                    label: '$seconds초 후 보관함이 잠겨요',
+                    background: AppColors.white.withValues(alpha: 0.3),
+                    foreground: AppColors.white,
+                    onPressed: null,
+                  )
+                : PrimaryButton.large(
+                    label: '반납하기',
                     background: AppColors.white,
-                    foreground: locked ? AppColors.pD_3 : AppColors.subD_4,
-                    onPressed: onLockChanged == null
-                        ? null
-                        : () => onLockChanged!(!locked),
+                    foreground: returnColor,
+                    onPressed: onReturn,
                   ),
-                ),
-              Expanded(
-                child: PrimaryButton.large(
-                  label: '반납하기',
-                  background: AppColors.white,
-                  foreground: returnColor,
-                  onPressed: onReturn,
-                ),
-              ),
-            ],
           ),
         Row(
           spacing: AppSpacing.s12,
@@ -337,6 +335,8 @@ class _MyState extends StatelessWidget {
                         ),
                       ),
                       UmbrellaStatusChip.fromStatus(status),
+                      if (returnColor != null && onReport != null)
+                        ReportButton(onPressed: onReport!),
                     ],
                   ),
                   Text(
@@ -347,13 +347,69 @@ class _MyState extends StatelessWidget {
                       color: AppColors.white.withValues(alpha: 0.9),
                     ),
                   ),
-                  // TODO 서버가 대여 시작·반납 예정 시각을 내려주면 기간 한 줄을 추가한다.
+                  if (returnColor != null && rentedAt != null && dueAt != null)
+                    _Period(
+                      rentedAt: rentedAt!,
+                      dueAt: dueAt!,
+                      overdue: status == UmbrellaStatus.overdueByMe,
+                    ),
                 ],
               ),
             ),
           ],
         ),
       ],
+    );
+  }
+}
+
+/// "대여 시작 ~ 반납 기한 (남은 기간)" 한 줄. 연체 중에는 연체 시간을 보여준다.
+class _Period extends StatelessWidget {
+  const _Period({
+    required this.rentedAt,
+    required this.dueAt,
+    required this.overdue,
+  });
+
+  final DateTime rentedAt;
+  final DateTime dueAt;
+  final bool overdue;
+
+  static final _format = DateFormat('yyyy-MM-dd HH:mm');
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final left = dueAt.difference(now);
+    final gap = overdue
+        ? '+${now.difference(dueAt).inHours.clamp(0, 1 << 30)}시간'
+        : left.isNegative
+        ? '(0일 0:00)'
+        : '(${left.inDays}일 ${left.inHours % 24}:'
+              '${'${left.inMinutes % 60}'.padLeft(2, '0')})';
+    final style = AppTextStyle.micro.copyWith(
+      fontSize: 11.sp,
+      fontWeight: FontWeight.w400,
+      color: AppColors.white.withValues(alpha: 0.75),
+    );
+    const strong = TextStyle(color: AppColors.white);
+
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(text: '${_format.format(rentedAt)} ~ '),
+            TextSpan(
+              text: _format.format(dueAt),
+              style: strong.copyWith(fontWeight: FontWeight.w700),
+            ),
+            TextSpan(text: ' $gap', style: strong),
+          ],
+        ),
+        style: style,
+      ),
     );
   }
 }

@@ -63,6 +63,8 @@ Red:     r_1~3, o_1, o_2(비밀번호 강도 보통)
 | `surfaceSub` | #F3F6FB | 정보 박스, 알림 목록 배경 |
 | `fieldFill` | #F7FAFD | 여러 줄 입력칸 배경 |
 | `warningSoft` | #FFEDD5 | 주의 토스트 아이콘 배경 |
+| `pendingSoft` / `pending` | #FEF3C7 / #B45309 | 문의 처리 중 배지 배경 / 글자 |
+| `answerBox` / `answerBorder` | #EEF6FE / #BFDDF8 | 관리자 답변 상자 / 펼친 문의 카드 테두리 |
 | `success` / `danger` | #15803D / #DC2626 | 성공 안내 / 오류·연체 |
 | `scrim` | #111827 45% | 바텀시트 딤 |
 

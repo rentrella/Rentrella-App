@@ -26,19 +26,22 @@ void main() {
     expect(find.text('우산 #02 대여 중'), findsOneWidget);
     expect(find.text('반납하기'), findsWidgets);
 
-    // 대여 중에는 반납하기 왼쪽에 잠금 버튼이 있고, 누르면 상태가 바뀐다.
-    expect(find.text('잠금요청'), findsNothing);
-    await tester.tap(find.text('잠금해제'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('잠금요청'), findsOneWidget);
-    expect(find.text('우산 잠금을 해제했어요.'), findsOneWidget);
+    // 잠금은 자동이라 잠금 버튼이 없고, 방금 빌린 게 아니면 카운트다운도 없다.
+    expect(find.text('잠금해제'), findsNothing);
+    expect(find.textContaining('보관함이 잠겨요'), findsNothing);
 
+    // 문의 내역 화면에서 "새 문의하기"로 바텀시트를 연다.
     await tester.tap(find.bySemanticsLabel('문의하기'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
+    expect(find.text('문의 내역'), findsOneWidget);
+    expect(find.text('처리 중'), findsWidgets);
 
-    // 문의하기는 페이지가 아니라 바텀시트이고 유형 칩이 없다.
+    await tester.tap(find.widgetWithText(SubmitButton, '새 문의하기'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    // 바텀시트에는 유형 칩이 없다.
     expect(find.text('문의 유형'), findsNothing);
     final submit = find.widgetWithText(SubmitButton, '문의 제출하기');
     expect(tester.widget<SubmitButton>(submit).onPressed, isNull);
@@ -51,9 +54,9 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
-    // 접수 후 시트가 닫히고 홈이 보인다.
+    // 접수 후 시트가 닫히고 문의 내역이 다시 불러와진다.
     expect(find.text('문의 제출하기'), findsNothing);
-    expect(find.text('우산 목록'), findsOneWidget);
+    expect(find.text('비밀번호를 바꾸고 싶어요'), findsOneWidget);
     expect(find.text('문의가 접수됐어요.'), findsOneWidget);
   });
 }

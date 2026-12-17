@@ -67,17 +67,12 @@ void main() {
   test('signup: 인증코드 발송 후 이름·인증코드를 포함해 가입한다', () async {
     adapter
       ..on('POST /auth/email/signup-code', 202)
-      ..on('POST /auth/signup', 200, {
-        'userId': 1,
-        'email': email,
-        'name': '홍길동',
-      });
+      ..on('POST /auth/signup', 200, {'userId': 1, 'email': email});
 
     await repository.sendSignupCode(email: email);
     await repository.signup(
       email: email,
       password: 'abc12345',
-      name: '홍길동',
       verificationCode: '123456',
     );
 
@@ -85,7 +80,6 @@ void main() {
     expect(adapter.bodyOf(adapter.requests[1]), {
       'email': email,
       'password': 'abc12345',
-      'name': '홍길동',
       'verificationCode': '123456',
     });
   });

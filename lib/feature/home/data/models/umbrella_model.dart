@@ -2,7 +2,12 @@ import 'package:equatable/equatable.dart';
 import 'package:rentrella/core/enum/umbrella_status.dart';
 
 class UmbrellaModel extends Equatable {
-  const UmbrellaModel({required this.id, required this.status, this.user});
+  const UmbrellaModel({
+    required this.id,
+    required this.status,
+    this.user,
+    this.message,
+  });
 
   final int id;
   final UmbrellaStatus status;
@@ -10,9 +15,17 @@ class UmbrellaModel extends Equatable {
   /// 대여 중인 사용자 이름 (다른 유저가 대여·연체 중일 때)
   final String? user;
 
+  /// 서버가 알려주는 칸 안내 문구 (잠긴 칸의 사유)
+  final String? message;
+
   UmbrellaModel copyWith({UmbrellaStatus? status, String? user}) =>
-      UmbrellaModel(id: id, status: status ?? this.status, user: user);
+      UmbrellaModel(
+        id: id,
+        status: status ?? this.status,
+        user: user ?? this.user,
+        message: message,
+      );
 
   @override
-  List<Object?> get props => [id, status, user];
+  List<Object?> get props => [id, status, user, message];
 }

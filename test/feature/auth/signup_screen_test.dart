@@ -30,11 +30,10 @@ void main() {
     expect(enabled(tester, '가입하기'), isFalse);
 
     final fields = find.byType(TextField);
-    await tester.enterText(fields.at(0), '홍길동');
-    await tester.enterText(fields.at(1), 's12345');
-    await tester.enterText(fields.at(2), MockAuthRepository.mockCode);
+    await tester.enterText(fields.at(0), 's12345');
+    await tester.enterText(fields.at(1), MockAuthRepository.mockCode);
+    await tester.enterText(fields.at(2), 'abc12345');
     await tester.enterText(fields.at(3), 'abc12345');
-    await tester.enterText(fields.at(4), 'abc12345');
     await tester.pump();
     expect(find.textContaining('비밀번호가 일치해요.'), findsOneWidget);
     expect(enabled(tester, '가입하기'), isFalse);

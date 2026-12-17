@@ -6,10 +6,9 @@ import 'package:rentrella/core/theme/constants/app_radius.dart';
 import 'package:rentrella/core/theme/constants/app_size.dart';
 import 'package:rentrella/core/theme/constants/app_spacing.dart';
 import 'package:rentrella/core/theme/font/app_text_style.dart';
-import 'package:rentrella/core/theme/icon/app_icon.dart';
-import 'package:rentrella/core/theme/shadow/app_shadow.dart';
-import 'package:rentrella/core/widgets/base/app_base_button.dart';
 import 'package:rentrella/core/widgets/buttons/primary_button.dart';
+import 'package:rentrella/core/widgets/buttons/report_button.dart';
+import 'package:rentrella/core/widgets/umbrella/closing_countdown.dart';
 import 'package:rentrella/core/widgets/umbrella/umbrella_status_chip.dart';
 import 'package:rentrella/core/widgets/umbrella/umbrella_status_icon.dart';
 import 'package:rentrella/feature/my_page/presentation/widgets/section_card.dart';
@@ -24,11 +23,11 @@ class MyStateCard extends StatelessWidget {
     required this.availableCount,
     required this.total,
     this.umbrellaId,
+    this.rentedAt,
+    this.dueAt,
     this.onBorrow,
     this.onReturn,
     this.onReport,
-    this.locked = true,
-    this.onLockChanged,
   });
 
   final UmbrellaStatus status;
@@ -38,6 +37,10 @@ class MyStateCard extends StatelessWidget {
   /// 내가 대여 중인 우산 번호
   final int? umbrellaId;
 
+  /// 대여 시작 시각, 반납 기한 (대여·연체 중일 때 기간 줄에 쓴다)
+  final DateTime? rentedAt;
+  final DateTime? dueAt;
+
   /// "우산 대여하기"를 눌렀을 때 (우산 목록으로 이동)
   final VoidCallback? onBorrow;
   final VoidCallback? onReturn;
@@ -45,11 +48,46 @@ class MyStateCard extends StatelessWidget {
   /// 분실 신고 버튼을 눌렀을 때. null이면 버튼을 숨긴다.
   final VoidCallback? onReport;
 
-  /// 대여 중인 우산이 잠겨 있는지
-  final bool locked;
+  static final _dateFormat = DateFormat('yyyy-MM-dd HH:mm');
 
-  /// 잠금요청(true) · 잠금해제(false)를 눌렀을 때
-  final ValueChanged<bool>? onLockChanged;
+  /// 대여·연체 중이고 서버가 기간을 알려주면 대여 시작·반납 기한·남은 기간(연체 시간),
+  /// 아니면 대여 가능 우산 수와 전체 우산 수를 보여준다.
+  List<Widget> _rows() {
+    final renting =
+        status == UmbrellaStatus.rentingByMe ||
+        status == UmbrellaStatus.overdueByMe;
+    final start = rentedAt;
+    final due = dueAt;
+    if (!renting || start == null || due == null) {
+      return [
+        _InfoRow(label: '대여 가능 우산', value: '$availableCount개'),
+        _InfoRow(label: '전체 우산', value: '$total개'),
+      ];
+    }
+
+    final overdue = status == UmbrellaStatus.overdueByMe;
+    final now = DateTime.now();
+    final Duration gap = overdue ? now.difference(due) : due.difference(now);
+    final hours = gap.inHours.clamp(0, 1 << 30);
+    final remaining = gap.isNegative
+        ? '0일 0:00'
+        : '${gap.inDays}일 ${gap.inHours % 24}:'
+              '${'${gap.inMinutes % 60}'.padLeft(2, '0')}';
+
+    return [
+      _InfoRow(label: '대여 시작', value: _dateFormat.format(start)),
+      _InfoRow(
+        label: '반납 기한',
+        value: _dateFormat.format(due),
+        valueColor: overdue ? AppColors.danger : null,
+      ),
+      _InfoRow(
+        label: overdue ? '연체 시간' : '남은 기간',
+        value: overdue ? '+$hours시간' : remaining,
+        valueColor: overdue ? AppColors.danger : AppColors.success,
+      ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -83,7 +121,7 @@ class MyStateCard extends StatelessWidget {
               UmbrellaStatusChip.fromStatus(status),
               if (onReport != null) ...[
                 AppSpacing.s8.gapW,
-                _ReportButton(onPressed: onReport!),
+                ReportButton(onPressed: onReport!),
               ],
             ],
           ),
@@ -116,36 +154,24 @@ class MyStateCard extends StatelessWidget {
             ],
           ),
           AppSpacing.s12.gapH,
-          // TODO 서버가 대여 시작·반납 기한을 내려주면 대여·연체 중일 때 기간 줄로 바꾼다.
-          _InfoRow(label: '대여 가능 우산', value: '$availableCount개'),
-          _InfoRow(label: '전체 우산', value: '$total개'),
+          ..._rows(),
           AppSpacing.s12.gapH,
           switch (status) {
-            UmbrellaStatus.rentingByMe => Row(
-              spacing: AppSpacing.s8,
-              children: [
-                Expanded(
-                  child: PrimaryButton.large(
-                    label: locked ? '잠금해제' : '잠금요청',
-                    background: locked ? AppColors.primary : AppColors.subL_2,
-                    onPressed: onLockChanged == null
-                        ? null
-                        : () => onLockChanged!(!locked),
-                  ),
-                ),
-                Expanded(
-                  child: PrimaryButton.large(
-                    label: '반납하기',
-                    background: AppColors.g_2,
-                    onPressed: onReturn,
-                  ),
-                ),
-              ],
-            ),
-            UmbrellaStatus.overdueByMe => PrimaryButton.large(
-              label: '반납하기',
-              background: AppColors.r_2,
-              onPressed: onReturn,
+            UmbrellaStatus.rentingByMe ||
+            UmbrellaStatus.overdueByMe => ClosingCountdown(
+              rentedAt: rentedAt,
+              builder: (context, seconds) => seconds != null
+                  ? PrimaryButton.large(
+                      label: '$seconds초 후 보관함이 잠겨요',
+                      onPressed: null,
+                    )
+                  : PrimaryButton.large(
+                      label: '반납하기',
+                      background: status == UmbrellaStatus.overdueByMe
+                          ? AppColors.r_2
+                          : AppColors.g_2,
+                      onPressed: onReturn,
+                    ),
             ),
             UmbrellaStatus.ready => PrimaryButton.large(
               label: '우산 대여하기',
@@ -159,43 +185,12 @@ class MyStateCard extends StatelessWidget {
   }
 }
 
-/// 상태 칩 오른쪽 끝의 원형 분실 신고 버튼
-class _ReportButton extends StatelessWidget {
-  const _ReportButton({required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: '분실 신고',
-      child: Container(
-        width: AppSize.s30,
-        height: AppSize.s30,
-        decoration: BoxDecoration(
-          shape: .circle,
-          color: AppColors.white,
-          border: .all(color: AppColors.subL_3),
-          boxShadow: const [AppShadow.button],
-        ),
-        child: AppBaseButton(
-          onPressed: onPressed,
-          radius: 99,
-          child: Center(
-            child: AppIcon.alertOutline.icon(size: 13, color: AppColors.subD_2),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.value});
+  const _InfoRow({required this.label, required this.value, this.valueColor});
 
   final String label;
   final String value;
+  final Color? valueColor;
 
   @override
   Widget build(BuildContext context) {
@@ -214,7 +209,10 @@ class _InfoRow extends StatelessWidget {
           ),
           Text(
             value,
-            style: AppTextStyle.caption.copyWith(fontWeight: FontWeight.w600),
+            style: AppTextStyle.caption.copyWith(
+              fontWeight: FontWeight.w600,
+              color: valueColor,
+            ),
           ),
         ],
       ),

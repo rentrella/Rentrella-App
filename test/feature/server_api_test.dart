@@ -1,9 +1,12 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rentrella/feature/loss_report/data/models/loss_report_model.dart';
 import 'package:rentrella/core/enum/weather_status.dart';
 import 'package:rentrella/core/network/api_client.dart';
 import 'package:rentrella/core/network/api_exception.dart';
 import 'package:rentrella/core/network/token_storage.dart';
+import 'package:rentrella/feature/home/data/models/my_rental_model.dart';
+import 'package:rentrella/feature/home/data/repositories/api_umbrella_repository.dart';
 import 'package:rentrella/feature/home/data/repositories/api_weather_repository.dart';
 import 'package:rentrella/feature/inquiry/data/repositories/api_inquiry_repository.dart';
 import 'package:rentrella/feature/loss_report/data/repositories/api_loss_report_repository.dart';
@@ -42,6 +45,74 @@ void main() {
     expect(adapter.bodyOf(adapter.requests.single), {'content': '도와주세요'});
   });
 
+  test('내 문의는 답변과 함께 최신순으로 읽는다', () async {
+    adapter.on('GET /inquiry/me', 200, [
+      {
+        'id': 1,
+        'userId': 5,
+        'content': '첫 문의',
+        'createdAt': '2026-12-01T10:00:00',
+        'completed': false,
+      },
+      {
+        'id': 2,
+        'userId': 5,
+        'content': '두 번째 문의',
+        'createdAt': '2026-12-02T10:00:00',
+        'completed': true,
+        'completedAt': '2026-12-02T12:00:00',
+        'answer': '해결했어요.',
+        'answeredAt': '2026-12-02T12:00:00',
+      },
+    ]);
+
+    final items = await ApiInquiryRepository(dio: client()).fetchMine();
+
+    expect(items.map((e) => e.id), [2, 1]);
+    expect(items.first.completed, isTrue);
+    expect(items.first.answer, '해결했어요.');
+    expect(items.last.completed, isFalse);
+    expect(items.last.hasAnswer, isFalse);
+  });
+
+  test('알림 하나만 읽음 처리한다', () async {
+    adapter.on('PATCH /alarm/7/read', 204, null);
+
+    await ApiNotificationRepository(dio: client()).read(7);
+
+    expect(adapter.requests.single.path, '/alarm/7/read');
+  });
+
+  test('내 분실 신고는 상태와 메모를 최신순으로 읽는다', () async {
+    adapter.on('GET /umbrella/loss-reports/me', 200, [
+      {
+        'id': 1,
+        'deviceId': 3,
+        'description': '첫 신고',
+        'status': 'RESOLVED',
+        'resolutionNote': '찾았어요.',
+        'createdAt': '2026-12-01T10:00:00',
+        'resolvedAt': '2026-12-02T10:00:00',
+        'category': 'UMBRELLA',
+      },
+      {
+        'id': 2,
+        'deviceId': 4,
+        'description': '두 번째 신고',
+        'status': 'IN_PROGRESS',
+        'createdAt': '2026-12-03T10:00:00',
+        'category': 'KEY',
+      },
+    ]);
+
+    final items = await ApiLossReportRepository(dio: client()).fetchMine();
+
+    expect(items.map((e) => e.id), [2, 1]);
+    expect(items.first.status, LossReportStatus.inProgress);
+    expect(items.first.isKey, isTrue);
+    expect(items.last.resolutionNote, '찾았어요.');
+  });
+
   test('분실 신고는 대여 id와 경위를 보낸다', () async {
     adapter.on('POST /umbrella/loss-reports', 201, {'id': 1});
 
@@ -55,22 +126,72 @@ void main() {
     });
   });
 
-  test('알림: 모두 읽음 처리 후 읽은 알림을 지운다', () async {
-    adapter.on('GET /alarm', 200, [
-      {
-        'id': 1,
-        'type': 'OVERDUE',
-        'message': '반납해 주세요.',
-        'createdAt': '2026-12-08T10:00:00',
-      },
-    ]);
+  test('내 대여: 상태와 기한, 잠금을 읽는다', () async {
+    adapter.on('GET /umbrella/me', 200, {
+      'hasRental': true,
+      'deviceId': 4,
+      'status': 'OVERDUE',
+      'rentedAt': '2026-12-01T09:00:00',
+      'dueAt': '2026-12-08T09:00:00',
+      'locked': false,
+      'lockAvailableAt': null,
+      'unavailableReason': null,
+      'totalCount': 12,
+      'availableCount': 9,
+    });
+
+    final me = await ApiUmbrellaRepository(dio: client()).fetchMyRental();
+
+    expect(me.status, MyRentalStatus.overdue);
+    expect(me.isOverdue, isTrue);
+    expect(me.dueAt, DateTime(2026, 12, 8, 9));
+    expect(me.availableCount, 9);
+    expect(me.rentalId, isNull);
+  });
+
+  test('알림: 읽음 여부와 연체 정보를 읽고, 읽음·삭제를 서버에 보낸다', () async {
+    adapter
+      ..on('GET /alarm', 200, [
+        {
+          'id': 2,
+          'type': 'OVERDUE',
+          'message': '반납해 주세요.',
+          'createdAt': '2026-12-08T10:00:00',
+          'read': false,
+          'deviceId': 3,
+          'rentedAt': '2026-12-01T09:00:00',
+          'dueAt': '2026-12-08T09:00:00',
+        },
+        {
+          'id': 1,
+          'type': 'RETURNED',
+          'message': '반납했어요.',
+          'createdAt': '2026-12-07T10:00:00',
+          'read': true,
+          'deviceId': 3,
+          'rentedAt': '2026-12-01T09:00:00',
+          'dueAt': '2026-12-08T09:00:00',
+          'returnedAt': '2026-12-07T10:00:00',
+        },
+      ])
+      ..on('PATCH /alarm/read', 204, null)
+      ..on('DELETE /alarm/read', 204, null);
     final repository = ApiNotificationRepository(dio: client());
 
-    expect((await repository.fetchNotifications(page: 1)).unread, 1);
+    final page = await repository.fetchNotifications(page: 1);
+    expect(page.unread, 1);
+    expect(page.items.first.title, '우산 #03');
+    expect(page.items.first.date, DateTime(2026, 12, 1, 9));
+    expect(page.items.first.overdue, isNotNull);
+    expect(page.items.last.read, isTrue);
+
     await repository.readAll();
-    expect((await repository.fetchNotifications(page: 1)).unread, 0);
     await repository.deleteRead();
-    expect((await repository.fetchNotifications(page: 1)).total, 0);
+    expect(adapter.requests.map((e) => '${e.method} ${e.path}'), [
+      'GET /alarm',
+      'PATCH /alarm/read',
+      'DELETE /alarm/read',
+    ]);
   });
 
   test('영어 인증 오류는 한국어로 보여준다', () async {

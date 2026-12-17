@@ -22,7 +22,6 @@ class MockAuthRepository implements AuthRepository {
   Future<void> signup({
     required String email,
     required String password,
-    required String name,
     required String verificationCode,
   }) async {
     if (verificationCode != mockCode) throw const AuthException('인증코드 불일치');

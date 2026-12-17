@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:rentrella/core/enum/umbrella_status.dart';
+import 'package:rentrella/feature/loss_report/presentation/widgets/loss_report_sheet.dart';
 import 'package:rentrella/core/routes/app_route.dart';
 import 'package:rentrella/core/theme/color/app_colors.dart';
 import 'package:rentrella/core/theme/constants/app_size.dart';
@@ -16,7 +16,6 @@ import 'package:rentrella/feature/home/bloc/home_bloc.dart';
 import 'package:rentrella/feature/home/presentation/widgets/home_hero.dart';
 import 'package:rentrella/feature/home/presentation/widgets/home_icon_button.dart';
 import 'package:rentrella/feature/home/presentation/widgets/umbrella_card.dart';
-import 'package:rentrella/feature/inquiry/presentation/widgets/inquiry_sheet.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -88,16 +87,7 @@ class _HomeViewState extends State<_HomeView> {
     final bloc = context.read<HomeBloc>();
     final myId = state.myRental.hasRental ? state.myRental.deviceId : null;
 
-    // 나의 상태: 서버는 대여 여부와 칸 번호만 주므로 연체 여부는 목록에서 찾는다.
-    final myStatus = myId != null
-        ? (state.umbrellas.any(
-                (e) => e.id == myId && e.status == UmbrellaStatus.overdueByMe,
-              )
-              ? UmbrellaStatus.overdueByMe
-              : UmbrellaStatus.rentingByMe)
-        : (state.availableCount > 0
-              ? UmbrellaStatus.ready
-              : UmbrellaStatus.unavailable);
+    final myStatus = state.myStatus;
 
     return BaseScaffold(
       backgroundColor: AppColors.white,
@@ -133,11 +123,14 @@ class _HomeViewState extends State<_HomeView> {
                           onReturn: myId == null
                               ? null
                               : () => bloc.add(HomeUmbrellaReturned(myId)),
-                          locked: state.myRental.locked,
-                          onLockChanged: myId == null
+                          rentedAt: state.myRental.rentedAt,
+                          dueAt: state.myRental.dueAt,
+                          onReport:
+                              myId == null || state.myRental.rentalId == null
                               ? null
-                              : (locked) => bloc.add(
-                                  HomeUmbrellaLockChanged(myId, locked: locked),
+                              : () => showLossReportSheet(
+                                  context,
+                                  rentalId: state.myRental.rentalId!,
                                 ),
                           stretch: stretch,
                         ),
@@ -231,7 +224,7 @@ class _HeaderActions extends StatelessWidget {
         HomeIconButton(
           icon: .bubbleChat,
           label: '문의하기',
-          onPressed: () => showInquirySheet(context),
+          onPressed: () => context.pushNamed(AppRoutes.inquiry.name),
         ),
         HomeIconButton(
           icon: .bell,

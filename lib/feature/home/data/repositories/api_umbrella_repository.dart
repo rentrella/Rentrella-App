@@ -12,25 +12,48 @@ class ApiUmbrellaRepository implements UmbrellaRepository {
   final Dio _dio;
 
   /// 칸별 상태(`GET /umbrella/slots`)에 내 대여 칸을 겹쳐 보여준다.
-  /// 서버는 대여자 이름과 반납 기한을 주지 않는다.
+  /// 서버는 칸별 대여자 이름을 주지 않는다.
   @override
   Future<List<UmbrellaModel>> fetchUmbrellas(MyRentalModel myRental) =>
       guardApi(() async {
         final res = await _dio.get<List<dynamic>>('/umbrella/slots');
         return [
           for (final slot in res.data!.cast<Map<String, dynamic>>())
-            UmbrellaModel(
-              id: (slot['deviceId'] as num).toInt(),
-              status: (slot['deviceId'] as num).toInt() == myRental.deviceId
-                  ? UmbrellaStatus.rentingByMe
-                  : switch (slot['status']) {
-                      'AVAILABLE' => UmbrellaStatus.ready,
-                      'RENTED' => UmbrellaStatus.rented,
-                      _ => UmbrellaStatus.unavailable,
-                    },
-            ),
+            _slot(slot, myRental),
         ];
       });
+
+  static UmbrellaModel _slot(
+    Map<String, dynamic> json,
+    MyRentalModel myRental,
+  ) {
+    final id = (json['deviceId'] as num).toInt();
+    final rental = json['rentalStatus'];
+    final overdue = rental == 'OVERDUE';
+
+    if (id == myRental.deviceId || rental == 'RENTED_BY_ME') {
+      return UmbrellaModel(
+        id: id,
+        status: overdue || (id == myRental.deviceId && myRental.isOverdue)
+            ? UmbrellaStatus.overdueByMe
+            : UmbrellaStatus.rentingByMe,
+      );
+    }
+    return switch (json['status']) {
+      'AVAILABLE' => UmbrellaModel(id: id, status: UmbrellaStatus.ready),
+      'RENTED' => UmbrellaModel(
+        id: id,
+        status: overdue ? UmbrellaStatus.overdue : UmbrellaStatus.rented,
+      ),
+      _ => UmbrellaModel(
+        id: id,
+        status: json['lockReason'] == 'BROKEN'
+            ? UmbrellaStatus.broken
+            : UmbrellaStatus.unavailable,
+        message: json['message'] as String?,
+      ),
+    };
+  }
 
   @override
   Future<MyRentalModel> fetchMyRental() => guardApi(() async {
@@ -49,11 +72,6 @@ class ApiUmbrellaRepository implements UmbrellaRepository {
     await _command('/umbrella/return', id);
     return UmbrellaModel(id: id, status: UmbrellaStatus.ready);
   }
-
-  // TODO 서버에 잠금요청·잠금해제 API가 생기면 연결한다.
-  @override
-  Future<MyRentalModel> setLocked(int id, {required bool locked}) =>
-      throw const ApiException('우산 잠금 기능은 아직 준비 중이에요.');
 
   /// 대여·반납 명령 — 응답 `{status, msg}`의 status가 success가 아니면 실패
   Future<void> _command(String path, int deviceId) => guardApi(() async {

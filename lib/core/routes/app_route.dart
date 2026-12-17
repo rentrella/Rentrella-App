@@ -32,6 +32,8 @@ enum AppRoutes {
 
   /// main
   home('home', 'HOME'),
+  inquiry('inquiry', 'INQUIRY'),
+  lossReports('loss_reports', 'LOSS_REPORTS'),
   accountAndSetting('account_and_setting', 'ACCOUNT_AND_SETTING'),
   notificationHistory('notification_history', 'NOTIFICATION_HISTORY');
 
@@ -42,7 +44,11 @@ enum AppRoutes {
 
   String get fullPath => switch (this) {
     login || signup || passwordChange => '${auth.path}/$path',
-    home || accountAndSetting || notificationHistory => '${main.path}/$path',
+    home ||
+    inquiry ||
+    lossReports ||
+    accountAndSetting ||
+    notificationHistory => '${main.path}/$path',
     splash || auth || main => path,
   };
 }

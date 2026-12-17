@@ -75,7 +75,10 @@ class _NotificationViewState extends State<_NotificationView> {
   Widget build(BuildContext context) {
     final bloc = context.read<NotificationHistoryBloc>();
     final state = context.watch<NotificationHistoryBloc>().state;
-    final items = state.items.where(_filter.matches).toList();
+    final items = state.items
+        // 펼쳐서 읽음이 된 카드는 접기 전까지 "미확인" 목록에 남긴다.
+        .where((e) => _filter.matches(e) || e.id == _expandedId)
+        .toList();
 
     return BaseScaffold(
       backgroundColor: AppColors.surfaceSub,
@@ -248,10 +251,20 @@ class _NotificationViewState extends State<_NotificationView> {
                                   model: item,
                                   expanded: expanded,
                                   tucked: tucked,
-                                  onPressed: () => setState(
-                                    () =>
-                                        _expandedId = expanded ? null : item.id,
-                                  ),
+                                  onPressed: () {
+                                    if (!expanded) {
+                                      context
+                                          .read<NotificationHistoryBloc>()
+                                          .add(
+                                            NotificationHistoryOpened(item.id),
+                                          );
+                                    }
+                                    setState(
+                                      () => _expandedId = expanded
+                                          ? null
+                                          : item.id,
+                                    );
+                                  },
                                 ),
                               ),
                             ],

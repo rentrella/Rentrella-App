@@ -24,6 +24,22 @@ final class HomeState extends Equatable {
 
   int get total => umbrellas.length;
 
+  /// 나의 상태. 서버가 연체·대여 불가를 알려주면 그대로 따르고,
+  /// 없으면 대여 여부와 대여 가능한 우산 수로 짐작한다.
+  UmbrellaStatus get myStatus {
+    if (myRental.hasRental && myRental.deviceId != null) {
+      return myRental.isOverdue
+          ? UmbrellaStatus.overdueByMe
+          : UmbrellaStatus.rentingByMe;
+    }
+    if (myRental.status == MyRentalStatus.unavailable) {
+      return UmbrellaStatus.unavailable;
+    }
+    return availableCount > 0
+        ? UmbrellaStatus.ready
+        : UmbrellaStatus.unavailable;
+  }
+
   /// 대여 가능한 우산 수
   int get availableCount =>
       umbrellas.where((e) => e.status == UmbrellaStatus.ready).length;

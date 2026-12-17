@@ -7,15 +7,6 @@ sealed class SignupEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-final class SignupNameChanged extends SignupEvent {
-  const SignupNameChanged(this.name);
-
-  final String name;
-
-  @override
-  List<Object?> get props => [name];
-}
-
 final class SignupEmailChanged extends SignupEvent {
   const SignupEmailChanged(this.email);
 

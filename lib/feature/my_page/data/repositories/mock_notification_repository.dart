@@ -67,6 +67,12 @@ class MockNotificationRepository implements NotificationRepository {
   }
 
   @override
+  Future<void> read(int id) async {
+    final i = _items.indexWhere((e) => e.id == id);
+    if (i >= 0) _items[i] = _items[i].copyWith(read: true);
+  }
+
+  @override
   Future<void> readAll() async {
     _items.replaceRange(0, _items.length, [
       for (final e in _items) e.copyWith(read: true),

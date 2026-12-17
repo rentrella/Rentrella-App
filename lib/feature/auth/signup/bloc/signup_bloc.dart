@@ -12,7 +12,6 @@ part 'signup_state.dart';
 
 class SignupBloc extends Bloc<SignupEvent, SignupState> {
   SignupBloc({required this._authRepository}) : super(const SignupState()) {
-    on<SignupNameChanged>((e, emit) => emit(state.copyWith(name: e.name)));
     on<SignupEmailChanged>((e, emit) => emit(state.copyWith(email: e.email)));
     on<SignupCodeChanged>((e, emit) => emit(state.copyWith(code: e.code)));
     on<SignupPasswordChanged>(
@@ -68,10 +67,8 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
   ) async {
     if (state.status.isSubmitting) return;
 
-    final name = state.name.trim();
     final email = state.email.trim();
     final code = state.code.trim();
-    final nameV = AuthValidators.name(name);
     final emV = AuthValidators.email(email);
     final codeV = code.isNotEmpty;
     final pwV = AuthValidators.password(state.password);
@@ -79,7 +76,6 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
 
     emit(
       state.copyWith(
-        nameError: () => nameV ? null : AuthErrors.name,
         emailError: () => emV ? null : AuthErrors.email,
         codeError: () => codeV ? null : AuthErrors.codeRequired,
         passwordError: () => pwV ? null : AuthErrors.password,
@@ -88,14 +84,13 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
         status: FormStatus.initial,
       ),
     );
-    if (!nameV || !emV || !codeV || !pwV || !pw2V || !state.agreed) return;
+    if (!emV || !codeV || !pwV || !pw2V || !state.agreed) return;
 
     emit(state.copyWith(status: FormStatus.submitting));
     try {
       await _authRepository.signup(
         email: email,
         password: state.password,
-        name: name,
         verificationCode: code,
       );
       emit(state.copyWith(status: FormStatus.success));

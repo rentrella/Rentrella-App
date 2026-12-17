@@ -30,10 +30,6 @@ class AuthValidators {
     LengthLimitingTextInputFormatter(6),
   ];
 
-  /// 서버 기준 필수 · 50자 이하
-  static bool name(String value) =>
-      value.trim().isNotEmpty && value.trim().length <= 50;
-
   static bool password(String value) => RegExp(
     r'^(?=.*[a-zA-Z])(?=.*\d)[a-zA-Z\d!@#$%^&*()_+\-=]'
     '{${AppPolicy.passwordMinLength},${AppPolicy.passwordMaxLength}}\$',
@@ -67,6 +63,5 @@ class AuthErrors {
   static const passwordConfirm = '비밀번호가 서로 달라요.';
   static const code = '인증번호가 맞지 않아요.';
   static const codeRequired = '인증번호를 입력해 주세요.';
-  static const name = '이름을 입력해 주세요. (50자 이하)';
   static const terms = '필수 약관에 동의해 주세요.';
 }

@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:intl/intl.dart';
 import 'package:rentrella/core/enum/notification_status.dart';
 import 'package:rentrella/core/network/api_exception.dart';
+import 'package:rentrella/core/network/server_date.dart';
 import 'package:rentrella/feature/my_page/data/models/notification_model.dart';
 import 'package:rentrella/feature/my_page/data/repositories/notification_repository.dart';
 
@@ -25,10 +26,10 @@ class ApiNotificationRepository implements NotificationRepository {
 
   /// 연체·반납 알림은 `deviceId`, `rentedAt`, `dueAt`, `returnedAt`도 함께 온다.
   static NotificationModel _toModel(Map<String, dynamic> json) {
-    final createdAt = DateTime.parse(json['createdAt'] as String);
-    final rentedAt = DateTime.tryParse(json['rentedAt'] as String? ?? '');
-    final dueAt = DateTime.tryParse(json['dueAt'] as String? ?? '');
-    final returnedAt = DateTime.tryParse(json['returnedAt'] as String? ?? '');
+    final createdAt = parseServerDate(json['createdAt'])!;
+    final rentedAt = parseServerDate(json['rentedAt']);
+    final dueAt = parseServerDate(json['dueAt']);
+    final returnedAt = parseServerDate(json['returnedAt']);
     final deviceId = (json['deviceId'] as num?)?.toInt();
     final umbrella = deviceId == null
         ? null

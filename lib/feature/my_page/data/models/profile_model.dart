@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:rentrella/core/network/server_date.dart';
 
 /// 내 정보 (`GET /profile`)
 class ProfileModel extends Equatable {
@@ -17,9 +18,7 @@ class ProfileModel extends Equatable {
     grade: (json['grade'] as num?)?.toInt(),
     classNumber: (json['classNumber'] as num?)?.toInt(),
     number: (json['number'] as num?)?.toInt(),
-    joinedAt: DateTime.tryParse(
-      json['registeredAt'] as String? ?? '',
-    )?.toLocal(),
+    joinedAt: parseServerDate(json['registeredAt']),
   );
 
   final String name;

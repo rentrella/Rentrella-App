@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:rentrella/core/network/server_date.dart';
 
 /// 서버가 알려주는 나의 대여 상태
 enum MyRentalStatus {
@@ -38,15 +39,12 @@ class MyRentalModel extends Equatable {
     deviceId: (json['deviceId'] as num?)?.toInt(),
     rentalId: (json['rentalId'] as num?)?.toInt(),
     status: MyRentalStatus.parse(json['status']),
-    rentedAt: _date(json['rentedAt']),
-    dueAt: _date(json['dueAt']),
+    rentedAt: parseServerDate(json['rentedAt']),
+    dueAt: parseServerDate(json['dueAt']),
     unavailableReason: json['unavailableReason'] as String?,
     totalCount: (json['totalCount'] as num?)?.toInt(),
     availableCount: (json['availableCount'] as num?)?.toInt(),
   );
-
-  static DateTime? _date(Object? value) =>
-      value is String ? DateTime.tryParse(value) : null;
 
   static const none = MyRentalModel(hasRental: false);
 

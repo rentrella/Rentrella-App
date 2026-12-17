@@ -16,6 +16,8 @@ import 'package:rentrella/core/widgets/base/base_scaffold.dart';
 import 'package:rentrella/core/widgets/inputs/app_switch.dart';
 import 'package:rentrella/feature/auth/core/data/repositories/auth_repository.dart';
 import 'package:rentrella/feature/home/bloc/home_bloc.dart';
+import 'package:rentrella/feature/inquiry/presentation/widgets/inquiry_sheet.dart';
+import 'package:rentrella/feature/loss_report/presentation/widgets/loss_report_sheet.dart';
 import 'package:rentrella/feature/my_page/bloc/notification_setting/notification_setting_bloc.dart';
 import 'package:rentrella/feature/my_page/data/models/profile_model.dart';
 import 'package:rentrella/feature/my_page/data/repositories/profile_repository.dart';
@@ -117,6 +119,13 @@ class _MyPageView extends StatelessWidget {
               onReturn: myId == null
                   ? null
                   : () => homeBloc.add(HomeUmbrellaReturned(myId)),
+              // 서버가 대여 id를 내려줄 때만 분실 신고 버튼을 보여준다.
+              onReport: myId == null || home.myRental.rentalId == null
+                  ? null
+                  : () => showLossReportSheet(
+                      context,
+                      rentalId: home.myRental.rentalId!,
+                    ),
               locked: home.myRental.locked,
               onLockChanged: myId == null
                   ? null
@@ -131,7 +140,7 @@ class _MyPageView extends StatelessWidget {
                   MyMenuTile(
                     icon: .bubbleChat,
                     label: '문의하기',
-                    onPressed: () => context.pushNamed(AppRoutes.inquiry.name),
+                    onPressed: () => showInquirySheet(context),
                   ),
                   MyMenuTile(
                     icon: .bell,

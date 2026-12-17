@@ -2,13 +2,11 @@ part of 'inquiry_bloc.dart';
 
 final class InquiryState extends Equatable {
   const InquiryState({
-    this.type = InquiryType.rental,
     this.content = '',
     this.status = FormStatus.initial,
     this.errorMessage,
   });
 
-  final InquiryType type;
   final String content;
   final FormStatus status;
 
@@ -19,17 +17,15 @@ final class InquiryState extends Equatable {
   bool get canSubmit => !status.isSubmitting && content.trim().isNotEmpty;
 
   InquiryState copyWith({
-    InquiryType? type,
     String? content,
     FormStatus? status,
     ValueGetter<String?>? errorMessage,
   }) => InquiryState(
-    type: type ?? this.type,
     content: content ?? this.content,
     status: status ?? this.status,
     errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
   );
 
   @override
-  List<Object?> get props => [type, content, status, errorMessage];
+  List<Object?> get props => [content, status, errorMessage];
 }

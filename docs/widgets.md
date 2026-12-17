@@ -153,6 +153,21 @@ AppDialog.show(context, AppDialog(
 
 ---
 
+## TextInputSheet
+
+아래에서 올라오는 긴 글 입력 시트. 제목, 안내 문구, 라벨 + 높이 140 입력칸 + 글자 수, 하단 버튼 하나. 입력값과 제출 상태는 호출하는 쪽 Bloc이 들고 있다.
+
+```dart
+TextInputSheet.show(context, (_) => BlocProvider(...)); // 딤(pMulk_1 40%) + 키보드 위로 밀림
+TextInputSheet(
+  title: '분실 신고', description: '...', label: '분실 경위', hint: '...',
+  maxLength: 1000, length: state.description.characters.length,
+  onChanged: ..., submitLabel: '신고하기', submitColor: AppColors.danger, onSubmit: ...,
+)
+```
+
+`submitColor`를 주면 단색, 없으면 파랑 그라데이션. `onSubmit`이 null이면 버튼이 꺼진다. 사용처: 문의하기, 분실 신고.
+
 ## AppChip / AppIconBox
 
 상태 라벨 칩과 색 배경 아이콘 박스. `UmbrellaStatusChip`·`UmbrellaStatusIcon`, `NotificationCard`가 내부적으로 사용한다.

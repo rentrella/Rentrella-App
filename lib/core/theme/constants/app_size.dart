@@ -31,6 +31,7 @@ class AppSize {
 
   static double get s28 => 28.r;
 
+  static double get s30 => 30.r;
   static double get s32 => 32.r;
 
   static double get s36 => 36.r;

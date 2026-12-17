@@ -4,7 +4,7 @@ import 'package:rentrella/core/widgets/buttons/submit_button.dart';
 import 'package:rentrella/main.dart';
 
 void main() {
-  testWidgets('홈: 상단 영역에 나의 대여 상태가 보이고, 문의하기 화면에서 문의를 접수한다', (tester) async {
+  testWidgets('홈: 상단 영역에 나의 대여 상태가 보이고, 문의하기 시트에서 문의를 접수한다', (tester) async {
     tester.view.physicalSize = const Size(402, 872);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -38,20 +38,21 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
-    expect(find.text('문의 유형'), findsOneWidget);
+    // 문의하기는 페이지가 아니라 바텀시트이고 유형 칩이 없다.
+    expect(find.text('문의 유형'), findsNothing);
     final submit = find.widgetWithText(SubmitButton, '문의 제출하기');
     expect(tester.widget<SubmitButton>(submit).onPressed, isNull);
 
-    await tester.tap(find.text('계정'));
     await tester.enterText(find.byType(TextField), '비밀번호를 바꾸고 싶어요');
     await tester.pump();
-    expect(find.text('13 / 1900'), findsOneWidget);
+    expect(find.text('13 / 2000'), findsOneWidget);
 
     await tester.tap(submit);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
-    // 접수 후 홈으로 돌아온다.
+    // 접수 후 시트가 닫히고 홈이 보인다.
+    expect(find.text('문의 제출하기'), findsNothing);
     expect(find.text('우산 목록'), findsOneWidget);
     expect(find.text('문의가 접수됐어요.'), findsOneWidget);
   });

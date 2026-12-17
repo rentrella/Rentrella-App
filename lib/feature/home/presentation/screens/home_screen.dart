@@ -16,6 +16,7 @@ import 'package:rentrella/feature/home/bloc/home_bloc.dart';
 import 'package:rentrella/feature/home/presentation/widgets/home_hero.dart';
 import 'package:rentrella/feature/home/presentation/widgets/home_icon_button.dart';
 import 'package:rentrella/feature/home/presentation/widgets/umbrella_card.dart';
+import 'package:rentrella/feature/inquiry/presentation/widgets/inquiry_sheet.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -230,7 +231,7 @@ class _HeaderActions extends StatelessWidget {
         HomeIconButton(
           icon: .bubbleChat,
           label: '문의하기',
-          onPressed: () => context.pushNamed(AppRoutes.inquiry.name),
+          onPressed: () => showInquirySheet(context),
         ),
         HomeIconButton(
           icon: .bell,

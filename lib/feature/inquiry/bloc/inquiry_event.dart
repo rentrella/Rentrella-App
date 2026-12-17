@@ -7,15 +7,6 @@ sealed class InquiryEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-final class InquiryTypeChanged extends InquiryEvent {
-  const InquiryTypeChanged(this.type);
-
-  final InquiryType type;
-
-  @override
-  List<Object?> get props => [type];
-}
-
 final class InquiryContentChanged extends InquiryEvent {
   const InquiryContentChanged(this.content);
 

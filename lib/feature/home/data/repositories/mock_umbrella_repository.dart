@@ -29,6 +29,7 @@ class MockUmbrellaRepository implements UmbrellaRepository {
         : MyRentalModel(
             hasRental: true,
             deviceId: mine.first.id,
+            rentalId: mine.first.id,
             locked: _locked,
           );
   }

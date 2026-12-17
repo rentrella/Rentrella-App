@@ -21,6 +21,9 @@ import 'package:rentrella/feature/home/data/repositories/weather_repository.dart
 import 'package:rentrella/feature/inquiry/data/repositories/api_inquiry_repository.dart';
 import 'package:rentrella/feature/inquiry/data/repositories/inquiry_repository.dart';
 import 'package:rentrella/feature/inquiry/data/repositories/mock_inquiry_repository.dart';
+import 'package:rentrella/feature/loss_report/data/repositories/api_loss_report_repository.dart';
+import 'package:rentrella/feature/loss_report/data/repositories/loss_report_repository.dart';
+import 'package:rentrella/feature/loss_report/data/repositories/mock_loss_report_repository.dart';
 import 'package:rentrella/feature/my_page/data/repositories/api_notification_repository.dart';
 import 'package:rentrella/feature/my_page/data/repositories/mock_notification_repository.dart';
 import 'package:rentrella/feature/my_page/data/repositories/notification_repository.dart';
@@ -77,6 +80,9 @@ List<RepositoryProvider> _mockRepositories() => [
     create: (_) => MockNotificationRepository(),
   ),
   RepositoryProvider<InquiryRepository>(create: (_) => MockInquiryRepository()),
+  RepositoryProvider<LossReportRepository>(
+    create: (_) => MockLossReportRepository(),
+  ),
   RepositoryProvider<ProfileRepository>(create: (_) => MockProfileRepository()),
 ];
 
@@ -110,6 +116,9 @@ List<RepositoryProvider> _apiRepositories() => [
   ),
   RepositoryProvider<InquiryRepository>(
     create: (context) => ApiInquiryRepository(dio: context.read()),
+  ),
+  RepositoryProvider<LossReportRepository>(
+    create: (context) => ApiLossReportRepository(dio: context.read()),
   ),
   RepositoryProvider<ProfileRepository>(
     create: (context) => ApiProfileRepository(dio: context.read()),

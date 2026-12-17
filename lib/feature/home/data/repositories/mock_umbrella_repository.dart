@@ -14,11 +14,8 @@ class MockUmbrellaRepository implements UmbrellaRepository {
   bool _locked = true;
 
   @override
-  Future<List<UmbrellaModel>> fetchUmbrellas() async => _items.values.toList();
-
-  @override
-  Future<int> fetchAvailableCount() async =>
-      _items.values.where((e) => e.status == UmbrellaStatus.ready).length;
+  Future<List<UmbrellaModel>> fetchUmbrellas(MyRentalModel myRental) async =>
+      _items.values.toList();
 
   @override
   Future<MyRentalModel> fetchMyRental() async {

@@ -32,11 +32,11 @@ void main() {
     await tester.tap(find.bySemanticsLabel('알림'));
     await wait();
     expect(find.text('1 / 3'), findsOneWidget);
-    expect(find.text('문의 접수'), findsOneWidget);
+    expect(find.text('문의 처리 완료'), findsOneWidget);
 
     await tester.tap(find.text('대여·반납'));
     await wait();
-    expect(find.text('문의 접수'), findsNothing);
+    expect(find.text('문의 처리 완료'), findsNothing);
     expect(find.text('서비스 안내'), findsNothing);
 
     await tester.tap(find.text('모두 읽음'));

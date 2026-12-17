@@ -5,10 +5,10 @@
 /// flutter run --dart-define=USE_MOCK=true
 /// ```
 abstract final class ApiConfig {
-  /// 기본값은 안드로이드 에뮬레이터에서 호스트 PC의 localhost
+  /// 기본값은 배포 서버
   static const baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:8888',
+    defaultValue: 'https://rentrella.https.gsmsv.site',
   );
 
   /// true면 서버 대신 Mock 리포지토리를 사용한다.

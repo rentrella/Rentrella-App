@@ -33,8 +33,10 @@ class UmbrellaCard extends StatelessWidget {
     content: switch (model.status) {
       UmbrellaStatus.ready => '현재 우산 대여가 가능해요.',
       UmbrellaStatus.rentingByMe => '현재 우산 대여중에 있어요.',
-      UmbrellaStatus.rented => '${model.user}님께서 우산을 사용하고 있어요.',
-      UmbrellaStatus.overdue => '${model.user}님의 반납이 지연되고 있어요.',
+      UmbrellaStatus.rented =>
+        '${model.user == null ? '다른 학생이' : '${model.user}님께서'} 우산을 사용하고 있어요.',
+      UmbrellaStatus.overdue =>
+        '${model.user == null ? '' : '${model.user}님의 '}반납이 지연되고 있어요.',
       UmbrellaStatus.overdueByMe => '우산을 반납하지 않아 연체 되었어요.',
       UmbrellaStatus.unavailable => '현재 우산 대여가 가능하지 않아요.',
       UmbrellaStatus.broken => '우산이 파손되어 사용할 수 없어요.',

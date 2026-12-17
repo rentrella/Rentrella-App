@@ -35,20 +35,24 @@ void main() {
   });
 
   test('저장된 access token을 Authorization 헤더로 보낸다', () async {
-    adapter.on('GET /umbrella', 200, {'count': 1});
+    adapter.on('GET /umbrella/me', 200, {'hasRental': false, 'deviceId': null});
 
-    await repository.fetchAvailableCount();
+    await repository.fetchMyRental();
 
     expect(adapter.requests.single.headers['Authorization'], 'Bearer old');
   });
 
   test('401이면 /auth/reissue로 재발급 후 새 토큰으로 재시도한다', () async {
     adapter
-      ..on('GET /umbrella', 401, errorBody(401, 'Authentication is required.'))
-      ..on('GET /umbrella', 200, {'count': 3})
+      ..on(
+        'GET /umbrella/me',
+        401,
+        errorBody(401, 'Authentication is required.'),
+      )
+      ..on('GET /umbrella/me', 200, {'hasRental': true, 'deviceId': 3})
       ..on('POST /auth/reissue', 200, reissued);
 
-    expect(await repository.fetchAvailableCount(), 3);
+    expect((await repository.fetchMyRental()).deviceId, 3);
 
     final reissue = adapter.requests[1];
     expect(reissue.path, '/auth/reissue');
@@ -63,11 +67,15 @@ void main() {
 
   test('재발급도 실패하면 토큰을 지우고 세션 만료를 알린다', () async {
     adapter
-      ..on('GET /umbrella', 401, errorBody(401, 'Authentication is required.'))
+      ..on(
+        'GET /umbrella/me',
+        401,
+        errorBody(401, 'Authentication is required.'),
+      )
       ..on('POST /auth/reissue', 401, errorBody(401, 'Invalid refresh token.'));
 
     await expectLater(
-      repository.fetchAvailableCount(),
+      repository.fetchMyRental(),
       throwsA(
         isA<ApiException>()
             .having((e) => e.statusCode, 'statusCode', 401)

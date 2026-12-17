@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +13,7 @@ import 'package:rentrella/core/theme/font/app_text_style.dart';
 import 'package:rentrella/core/theme/icon/app_icon.dart';
 import 'package:rentrella/core/widgets/base/base_scaffold.dart';
 import 'package:rentrella/feature/auth/core/data/repositories/auth_repository.dart';
+import 'package:rentrella/feature/splash/presentation/widgets/splash_rain.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -31,20 +33,30 @@ class _SplashScreenState extends State<SplashScreen>
 
   Timer? _startTimer;
 
-  /// 워드마크(0.1~0.8초) → 아이콘(0.5~1.1초) → 문구(0.9~1.6초) 순으로 등장
-  late final _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1600),
+  static const _length = Duration(milliseconds: 1900);
+
+  /// 빗속에서 아이콘(0.1초)이 내려앉고, 워드마크(0.55초) → 문구(0.75초)가 따라 나온다.
+  late final _controller = AnimationController(vsync: this, duration: _length);
+
+  /// 살짝 지나쳤다 돌아오는 스프링(아이콘)과 튀지 않는 스프링(글자)
+  static final _bouncy = SpringSimulation(
+    SpringDescription.withDampingRatio(mass: 1, stiffness: 170, ratio: 0.62),
+    0,
+    1,
+    0,
+  );
+  static final _calm = SpringSimulation(
+    SpringDescription.withDampingRatio(mass: 1, stiffness: 120, ratio: 1),
+    0,
+    1,
+    0,
   );
 
-  Animation<double> _interval(double beginMs, double endMs) => CurvedAnimation(
-    parent: _controller,
-    curve: Interval(beginMs / 1600, endMs / 1600, curve: Curves.easeOut),
-  );
-
-  late final _wordmark = _interval(100, 800);
-  late final _icon = _interval(500, 1100);
-  late final _tagline = _interval(900, 1600);
+  /// 시작 뒤 흐른 시간(초)
+  double get _seconds =>
+      _controller.value *
+      _length.inMilliseconds /
+      Duration.millisecondsPerSecond;
 
   @override
   void initState() {
@@ -89,15 +101,29 @@ class _SplashScreenState extends State<SplashScreen>
       backgroundColor: AppColors.white,
       body: Stack(
         children: [
-          // 워드마크: 왼쪽에서 들어온다.
+          Positioned.fill(
+            child: ExcludeSemantics(
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: SplashRainPainter(
+                    animation: _controller,
+                    length: _length,
+                    shieldRadius: AppSize.s120 / 2,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // 워드마크: 아래에서 떠오른다.
           Positioned(
             top: 166.r,
             left: 0,
             right: 0,
             child: Center(
               child: _Entrance(
-                animation: _wordmark,
-                offset: Offset(-72.r, 0),
+                animation: _controller,
+                progress: () => _at(_calm, 0.55),
+                offset: Offset(0, 28.r),
                 child: AppIcon.logoWordmark.icon(width: 231.r),
               ),
             ),
@@ -107,18 +133,18 @@ class _SplashScreenState extends State<SplashScreen>
               mainAxisSize: .min,
               spacing: AppSpacing.s16,
               children: [
-                // 아이콘: 살짝 커지며 나타난다.
-                FadeTransition(
-                  opacity: _icon,
-                  child: ScaleTransition(
-                    scale: Tween(begin: 0.85, end: 1.0).animate(_icon),
-                    child: AppIcon.logoIcon.icon(size: AppSize.s120),
-                  ),
-                ),
-                // 문구: 오른쪽에서 들어온다.
+                // 아이콘: 위에서 내려앉으며 한 번 출렁인다.
                 _Entrance(
-                  animation: _tagline,
-                  offset: Offset(56.r, 0),
+                  animation: _controller,
+                  progress: () => _at(_bouncy, 0.1),
+                  offset: Offset(0, -96.r),
+                  scaleFrom: 0.8,
+                  child: AppIcon.logoIcon.icon(size: AppSize.s120),
+                ),
+                _Entrance(
+                  animation: _controller,
+                  progress: () => _at(_calm, 0.75),
+                  offset: Offset(0, 20.r),
                   child: Text(
                     '비 오는 날의 우산 대여 서비스',
                     style: AppTextStyle.body1.copyWith(
@@ -135,18 +161,29 @@ class _SplashScreenState extends State<SplashScreen>
       ),
     );
   }
+
+  /// [delay]초 뒤에 시작하는 스프링의 현재 위치. 끝에서는 정확히 1이다.
+  double _at(SpringSimulation spring, double delay) {
+    if (_controller.isCompleted) return 1;
+    final t = _seconds - delay;
+    return t <= 0 ? 0 : spring.x(t);
+  }
 }
 
-/// 옆에서 미끄러지며 나타나는 등장 효과
+/// [progress]를 따라 [offset]에서 제자리로 오며 나타나는 등장 효과
 class _Entrance extends StatelessWidget {
   const _Entrance({
     required this.animation,
+    required this.progress,
     required this.offset,
     required this.child,
+    this.scaleFrom = 1,
   });
 
   final Animation<double> animation;
+  final double Function() progress;
   final Offset offset;
+  final double scaleFrom;
   final Widget child;
 
   @override
@@ -154,13 +191,20 @@ class _Entrance extends StatelessWidget {
     return AnimatedBuilder(
       animation: animation,
       child: child,
-      builder: (context, child) => Opacity(
-        opacity: animation.value,
-        child: Transform.translate(
-          offset: offset * (1 - animation.value),
-          child: child,
-        ),
-      ),
+      builder: (context, child) {
+        final value = progress();
+        return Opacity(
+          // 스프링은 1을 넘나들어 투명도만 잘라 쓴다.
+          opacity: value.clamp(0.0, 1.0),
+          child: Transform.translate(
+            offset: offset * (1 - value),
+            child: Transform.scale(
+              scale: scaleFrom + (1 - scaleFrom) * value,
+              child: child,
+            ),
+          ),
+        );
+      },
     );
   }
 }

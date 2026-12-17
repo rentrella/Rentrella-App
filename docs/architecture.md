@@ -41,7 +41,7 @@ enum AppRoutes {
 ```
 
 화면 이동: `context.goNamed(AppRoutes.xxx.name)`
-초기 경로: `/splash` → 0.7초 뒤 애니메이션 시작, 2초 후 `/auth/login`
+초기 경로: `/splash` → 0.7초 뒤 애니메이션(빗방울·스프링) 시작, 2초 후 `/auth/login`
 
 ## Feature 레이어 패턴
 

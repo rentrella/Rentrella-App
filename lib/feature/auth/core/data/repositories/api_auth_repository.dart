@@ -1,17 +1,34 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:rentrella/core/network/api_exception.dart';
 import 'package:rentrella/core/network/token_storage.dart';
+import 'package:rentrella/core/push/push_registrar.dart';
 import 'package:rentrella/feature/auth/core/data/repositories/auth_repository.dart';
 
 /// rentrella/backend `/auth/*` 연동 구현체
 class ApiAuthRepository implements AuthRepository {
-  ApiAuthRepository({required this._dio, required this._tokenStorage});
+  ApiAuthRepository({
+    required this._dio,
+    required this._tokenStorage,
+    this._push,
+  });
 
   final Dio _dio;
   final TokenStorage _tokenStorage;
+  final PushRegistrar? _push;
 
   @override
-  Future<bool> hasSession() async => await _tokenStorage.read() != null;
+  Future<bool> hasSession() async {
+    final signedIn = await _tokenStorage.read() != null;
+    if (signedIn) _registerPush();
+    return signedIn;
+  }
+
+  /// 권한 팝업을 기다리느라 화면 전환이 막히지 않게 뒤에서 등록한다.
+  void _registerPush() {
+    if (_push case final push?) unawaited(push.register());
+  }
 
   @override
   Future<void> login({
@@ -27,6 +44,7 @@ class ApiAuthRepository implements AuthRepository {
       AuthTokens.fromJson(res.data!),
       persist: keepLoggedIn,
     );
+    _registerPush();
   });
 
   @override
@@ -82,6 +100,7 @@ class ApiAuthRepository implements AuthRepository {
     final tokens = await _tokenStorage.read();
     try {
       if (tokens != null) {
+        await _push?.unregister();
         await _dio.post(
           '/auth/logout',
           data: {'refreshToken': tokens.refreshToken},

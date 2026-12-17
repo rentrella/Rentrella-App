@@ -1,0 +1,83 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
+
+/// 푸시 토큰의 출처. 테스트에서는 가짜로 바꿔 끼운다.
+abstract interface class PushTokenSource {
+  /// 알림 권한을 요청하고 토큰을 돌려준다. 푸시를 쓸 수 없으면 null.
+  Future<String?> token();
+
+  Stream<String> get refreshes;
+}
+
+/// Firebase Cloud Messaging. 설정 파일(`google-services.json`)이 없으면 아무것도 하지 않는다.
+class FirebasePushTokenSource implements PushTokenSource {
+  final _refreshes = StreamController<String>.broadcast();
+  bool _listening = false;
+
+  @override
+  Future<String?> token() async {
+    if (Firebase.apps.isEmpty) await Firebase.initializeApp();
+    final messaging = FirebaseMessaging.instance;
+    await messaging.requestPermission();
+    if (!_listening) {
+      _listening = true;
+      // ignore: deprecated_member_use
+      messaging.onTokenRefresh.listen(_refreshes.add);
+    }
+    // 서버가 등록 토큰으로 발송(`setToken`)해서 deprecated API를 그대로 쓴다.
+    // ignore: deprecated_member_use
+    return messaging.getToken();
+  }
+
+  @override
+  Stream<String> get refreshes => _refreshes.stream;
+}
+
+/// 서버 `/alarm/push-tokens` 등록·해제. 푸시가 실패해도 로그인·로그아웃은 계속한다.
+class PushRegistrar {
+  PushRegistrar({required this._dio, required this._source}) {
+    _source.refreshes.listen(_send);
+  }
+
+  static const _path = '/alarm/push-tokens';
+
+  final Dio _dio;
+  final PushTokenSource _source;
+  String? _registered;
+
+  Future<void> register() async {
+    try {
+      final token = await _source.token();
+      if (token != null) await _send(token);
+    } catch (e) {
+      debugPrint('푸시 토큰 등록 건너뜀: $e');
+    }
+  }
+
+  /// 로그아웃 전에(인증 토큰이 남아 있을 때) 부른다.
+  Future<void> unregister() async {
+    try {
+      final token =
+          _registered ??
+          await _source.token().timeout(const Duration(seconds: 5));
+      if (token == null) return;
+      await _dio.delete(_path, data: {'token': token});
+      _registered = null;
+    } catch (e) {
+      debugPrint('푸시 토큰 해제 실패: $e');
+    }
+  }
+
+  Future<void> _send(String token) async {
+    try {
+      await _dio.post(_path, data: {'token': token});
+      _registered = token;
+    } on DioException catch (e) {
+      debugPrint('푸시 토큰 등록 실패: $e');
+    }
+  }
+}

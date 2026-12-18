@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rentrella/core/enum/load_status.dart';
 import 'package:rentrella/core/enum/umbrella_status.dart';
 import 'package:rentrella/feature/home/bloc/home_bloc.dart';
+import 'package:rentrella/feature/home/data/models/my_rental_model.dart';
+import 'package:rentrella/feature/home/data/models/umbrella_model.dart';
 import 'package:rentrella/feature/home/data/repositories/mock_umbrella_repository.dart';
 import 'package:rentrella/feature/home/data/repositories/mock_weather_repository.dart';
 
@@ -45,4 +49,42 @@ void main() {
     },
     verify: (bloc) => expect(bloc.state.availableCount, 1),
   );
+
+  test('늦게 도착한 이전 조회는 반납 뒤의 상태를 덮어쓰지 않는다', () async {
+    final repository = _SlowUmbrellaRepository();
+    final bloc = HomeBloc(
+      umbrellaRepository: repository,
+      weatherRepository: MockWeatherRepository(),
+    )..add(const HomeStarted());
+    await bloc.stream.firstWhere((s) => s.status == LoadStatus.success);
+    final id = bloc.state.myRental.deviceId!;
+
+    // 두 번째 조회는 반납 전 목록을 받아 둔 채 응답을 늦춘다.
+    final gate = repository.gate = Completer<void>();
+    bloc.add(const HomeStarted());
+    await pumpEventQueue();
+    bloc.add(HomeUmbrellaReturned(id));
+    await bloc.stream.firstWhere((s) => s.notice != null);
+    final returned = bloc.state;
+
+    gate.complete();
+    await pumpEventQueue();
+
+    expect(bloc.state, returned);
+    await bloc.close();
+  });
+}
+
+/// [gate]를 걸면 다음 목록 조회 하나가 그때까지 응답하지 않는다.
+class _SlowUmbrellaRepository extends MockUmbrellaRepository {
+  Completer<void>? gate;
+
+  @override
+  Future<List<UmbrellaModel>> fetchUmbrellas(MyRentalModel myRental) async {
+    final waiting = gate;
+    gate = null;
+    final result = List.of(await super.fetchUmbrellas(myRental));
+    await waiting?.future;
+    return result;
+  }
 }

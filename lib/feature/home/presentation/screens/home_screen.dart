@@ -10,7 +10,6 @@ import 'package:rentrella/core/theme/font/app_text_style.dart';
 import 'package:rentrella/core/theme/icon/app_icon.dart';
 import 'package:rentrella/core/theme/shadow/app_shadow.dart';
 import 'package:rentrella/core/widgets/app_banner.dart';
-import 'package:rentrella/core/widgets/app_toast.dart';
 import 'package:rentrella/core/widgets/base/base_scaffold.dart';
 import 'package:rentrella/feature/home/bloc/home_bloc.dart';
 import 'package:rentrella/feature/home/presentation/widgets/home_hero.dart';
@@ -21,28 +20,7 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => HomeBloc(
-        umbrellaRepository: context.read(),
-        weatherRepository: context.read(),
-      )..add(const HomeStarted()),
-      child: BlocListener<HomeBloc, HomeState>(
-        listenWhen: (prev, curr) =>
-            (curr.errorMessage != null &&
-                prev.errorMessage != curr.errorMessage) ||
-            (curr.notice != null && prev.notice != curr.notice),
-        listener: (context, state) => state.errorMessage != null
-            ? AppToast.show(
-                context,
-                state.errorMessage!,
-                type: AppToastType.error,
-              )
-            : AppToast.show(context, state.notice!, type: AppToastType.success),
-        child: const _HomeView(),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const _HomeView();
 }
 
 class _HomeView extends StatefulWidget {
@@ -61,6 +39,7 @@ class _HomeViewState extends State<_HomeView> {
   @override
   void initState() {
     super.initState();
+    context.read<HomeBloc>().add(const HomeStarted());
     _scroll.addListener(_onScroll);
   }
 
@@ -237,11 +216,12 @@ class _HeaderActions extends StatelessWidget {
           icon: .personOutline,
           iconSize: AppSize.s18,
           label: '마이페이지',
-          // 마이페이지에서 반납했을 수 있으니 돌아오면 다시 불러온다.
+          // 마이페이지에서 분실 신고 등을 했을 수 있으니 돌아오면 다시 불러온다.
           onPressed: () async {
             final bloc = context.read<HomeBloc>();
             await context.pushNamed(AppRoutes.accountAndSetting.name);
-            bloc.add(const HomeStarted());
+            // 로그아웃으로 나갔다면 bloc은 이미 닫혀 있다.
+            if (!bloc.isClosed) bloc.add(const HomeStarted());
           },
         ),
       ],

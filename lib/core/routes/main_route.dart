@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:rentrella/feature/home/presentation/screens/home_screen.dart';
+import 'package:rentrella/feature/home/presentation/widgets/home_scope.dart';
 
 import 'package:rentrella/feature/inquiry/presentation/screens/inquiry_history_screen.dart';
 import 'package:rentrella/feature/my_page/presentation/screens/my_page_screen.dart';
@@ -18,26 +19,31 @@ class MainRoute extends GoRoute {
           return null;
         },
         routes: [
-          GoRoute(
-            path: AppRoutes.home.path,
-            name: AppRoutes.home.name,
-            builder: (context, state) => const HomeScreen(),
-          ),
+          ShellRoute(
+            builder: (context, state, child) => HomeScope(child: child),
+            routes: [
+              GoRoute(
+                path: AppRoutes.home.path,
+                name: AppRoutes.home.name,
+                builder: (context, state) => const HomeScreen(),
+              ),
 
-          GoRoute(
-            path: AppRoutes.inquiry.path,
-            name: AppRoutes.inquiry.name,
-            builder: (context, state) => const InquiryHistoryScreen(),
-          ),
-          GoRoute(
-            path: AppRoutes.accountAndSetting.path,
-            name: AppRoutes.accountAndSetting.name,
-            builder: (context, state) => const MyPageScreen(),
-          ),
-          GoRoute(
-            path: AppRoutes.notificationHistory.path,
-            name: AppRoutes.notificationHistory.name,
-            builder: (context, state) => const NotificationScreen(),
+              GoRoute(
+                path: AppRoutes.inquiry.path,
+                name: AppRoutes.inquiry.name,
+                builder: (context, state) => const InquiryHistoryScreen(),
+              ),
+              GoRoute(
+                path: AppRoutes.accountAndSetting.path,
+                name: AppRoutes.accountAndSetting.name,
+                builder: (context, state) => const MyPageScreen(),
+              ),
+              GoRoute(
+                path: AppRoutes.notificationHistory.path,
+                name: AppRoutes.notificationHistory.name,
+                builder: (context, state) => const NotificationScreen(),
+              ),
+            ],
           ),
         ],
       );

@@ -140,12 +140,12 @@ class _AppTextFieldState extends State<AppTextField> {
                         Expanded(
                           child: TextField(
                             focusNode: _focusNode,
-                            // 키보드가 올라올 때 칸 아래의 안내 문구와 하단 버튼까지 보이게 스크롤한다.
+                            // 키보드가 올라올 때 칸 아래의 안내 문구까지 보이게 스크롤한다.
                             scrollPadding: EdgeInsets.fromLTRB(
                               AppSpacing.s20,
                               AppSpacing.s20,
                               AppSpacing.s20,
-                              140.h,
+                              60.h,
                             ),
                             enabled: widget.enabled,
                             obscureText: widget.hide ?? false,

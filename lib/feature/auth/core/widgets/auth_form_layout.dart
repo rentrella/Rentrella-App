@@ -54,81 +54,75 @@ class AuthFormLayout extends StatelessWidget {
     return BaseScaffold(
       backgroundColor: AppColors.white,
       appBar: appBar,
-      // 키보드가 올라오면 화면이 줄어들고, 제출 버튼도 내용과 함께 스크롤된다.
+      // 키보드가 올라오면 화면이 줄어 입력 영역만 스크롤되고,
+      // 제출 버튼은 키보드 바로 위에 붙어 입력하는 중에도 누를 수 있다.
       resizeForKeyboard: true,
-      body: CustomScrollView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        slivers: [
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: Column(
-              crossAxisAlignment: .stretch,
-              children: [
-                Padding(
-                  padding: .symmetric(
-                    vertical: AppSpacing.s28,
-                    horizontal: AppSpacing.s20,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: .stretch,
-                    spacing: AppSpacing.s22,
+      body: Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: .symmetric(
+                vertical: AppSpacing.s28,
+                horizontal: AppSpacing.s20,
+              ),
+              child: Column(
+                crossAxisAlignment: .stretch,
+                spacing: AppSpacing.s22,
+                children: [
+                  Column(
+                    crossAxisAlignment: .start,
+                    spacing: AppSpacing.s8,
                     children: [
-                      Column(
-                        crossAxisAlignment: .start,
-                        spacing: AppSpacing.s8,
-                        children: [
-                          if (step != null)
-                            Text(
-                              step!,
-                              style: AppTextStyle.label.copyWith(
-                                color: AppColors.primary,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          Text(title, style: AppTextStyle.screenTitle),
-                          if (subtitle != null)
-                            Text(
-                              subtitle!,
-                              style: AppTextStyle.body.copyWith(
-                                color: AppColors.textSub,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                        ],
-                      ),
-                      ...fields,
+                      if (step != null)
+                        Text(
+                          step!,
+                          style: AppTextStyle.label.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      Text(title, style: AppTextStyle.screenTitle),
+                      if (subtitle != null)
+                        Text(
+                          subtitle!,
+                          style: AppTextStyle.body.copyWith(
+                            color: AppColors.textSub,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
                     ],
                   ),
-                ),
-                const Spacer(),
-                DecoratedBox(
-                  decoration: const BoxDecoration(
-                    color: AppColors.white,
-                    boxShadow: [AppShadow.bottomBar],
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      AppSpacing.s20,
-                      AppSpacing.s12,
-                      AppSpacing.s20,
-                      AppSpacing.s28,
+                  ...fields,
+                ],
+              ),
+            ),
+          ),
+          DecoratedBox(
+            decoration: const BoxDecoration(
+              color: AppColors.white,
+              boxShadow: [AppShadow.bottomBar],
+            ),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.s20,
+                AppSpacing.s12,
+                AppSpacing.s20,
+                AppSpacing.s28,
+              ),
+              child: Column(
+                crossAxisAlignment: .stretch,
+                spacing: AppSpacing.s8,
+                children: [
+                  SubmitButton(onPressed: onSubmit, title: submitLabel),
+                  if (footerText != null && footerAction != null)
+                    AuthFooterLink(
+                      text: footerText!,
+                      action: footerAction!,
+                      onPressed: onFooterAction,
                     ),
-                    child: Column(
-                      crossAxisAlignment: .stretch,
-                      spacing: AppSpacing.s8,
-                      children: [
-                        SubmitButton(onPressed: onSubmit, title: submitLabel),
-                        if (footerText != null && footerAction != null)
-                          AuthFooterLink(
-                            text: footerText!,
-                            action: footerAction!,
-                            onPressed: onFooterAction,
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],

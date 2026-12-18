@@ -25,6 +25,12 @@ class AppPolicy {
   /// 대여·반납 후 보관함이 자동으로 잠기기까지의 시간 (서버 `AUTO_CLOSE_SECONDS` 기본값과 같다)
   static const autoLockDelay = Duration(seconds: 60);
 
+  /// 앱이 떠 있는 동안 우산 목록·내 대여를 다시 받는 간격
+  static const homePollInterval = Duration(seconds: 10);
+
+  /// 홈을 맨 위에서 이만큼 당겼다 놓으면 새로고침한다.
+  static const pullToRefreshDistance = 80.0;
+
   /// 문의 내용 최대 글자 수 (서버 제한과 같다)
   static const inquiryMaxLength = 2000;
 }

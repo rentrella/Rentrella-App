@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -30,7 +32,14 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
                  umbrellas: preloaded.umbrellas,
                ),
        ) {
-    on<HomeStarted>(_onStarted);
+    on<HomeStarted>((event, emit) async {
+      try {
+        await _onStarted(emit);
+      } finally {
+        event.done?.complete();
+      }
+    });
+    on<HomePolled>(_onPolled);
     on<HomeUmbrellaBorrowed>(
       (e, emit) => _replace(
         emit,
@@ -67,7 +76,33 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   /// 미리 받은 값으로 시작하면 첫 [HomeStarted]는 다시 조회하지 않는다.
   bool _skipNextStart;
 
-  Future<void> _onStarted(HomeStarted event, Emitter<HomeState> emit) async {
+  bool _polling = false;
+
+  Future<void> _onPolled(HomePolled event, Emitter<HomeState> emit) async {
+    // 앞선 요청이 늦으면 겹쳐 보내지 않고, 첫 조회 중에는 끼어들지 않는다.
+    if (_polling || state.status == LoadStatus.loading) return;
+    _polling = true;
+    final fetch = _latestFetch;
+    try {
+      final myRental = await _umbrellaRepository.fetchMyRental();
+      final umbrellas = await _umbrellaRepository.fetchUmbrellas(myRental);
+      // 그사이 다른 조회나 대여·반납이 있었으면 이전 값이라 버린다.
+      if (fetch != _latestFetch) return;
+      emit(
+        state.copyWith(
+          status: LoadStatus.success,
+          umbrellas: umbrellas,
+          myRental: myRental,
+        ),
+      );
+    } on ApiException {
+      // 다음 주기에 다시 받는다.
+    } finally {
+      _polling = false;
+    }
+  }
+
+  Future<void> _onStarted(Emitter<HomeState> emit) async {
     if (_skipNextStart) {
       _skipNextStart = false;
       return;

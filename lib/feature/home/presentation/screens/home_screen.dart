@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rentrella/feature/loss_report/presentation/widgets/loss_report_sheet.dart';
+import 'package:rentrella/core/config/app_policy.dart';
 import 'package:rentrella/core/routes/app_route.dart';
 import 'package:rentrella/core/theme/color/app_colors.dart';
 import 'package:rentrella/core/theme/constants/app_size.dart';
@@ -36,6 +39,9 @@ class _HomeViewState extends State<_HomeView> {
   /// 상단 영역을 지나 "우산 목록" 머리글이 위에 붙었는지
   bool _pinned = false;
 
+  /// 당겨서 새로고침이 진행 중인지
+  bool _refreshing = false;
+
   @override
   void initState() {
     super.initState();
@@ -52,6 +58,20 @@ class _HomeViewState extends State<_HomeView> {
   void _onScroll() {
     final pinned = _scroll.offset >= HomeHero.height;
     if (pinned != _pinned) setState(() => _pinned = pinned);
+  }
+
+  /// 맨 위에서 충분히 당겼다 놓으면 새로 불러온다.
+  Future<void> _refreshIfPulled() async {
+    if (_refreshing ||
+        !_scroll.hasClients ||
+        _scroll.offset > -AppPolicy.pullToRefreshDistance) {
+      return;
+    }
+    setState(() => _refreshing = true);
+    final done = Completer<void>();
+    context.read<HomeBloc>().add(HomeStarted(done: done));
+    await done.future;
+    if (mounted) setState(() => _refreshing = false);
   }
 
   void _toTop() => _scroll.animateTo(
@@ -73,116 +93,132 @@ class _HomeViewState extends State<_HomeView> {
       appBar: AppBanner(suffix: const _HeaderActions(), emphasis: !_pinned),
       body: Stack(
         children: [
-          CustomScrollView(
-            controller: _scroll,
-            // 안드로이드에서도 당김 효과가 나도록 튕기는 스크롤을 쓴다.
-            physics: const BouncingScrollPhysics(
-              parent: AlwaysScrollableScrollPhysics(),
-            ),
-            slivers: [
-              // 맨 위에서 더 당기면 날씨 영역이 늘어났다가 놓으면 돌아온다.
-              SliverLayoutBuilder(
-                builder: (context, constraints) {
-                  final stretch = constraints.overlap < 0
-                      ? -constraints.overlap
-                      : 0.0;
-                  return SliverToBoxAdapter(
-                    child: SizedBox(
-                      height: HomeHero.height,
-                      child: OverflowBox(
-                        alignment: Alignment.bottomCenter,
-                        minHeight: HomeHero.height + stretch,
-                        maxHeight: HomeHero.height + stretch,
-                        child: HomeHero(
-                          weather: state.weather,
-                          availableCount: state.availableCount,
-                          total: state.total,
-                          status: myStatus,
-                          umbrellaId: myId,
-                          onReturn: myId == null
-                              ? null
-                              : () => bloc.add(HomeUmbrellaReturned(myId)),
-                          rentedAt: state.myRental.rentedAt,
-                          dueAt: state.myRental.dueAt,
-                          returnedAt: state.returnedAt,
-                          onReport:
-                              myId == null || state.myRental.rentalId == null
-                              ? null
-                              : () => showLossReportSheet(
-                                  context,
-                                  rentalId: state.myRental.rentalId!,
-                                ),
-                          stretch: stretch,
-                        ),
-                      ),
-                    ),
-                  );
-                },
+          Listener(
+            onPointerUp: (_) => _refreshIfPulled(),
+            child: CustomScrollView(
+              controller: _scroll,
+              // 안드로이드에서도 당김 효과가 나도록 튕기는 스크롤을 쓴다.
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
               ),
-
-              PinnedHeaderSliver(
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  decoration: BoxDecoration(
-                    color: AppColors.white,
-                    boxShadow: _pinned ? const [AppShadow.appBar] : null,
-                  ),
-                  padding: EdgeInsets.fromLTRB(
-                    AppSpacing.s16,
-                    AppSpacing.s14,
-                    AppSpacing.s16,
-                    AppSpacing.s12,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          '우산 목록',
-                          style: AppTextStyle.section.copyWith(
-                            color: AppColors.subD_2,
+              slivers: [
+                // 맨 위에서 더 당기면 날씨 영역이 늘어났다가 놓으면 돌아온다.
+                SliverLayoutBuilder(
+                  builder: (context, constraints) {
+                    final stretch = constraints.overlap < 0
+                        ? -constraints.overlap
+                        : 0.0;
+                    return SliverToBoxAdapter(
+                      child: SizedBox(
+                        height: HomeHero.height,
+                        child: OverflowBox(
+                          alignment: Alignment.bottomCenter,
+                          minHeight: HomeHero.height + stretch,
+                          maxHeight: HomeHero.height + stretch,
+                          child: HomeHero(
+                            weather: state.weather,
+                            availableCount: state.availableCount,
+                            total: state.total,
+                            status: myStatus,
+                            umbrellaId: myId,
+                            onReturn: myId == null
+                                ? null
+                                : () => bloc.add(HomeUmbrellaReturned(myId)),
+                            rentedAt: state.myRental.rentedAt,
+                            dueAt: state.myRental.dueAt,
+                            returnedAt: state.returnedAt,
+                            onReport:
+                                myId == null || state.myRental.rentalId == null
+                                ? null
+                                : () => showLossReportSheet(
+                                    context,
+                                    rentalId: state.myRental.rentalId!,
+                                  ),
+                            stretch: stretch,
                           ),
                         ),
                       ),
-                      Text(
-                        '총 ${state.total}개 중 ${state.availableCount}개 가능',
-                        style: AppTextStyle.micro,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(
-                  AppSpacing.s16,
-                  AppSpacing.s4,
-                  AppSpacing.s16,
-                  AppSpacing.s24,
-                ),
-                sliver: SliverGrid.builder(
-                  itemCount: state.umbrellas.length,
-                  itemBuilder: (context, index) {
-                    final item = state.umbrellas[index];
-                    return UmbrellaCard.formMode(
-                      item,
-                      onBorrow: () => bloc.add(HomeUmbrellaBorrowed(item.id)),
-                      onReturn: () => bloc.add(HomeUmbrellaReturned(item.id)),
-                      rentedAt: state.myRental.rentedAt,
-                      returnedAt: item.id == state.returnedDeviceId
-                          ? state.returnedAt
-                          : null,
                     );
                   },
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: AppSpacing.s10,
-                    mainAxisSpacing: AppSpacing.s10,
-                    mainAxisExtent: UmbrellaCard.height,
+                ),
+
+                PinnedHeaderSliver(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    decoration: BoxDecoration(
+                      color: AppColors.white,
+                      boxShadow: _pinned ? const [AppShadow.appBar] : null,
+                    ),
+                    padding: EdgeInsets.fromLTRB(
+                      AppSpacing.s16,
+                      AppSpacing.s14,
+                      AppSpacing.s16,
+                      AppSpacing.s12,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '우산 목록',
+                            style: AppTextStyle.section.copyWith(
+                              color: AppColors.subD_2,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          '총 ${state.total}개 중 ${state.availableCount}개 가능',
+                          style: AppTextStyle.micro,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.s16,
+                    AppSpacing.s4,
+                    AppSpacing.s16,
+                    AppSpacing.s24,
+                  ),
+                  sliver: SliverGrid.builder(
+                    itemCount: state.umbrellas.length,
+                    itemBuilder: (context, index) {
+                      final item = state.umbrellas[index];
+                      return UmbrellaCard.formMode(
+                        item,
+                        onBorrow: () => bloc.add(HomeUmbrellaBorrowed(item.id)),
+                        onReturn: () => bloc.add(HomeUmbrellaReturned(item.id)),
+                        rentedAt: state.myRental.rentedAt,
+                        returnedAt: item.id == state.returnedDeviceId
+                            ? state.returnedAt
+                            : null,
+                      );
+                    },
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: AppSpacing.s10,
+                      mainAxisSpacing: AppSpacing.s10,
+                      mainAxisExtent: UmbrellaCard.height,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
+
+          if (_refreshing)
+            Positioned(
+              top: AppSpacing.s10,
+              left: 0,
+              right: 0,
+              child: const Center(
+                child: CircularProgressIndicator(
+                  color: AppColors.white,
+                  semanticsLabel: '새로고침 중',
+                ),
+              ),
+            ),
 
           if (_pinned)
             Positioned(

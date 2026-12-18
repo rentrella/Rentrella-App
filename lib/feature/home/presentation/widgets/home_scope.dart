@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rentrella/core/config/app_policy.dart';
 import 'package:rentrella/core/widgets/app_toast.dart';
 import 'package:rentrella/feature/home/bloc/home_bloc.dart';
 import 'package:rentrella/feature/home/data/home_preloader.dart';
@@ -57,7 +60,8 @@ class HomeScope extends StatelessWidget {
   }
 }
 
-/// 앱이 뒤에 있다가 다시 보이면 서버에서 새로 불러온다. (연체 전환 등)
+/// 앱이 화면에 떠 있는 동안 주기적으로 상태를 받고,
+/// 뒤에 있다가 다시 보이면 바로 새로 불러온다. (연체 전환 등)
 class _RefreshOnShow extends StatefulWidget {
   const _RefreshOnShow({required this.child});
 
@@ -69,17 +73,32 @@ class _RefreshOnShow extends StatefulWidget {
 
 class _RefreshOnShowState extends State<_RefreshOnShow> {
   late final AppLifecycleListener _lifecycle;
+  Timer? _poll;
+
+  void _startPolling() {
+    _poll?.cancel();
+    _poll = Timer.periodic(
+      AppPolicy.homePollInterval,
+      (_) => context.read<HomeBloc>().add(const HomePolled()),
+    );
+  }
 
   @override
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
-      onShow: () => context.read<HomeBloc>().add(const HomeStarted()),
+      onShow: () {
+        context.read<HomeBloc>().add(const HomeStarted());
+        _startPolling();
+      },
+      onHide: () => _poll?.cancel(),
     );
+    _startPolling();
   }
 
   @override
   void dispose() {
+    _poll?.cancel();
     _lifecycle.dispose();
     super.dispose();
   }

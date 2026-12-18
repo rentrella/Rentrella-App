@@ -53,7 +53,7 @@ class MyRentalModel extends Equatable {
   /// 대여 중인 우산 꽂이(칸) id
   final int? deviceId;
 
-  /// 대여 기록 id. 분실 신고에 쓴다. (서버가 아직 내려주지 않는다.)
+  /// 대여 기록 id. 분실 신고에 쓴다.
   final int? rentalId;
 
   /// 서버가 알려주는 나의 상태. 없으면 [hasRental]로 짐작한다.

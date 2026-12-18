@@ -10,13 +10,20 @@ class ApiLossReportRepository implements LossReportRepository {
   final Dio _dio;
 
   @override
-  Future<void> submit({required int rentalId, required String description}) =>
-      guardApi(
-        () => _dio.post(
-          '/umbrella/loss-reports',
-          data: {'rentalId': rentalId, 'description': description},
-        ),
-      );
+  Future<void> submit({
+    required int rentalId,
+    required LossReportCategory category,
+  }) => guardApi(
+    () => _dio.post(
+      '/umbrella/loss-reports',
+      data: {
+        'rentalId': rentalId,
+        'category': category.value,
+        // 디자인에는 경위 입력이 없지만 서버는 description이 필수다.
+        'description': '${category.label} 분실 신고',
+      },
+    ),
+  );
 
   @override
   Future<List<LossReportModel>> fetchMine() => guardApi(() async {

@@ -135,7 +135,7 @@ auth 내부 공통은 `feature/auth/core/` 에 위치.
 대여·연체 중에는 `HomeHero`와 `MyStateCard`에 반납하기 버튼과 분실 신고 버튼이 나온다. 잠금은 서버가 대여 1분 뒤 자동으로 처리해 앱에 잠금 버튼이 없고, 그 1분 동안은 반납 버튼 자리(우산 목록 카드 포함)에 "N초 후 보관함이 잠겨요"가 보인다(`ClosingCountdown`, `AppPolicy.autoLockDelay`). 반납 직후 1분도 같다(대여 버튼 자리). 서버가 반납 시각을 주지 않아 `HomeState.returnedAt`에 앱이 기록하므로 앱을 다시 켜면 사라진다. `HomeHero`에는 대여 시작 ~ 반납 기한(남은 기간·연체 시간) 한 줄이 붙는다.
 마이페이지 현재 상태 카드는 서버가 기한을 주면 대여 시작·반납 기한·남은 기간(연체는 연체 시간) 줄을 보여주고, 없으면 대여 가능·전체 우산 수를 보여준다. 나의 상태(`HomeState.myStatus`)는 `/umbrella/me`의 `status`를 따른다.
 
-문의와 분실 신고는 `InquiryHistoryScreen`(`/main/inquiry`, 홈 상단 말풍선·마이페이지 "문의·신고 내역"에서 진입)에서 함께 보고(전체·문의·신고 탭, 최신순·오래된순·처리 중 먼저 정렬, 카드를 누르면 관리자 답변·처리 메모가 펼쳐짐. 두 목록은 `HistoryEntry`로 합친다), "새 문의하기"로 `showInquirySheet` 바텀시트를 연다. 분실 신고도 `TextInputSheet`(core/widgets/sheet) 바텀시트이고 `showLossReportSheet`(마이페이지 `MyStateCard`의 상태 칩 오른쪽 경고 버튼)이 연다.
+문의와 분실 신고는 `InquiryHistoryScreen`(`/main/inquiry`, 홈 상단 말풍선·마이페이지 "문의·신고 내역"에서 진입)에서 함께 보고(전체·문의·신고 탭, 최신순·오래된순·처리 중 먼저 정렬, 카드를 누르면 관리자 답변·처리 메모가 펼쳐짐. 두 목록은 `HistoryEntry`로 합친다), "새 문의하기"로 `showInquirySheet` 바텀시트를 연다. 분실 신고는 우산·열쇠 중 하나를 고르는 `SheetFrame`(core/widgets/sheet) 바텀시트이고(서버 `category`, 필수인 `description`은 앱이 "우산 분실 신고"처럼 채운다) `showLossReportSheet`(마이페이지 `MyStateCard`의 상태 칩 오른쪽 경고 버튼)이 연다.
 
 마이페이지(`MyPageScreen`)는 `SectionCard` 세 개(프로필, `MyStateCard` 현재 상태, `MyMenuTile` 메뉴)로 구성한다. 현재 상태 카드는 홈과 같은 `HomeBloc`을 쓴다(아래 '공유 BLoC'). 프로필 값은 내 정보 API가 없어 자리 표시 문구다 (TODO).
 알림(`NotificationScreen`)은 홈 상단 종 버튼과 마이페이지 "알림 내역" 메뉴에서 들어가는 별도 화면이다. 분류 탭(전체·미확인·대여·반납·서비스)은 불러온 페이지 안에서만 거르고, 카드를 누르면 내용이 펼쳐진다.

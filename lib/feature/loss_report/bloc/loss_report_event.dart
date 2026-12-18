@@ -7,13 +7,13 @@ sealed class LossReportEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-final class LossReportDescriptionChanged extends LossReportEvent {
-  const LossReportDescriptionChanged(this.description);
+final class LossReportCategorySelected extends LossReportEvent {
+  const LossReportCategorySelected(this.category);
 
-  final String description;
+  final LossReportCategory category;
 
   @override
-  List<Object?> get props => [description];
+  List<Object?> get props => [category];
 }
 
 final class LossReportSubmitted extends LossReportEvent {

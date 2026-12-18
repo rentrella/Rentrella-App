@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rentrella/core/enum/form_status.dart';
 import 'package:rentrella/feature/loss_report/bloc/loss_report_bloc.dart';
+import 'package:rentrella/feature/loss_report/data/models/loss_report_model.dart';
 import 'package:rentrella/feature/loss_report/data/repositories/mock_loss_report_repository.dart';
 
 void main() {
@@ -13,29 +14,27 @@ void main() {
   }
 
   blocTest<LossReportBloc, LossReportState>(
-    '경위가 비어 있으면 신고하지 않는다',
+    '고르지 않고 신고하면 우산 분실로 접수된다',
     build: build,
-    act: (bloc) => bloc
-      ..add(const LossReportDescriptionChanged('  '))
-      ..add(const LossReportSubmitted()),
-    verify: (bloc) {
-      expect(bloc.state.canSubmit, isFalse);
-      expect(repository.submitted, isEmpty);
-    },
-  );
-
-  blocTest<LossReportBloc, LossReportState>(
-    '경위를 신고하면 대여 id와 함께 접수되고 success가 된다',
-    build: build,
-    act: (bloc) => bloc
-      ..add(const LossReportDescriptionChanged(' 버스에 두고 내렸어요 '))
-      ..add(const LossReportSubmitted()),
+    act: (bloc) => bloc.add(const LossReportSubmitted()),
     verify: (bloc) {
       expect(bloc.state.status, FormStatus.success);
       expect(repository.submitted.single, (
         rentalId: 7,
-        description: '버스에 두고 내렸어요',
+        category: LossReportCategory.umbrella,
       ));
     },
+  );
+
+  blocTest<LossReportBloc, LossReportState>(
+    '열쇠를 고르면 열쇠 분실로 접수된다',
+    build: build,
+    act: (bloc) => bloc
+      ..add(const LossReportCategorySelected(LossReportCategory.key))
+      ..add(const LossReportSubmitted()),
+    verify: (bloc) => expect(repository.submitted.single, (
+      rentalId: 7,
+      category: LossReportCategory.key,
+    )),
   );
 }

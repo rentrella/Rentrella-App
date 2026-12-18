@@ -27,7 +27,4 @@ class AppPolicy {
 
   /// 문의 내용 최대 글자 수 (서버 제한과 같다)
   static const inquiryMaxLength = 2000;
-
-  /// 분실 경위 최대 글자 수 (서버 제한과 같다)
-  static const lossReportMaxLength = 1000;
 }

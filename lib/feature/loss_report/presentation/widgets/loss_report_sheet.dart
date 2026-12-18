@@ -1,11 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:rentrella/core/config/app_policy.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rentrella/core/enum/form_status.dart';
 import 'package:rentrella/core/theme/color/app_colors.dart';
+import 'package:rentrella/core/theme/constants/app_radius.dart';
+import 'package:rentrella/core/theme/constants/app_size.dart';
+import 'package:rentrella/core/theme/constants/app_spacing.dart';
+import 'package:rentrella/core/theme/font/app_text_style.dart';
+import 'package:rentrella/core/theme/icon/app_icon.dart';
 import 'package:rentrella/core/widgets/app_toast.dart';
+import 'package:rentrella/core/widgets/buttons/submit_button.dart';
+import 'package:rentrella/core/widgets/sheet/sheet_frame.dart';
 import 'package:rentrella/core/widgets/sheet/text_input_sheet.dart';
 import 'package:rentrella/feature/loss_report/bloc/loss_report_bloc.dart';
+import 'package:rentrella/feature/loss_report/data/models/loss_report_model.dart';
 import 'package:rentrella/feature/loss_report/data/repositories/loss_report_repository.dart';
 
 /// 분실 신고 바텀시트 (마이페이지 "현재 상태" 카드의 신고 버튼)
@@ -47,19 +55,104 @@ class _LossReportSheet extends StatelessWidget {
           );
         }
       },
-      builder: (context, state) => TextInputSheet(
+      builder: (context, state) => SheetFrame(
         title: '분실 신고',
-        description: '대여 중 우산을 잃어버렸다면 상황을 알려주세요.',
-        label: '분실 경위',
-        hint: '언제 어디서 잃어버렸는지 적어주세요.',
-        maxLength: AppPolicy.lossReportMaxLength,
-        length: state.description.characters.length,
-        onChanged: (v) => bloc.add(LossReportDescriptionChanged(v)),
-        submitLabel: '신고하기',
-        submitColor: AppColors.danger,
-        onSubmit: state.canSubmit
-            ? () => bloc.add(const LossReportSubmitted())
-            : null,
+        description: '잃어버린 물건을 선택해주세요.',
+        children: [
+          Row(
+            spacing: AppSpacing.s10,
+            children: [
+              for (final category in LossReportCategory.values)
+                Expanded(
+                  child: _CategoryCard(
+                    category: category,
+                    selected: state.category == category,
+                    onTap: () => bloc.add(LossReportCategorySelected(category)),
+                  ),
+                ),
+            ],
+          ),
+          SubmitButton.small(
+            title: '신고하기',
+            color: AppColors.danger,
+            onPressed: state.canSubmit
+                ? () => bloc.add(const LossReportSubmitted())
+                : null,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 우산·열쇠 중 하나를 고르는 카드
+class _CategoryCard extends StatelessWidget {
+  const _CategoryCard({
+    required this.category,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final LossReportCategory category;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final (icon, color) = switch (category) {
+      LossReportCategory.umbrella => (AppIcon.umbrellaOpen, AppColors.primary),
+      LossReportCategory.key => (AppIcon.key, AppColors.o_2),
+    };
+
+    return Semantics(
+      button: true,
+      inMutuallyExclusiveGroup: true,
+      checked: selected,
+      child: Material(
+        color: selected ? AppColors.chipBlue : AppColors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: .circular(AppRadius.r12),
+          side: BorderSide(
+            color: selected ? AppColors.primary : AppColors.subL_3,
+            width: selected ? 2 : 1,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: .symmetric(
+              horizontal: AppSpacing.s12,
+              vertical: AppSpacing.s20,
+            ),
+            child: Column(
+              spacing: AppSpacing.s12,
+              children: [
+                Container(
+                  padding: .all(AppSpacing.s12),
+                  decoration: BoxDecoration(
+                    color: color,
+                    borderRadius: .circular(AppRadius.r12),
+                  ),
+                  child: icon.icon(size: 28.r, color: AppColors.white),
+                ),
+                Text(
+                  category.label,
+                  style: AppTextStyle.label.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Icon(
+                  selected
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
+                  size: AppSize.s20,
+                  color: selected ? AppColors.primary : AppColors.subL_1,
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

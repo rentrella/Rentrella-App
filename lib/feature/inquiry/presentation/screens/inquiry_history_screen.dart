@@ -8,6 +8,7 @@ import 'package:rentrella/core/theme/constants/app_spacing.dart';
 import 'package:rentrella/core/theme/font/app_text_style.dart';
 import 'package:rentrella/core/theme/icon/app_icon.dart';
 import 'package:rentrella/core/theme/shadow/app_shadow.dart';
+import 'package:rentrella/core/widgets/empty_state.dart';
 import 'package:rentrella/core/widgets/app_back_bar.dart';
 import 'package:rentrella/core/widgets/app_toast.dart';
 import 'package:rentrella/core/widgets/base/base_scaffold.dart';
@@ -272,33 +273,10 @@ class _Empty extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (loading) return const SizedBox.shrink();
-    return Center(
-      child: Column(
-        mainAxisSize: .min,
-        spacing: AppSpacing.s10,
-        children: [
-          Container(
-            padding: .all(AppSpacing.s16),
-            decoration: const BoxDecoration(
-              shape: .circle,
-              color: AppColors.chipBlue,
-            ),
-            child: AppIcon.bubbleChat.icon(size: 28.r),
-          ),
-          Text(
-            '아직 문의·신고한 내역이 없어요',
-            style: AppTextStyle.body.copyWith(fontWeight: FontWeight.w700),
-          ),
-          Text(
-            '궁금한 점이 있거나 물건을 잃어버렸다면\n언제든 남겨 주세요.',
-            textAlign: .center,
-            style: AppTextStyle.caption.copyWith(
-              fontWeight: FontWeight.w400,
-              color: AppColors.textMuted,
-            ),
-          ),
-        ],
-      ),
+    return const EmptyState(
+      icon: AppIcon.bubbleChat,
+      title: '아직 문의·신고한 내역이 없어요',
+      description: '궁금한 점이 있거나 물건을 잃어버렸다면\n언제든 남겨 주세요.',
     );
   }
 }

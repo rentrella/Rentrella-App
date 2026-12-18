@@ -13,6 +13,7 @@ import 'package:rentrella/core/theme/constants/app_size.dart';
 import 'package:rentrella/core/utils/date_utils.dart';
 import 'package:rentrella/core/widgets/app_back_bar.dart';
 import 'package:rentrella/core/widgets/base/base_scaffold.dart';
+import 'package:rentrella/core/widgets/empty_state.dart';
 import 'package:rentrella/feature/my_page/bloc/notification_history/notification_history_bloc.dart';
 import 'package:rentrella/feature/my_page/data/models/notification_model.dart';
 import 'package:rentrella/feature/my_page/presentation/widgets/notification_card.dart';
@@ -188,7 +189,16 @@ class _NotificationViewState extends State<_NotificationView> {
               switchInCurve: Curves.easeOut,
               child: KeyedSubtree(
                 key: ValueKey(_filter),
-                child: items.isEmpty
+                child: state.total == 0
+                    ? state.status.isLoading
+                          ? const SizedBox.shrink()
+                          : const EmptyState(
+                              icon: AppIcon.bell,
+                              title: '새로운 알림이 없어요',
+                              description:
+                                  '우산 대여·반납과 문의 답변 소식이\n생기면 여기에서 알려드릴게요.',
+                            )
+                    : items.isEmpty
                     ? Center(
                         child: Text(
                           state.status.isLoading ? '' : '알림이 없어요.',

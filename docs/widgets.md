@@ -153,6 +153,10 @@ AppDialog.show(context, AppDialog(
 
 ---
 
+## EmptyState
+
+`core/widgets/empty_state.dart` — 목록이 비었을 때 가운데에 두는 연파랑 원 아이콘·제목·설명. 문의·신고 내역과 알림에서 쓴다.
+
 ## TickingBuilder
 
 `core/widgets/ticking_builder.dart` — `builder`를 1초마다 다시 그린다. 남은 기간·연체 시간처럼 지금 시각으로 계산하는 표시에 쓴다.

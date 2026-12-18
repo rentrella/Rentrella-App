@@ -95,6 +95,7 @@ class _SignupView extends StatelessWidget {
               onChanged: (v) => bloc.add(SignupCodeChanged(v)),
               textInputAction: TextInputAction.next,
               error: state.codeError,
+              helper: state.codeSent ? '메일이 안 왔다면 스팸함을 확인해 주세요.' : null,
             ),
             Column(
               crossAxisAlignment: .stretch,

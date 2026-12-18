@@ -28,9 +28,6 @@ class AppPolicy {
   /// 앱이 떠 있는 동안 우산 목록·내 대여를 다시 받는 간격
   static const homePollInterval = Duration(seconds: 10);
 
-  /// 홈을 맨 위에서 이만큼 당겼다 놓으면 새로고침한다.
-  static const pullToRefreshDistance = 80.0;
-
   /// 문의 내용 최대 글자 수 (서버 제한과 같다)
   static const inquiryMaxLength = 2000;
 }

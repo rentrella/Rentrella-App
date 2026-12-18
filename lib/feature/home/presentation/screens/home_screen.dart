@@ -1,10 +1,10 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rentrella/feature/loss_report/presentation/widgets/loss_report_sheet.dart';
-import 'package:rentrella/core/config/app_policy.dart';
 import 'package:rentrella/core/routes/app_route.dart';
 import 'package:rentrella/core/theme/color/app_colors.dart';
 import 'package:rentrella/core/theme/constants/app_size.dart';
@@ -39,9 +39,6 @@ class _HomeViewState extends State<_HomeView> {
   /// 상단 영역을 지나 "우산 목록" 머리글이 위에 붙었는지
   bool _pinned = false;
 
-  /// 당겨서 새로고침이 진행 중인지
-  bool _refreshing = false;
-
   @override
   void initState() {
     super.initState();
@@ -60,18 +57,11 @@ class _HomeViewState extends State<_HomeView> {
     if (pinned != _pinned) setState(() => _pinned = pinned);
   }
 
-  /// 맨 위에서 충분히 당겼다 놓으면 새로 불러온다.
-  Future<void> _refreshIfPulled() async {
-    if (_refreshing ||
-        !_scroll.hasClients ||
-        _scroll.offset > -AppPolicy.pullToRefreshDistance) {
-      return;
-    }
-    setState(() => _refreshing = true);
+  /// 당겨서 새로고침. 불러오기가 끝날 때(실패 포함)까지 표시가 유지된다.
+  Future<void> _refresh() {
     final done = Completer<void>();
     context.read<HomeBloc>().add(HomeStarted(done: done));
-    await done.future;
-    if (mounted) setState(() => _refreshing = false);
+    return done.future;
   }
 
   void _toTop() => _scroll.animateTo(
@@ -93,12 +83,16 @@ class _HomeViewState extends State<_HomeView> {
       appBar: AppBanner(suffix: const _HeaderActions(), emphasis: !_pinned),
       body: Stack(
         children: [
-          Listener(
-            onPointerUp: (_) => _refreshIfPulled(),
+          RefreshIndicator(
+            onRefresh: _refresh,
+            color: AppColors.primary,
+            backgroundColor: AppColors.white,
+            // 상단 영역(날씨) 안쪽에서 내려오도록 살짝 띄운다.
+            displacement: AppSpacing.s40,
             child: CustomScrollView(
               controller: _scroll,
               // 안드로이드에서도 당김 효과가 나도록 튕기는 스크롤을 쓴다.
-              physics: const BouncingScrollPhysics(
+              physics: const _PullPhysics(
                 parent: AlwaysScrollableScrollPhysics(),
               ),
               slivers: [
@@ -207,19 +201,6 @@ class _HomeViewState extends State<_HomeView> {
             ),
           ),
 
-          if (_refreshing)
-            Positioned(
-              top: AppSpacing.s10,
-              left: 0,
-              right: 0,
-              child: const Center(
-                child: CircularProgressIndicator(
-                  color: AppColors.white,
-                  semanticsLabel: '새로고침 중',
-                ),
-              ),
-            ),
-
           if (_pinned)
             Positioned(
               right: AppSpacing.s16,
@@ -230,6 +211,20 @@ class _HomeViewState extends State<_HomeView> {
       ),
     );
   }
+}
+
+/// 튕기는 스크롤. 기본보다 저항이 적어서, 당겨서 새로고침이 켜지는 거리까지
+/// 손가락을 덜 끌어도 된다.
+class _PullPhysics extends BouncingScrollPhysics {
+  const _PullPhysics({super.parent});
+
+  @override
+  _PullPhysics applyTo(ScrollPhysics? ancestor) =>
+      _PullPhysics(parent: buildParent(ancestor));
+
+  @override
+  double frictionFactor(double overscrollFraction) =>
+      0.85 * math.pow(1 - overscrollFraction, 2);
 }
 
 /// 상단 바 오른쪽 버튼 — 문의하기, 알림, 마이페이지

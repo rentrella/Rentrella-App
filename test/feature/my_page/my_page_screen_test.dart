@@ -53,6 +53,13 @@ void main() {
     await wait();
     expect(find.text('우산 #02 대여 중'), findsOneWidget);
 
+    // 메뉴의 알림 내역 → 알림 화면 → 뒤로 가면 마이페이지
+    await tester.tap(find.text('알림 내역'));
+    await wait();
+    expect(find.text('문의 처리 완료'), findsOneWidget);
+    await tester.tap(find.byTooltip('뒤로 가기'));
+    await wait();
+
     expect(tester.widget<AppSwitch>(find.byType(AppSwitch)).value, isTrue);
     await tester.tap(find.text('알림 받기'));
     await wait();

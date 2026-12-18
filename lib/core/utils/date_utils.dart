@@ -8,6 +8,18 @@ class AppDateUtils {
     return DateFormat('yyyy-MM-dd HH:mm').format(date);
   }
 
+  /// 기간을 "6일 3시간 5분"처럼 읽기 쉽게. 0인 단위는 빼고, 1분이 안 되면 '1분 미만'.
+  /// 연체 표시의 앞 "+"는 쓰는 쪽에서 붙인다.
+  static String formatDuration(Duration duration) {
+    if (duration.inMinutes < 1) return '1분 미만';
+    final parts = [
+      if (duration.inDays > 0) '${duration.inDays}일',
+      if (duration.inHours % 24 > 0) '${duration.inHours % 24}시간',
+      if (duration.inMinutes % 60 > 0) '${duration.inMinutes % 60}분',
+    ];
+    return parts.join(' ');
+  }
+
   /// 알림 목록의 날짜 묶음 이름 — 오늘, 어제, 그 외에는 yyyy-MM-dd
   static String formatDayGroup(DateTime date, {DateTime? now}) {
     final today = DateUtils.dateOnly(now ?? DateTime.now());

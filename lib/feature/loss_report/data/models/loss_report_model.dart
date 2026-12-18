@@ -1,6 +1,17 @@
 import 'package:equatable/equatable.dart';
 import 'package:rentrella/core/network/server_date.dart';
 
+/// 잃어버린 물건 (서버 `category`)
+enum LossReportCategory {
+  umbrella('UMBRELLA', '우산'),
+  key('KEY', '열쇠');
+
+  const LossReportCategory(this.value, this.label);
+
+  final String value;
+  final String label;
+}
+
 /// 분실 신고 처리 상태
 enum LossReportStatus {
   open('OPEN', '접수됨'),

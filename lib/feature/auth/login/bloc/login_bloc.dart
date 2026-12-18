@@ -10,7 +10,8 @@ part 'login_event.dart';
 part 'login_state.dart';
 
 class LoginBloc extends Bloc<LoginEvent, LoginState> {
-  LoginBloc({required this._authRepository}) : super(const LoginState()) {
+  LoginBloc({required this._authRepository, this._onLoggedIn})
+    : super(const LoginState()) {
     on<LoginEmailChanged>((e, emit) => emit(state.copyWith(email: e.email)));
     on<LoginPasswordChanged>(
       (e, emit) => emit(state.copyWith(password: e.password)),
@@ -22,6 +23,9 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
   }
 
   final AuthRepository _authRepository;
+
+  /// 로그인 직후, 화면을 넘기기 전에 할 일. 끝날 때까지 버튼은 제출 중이다.
+  final Future<void> Function()? _onLoggedIn;
 
   Future<void> _onSubmitted(
     LoginSubmitted event,
@@ -50,6 +54,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
         password: state.password,
         keepLoggedIn: state.keepLoggedIn,
       );
+      await _onLoggedIn?.call();
       emit(state.copyWith(status: FormStatus.success));
     } on ApiException catch (e) {
       emit(

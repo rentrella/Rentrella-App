@@ -25,9 +25,6 @@ abstract interface class AuthRepository {
   /// 비밀번호 재설정용 인증코드 발송
   Future<void> sendVerificationCode({required String email});
 
-  /// 인증코드 일치 여부
-  Future<bool> verifyCode({required String email, required String code});
-
   Future<void> changePassword({
     required String email,
     required String code,

@@ -54,10 +54,14 @@ class AuthFormLayout extends StatelessWidget {
     return BaseScaffold(
       backgroundColor: AppColors.white,
       appBar: appBar,
+      // 키보드가 올라오면 화면이 줄어 입력 영역만 스크롤되고,
+      // 제출 버튼은 키보드 바로 위에 붙어 입력하는 중에도 누를 수 있다.
+      resizeForKeyboard: true,
       body: Column(
         children: [
           Expanded(
             child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: .symmetric(
                 vertical: AppSpacing.s28,
                 horizontal: AppSpacing.s20,
@@ -94,7 +98,6 @@ class AuthFormLayout extends StatelessWidget {
               ),
             ),
           ),
-
           DecoratedBox(
             decoration: const BoxDecoration(
               color: AppColors.white,

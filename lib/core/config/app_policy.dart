@@ -25,9 +25,9 @@ class AppPolicy {
   /// 대여·반납 후 보관함이 자동으로 잠기기까지의 시간 (서버 `AUTO_CLOSE_SECONDS` 기본값과 같다)
   static const autoLockDelay = Duration(seconds: 60);
 
+  /// 앱이 떠 있는 동안 우산 목록·내 대여를 다시 받는 간격
+  static const homePollInterval = Duration(seconds: 10);
+
   /// 문의 내용 최대 글자 수 (서버 제한과 같다)
   static const inquiryMaxLength = 2000;
-
-  /// 분실 경위 최대 글자 수 (서버 제한과 같다)
-  static const lossReportMaxLength = 1000;
 }

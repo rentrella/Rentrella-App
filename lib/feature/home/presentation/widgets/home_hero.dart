@@ -10,8 +10,10 @@ import 'package:rentrella/core/theme/constants/app_size.dart';
 import 'package:rentrella/core/theme/constants/app_spacing.dart';
 import 'package:rentrella/core/theme/font/app_text_style.dart';
 import 'package:rentrella/core/theme/icon/app_icon.dart';
+import 'package:rentrella/core/utils/date_utils.dart';
 import 'package:rentrella/core/widgets/buttons/primary_button.dart';
 import 'package:rentrella/core/widgets/buttons/report_button.dart';
+import 'package:rentrella/core/widgets/ticking_builder.dart';
 import 'package:rentrella/core/widgets/umbrella/closing_countdown.dart';
 import 'package:rentrella/core/widgets/umbrella/umbrella_status_chip.dart';
 import 'package:rentrella/feature/home/data/models/weather_model.dart';
@@ -60,7 +62,7 @@ class HomeHero extends StatelessWidget {
   final double stretch;
 
   /// 기본 높이 (늘어나지 않았을 때)
-  static double get height => 288.r;
+  static double get height => 304.r;
 
   @override
   Widget build(BuildContext context) {
@@ -109,7 +111,7 @@ class HomeHero extends StatelessWidget {
               AppSpacing.s28,
               AppSpacing.s24,
               // 나의 상태 줄이 아래쪽 흰 그라데이션에 묻히지 않도록 띄운다.
-              AppSpacing.s40,
+              AppSpacing.s32,
             ),
             child: Column(
               crossAxisAlignment: .stretch,
@@ -357,11 +359,12 @@ class _MyState extends StatelessWidget {
                       color: AppColors.white.withValues(alpha: 0.9),
                     ),
                   ),
-                  if (returnColor != null && rentedAt != null && dueAt != null)
-                    _Period(
-                      rentedAt: rentedAt!,
-                      dueAt: dueAt!,
-                      overdue: status == UmbrellaStatus.overdueByMe,
+                  if (returnColor != null && dueAt != null)
+                    TickingBuilder(
+                      builder: (context) => _Period(
+                        dueAt: dueAt!,
+                        overdue: status == UmbrellaStatus.overdueByMe,
+                      ),
                     ),
                 ],
               ),
@@ -373,53 +376,73 @@ class _MyState extends StatelessWidget {
   }
 }
 
-/// "대여 시작 ~ 반납 기한 (남은 기간)" 한 줄. 연체 중에는 연체 시간을 보여준다.
+/// 구분선 아래 "반납 기한"과 "남은 기간"(연체 중에는 "연체 시간") 두 칸
 class _Period extends StatelessWidget {
-  const _Period({
-    required this.rentedAt,
-    required this.dueAt,
-    required this.overdue,
-  });
+  const _Period({required this.dueAt, required this.overdue});
 
-  final DateTime rentedAt;
   final DateTime dueAt;
   final bool overdue;
 
-  static final _format = DateFormat('yyyy-MM-dd HH:mm');
+  static final _format = DateFormat('MM-dd HH:mm');
+
+  /// 파란 배경에서 읽히는 연체 글자색
+  static const _overdueText = Color(0xFFFF6B6B);
 
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    final left = dueAt.difference(now);
-    final gap = overdue
-        ? '+${now.difference(dueAt).inHours.clamp(0, 1 << 30)}시간'
-        : left.isNegative
-        ? '(0일 0:00)'
-        : '(${left.inDays}일 ${left.inHours % 24}:'
-              '${'${left.inMinutes % 60}'.padLeft(2, '0')})';
+
+    return Container(
+      width: double.infinity,
+      margin: EdgeInsets.only(top: AppSpacing.s6),
+      padding: EdgeInsets.only(top: AppSpacing.s8),
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(color: AppColors.white.withValues(alpha: 0.3)),
+        ),
+      ),
+      child: Wrap(
+        spacing: AppSpacing.s24,
+        runSpacing: AppSpacing.s4,
+        children: [
+          _item('반납 기한', _format.format(dueAt)),
+          overdue
+              ? _item(
+                  '연체 시간',
+                  '+${AppDateUtils.formatDuration(now.difference(dueAt))}',
+                  color: _overdueText,
+                )
+              : _item(
+                  '남은 기간',
+                  AppDateUtils.formatDuration(dueAt.difference(now)),
+                ),
+        ],
+      ),
+    );
+  }
+
+  Widget _item(String label, String value, {Color color = AppColors.white}) {
     final style = AppTextStyle.micro.copyWith(
       fontSize: 11.sp,
       fontWeight: FontWeight.w400,
+      height: 1.4,
       color: AppColors.white.withValues(alpha: 0.75),
     );
-    const strong = TextStyle(color: AppColors.white);
 
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: Alignment.centerLeft,
-      child: Text.rich(
-        TextSpan(
-          children: [
-            TextSpan(text: '${_format.format(rentedAt)} ~ '),
-            TextSpan(
-              text: _format.format(dueAt),
-              style: strong.copyWith(fontWeight: FontWeight.w700),
-            ),
-            TextSpan(text: ' $gap', style: strong),
-          ],
+    return Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: .start,
+      spacing: 1,
+      children: [
+        Text(label, style: style),
+        Text(
+          value,
+          style: AppTextStyle.micro.copyWith(
+            fontWeight: FontWeight.w700,
+            color: color,
+          ),
         ),
-        style: style,
-      ),
+      ],
     );
   }
 }

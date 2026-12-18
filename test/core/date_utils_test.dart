@@ -26,4 +26,14 @@ void main() {
     expect(at(const Duration(hours: 20)), '어제');
     expect(at(const Duration(days: 3)), '09-04');
   });
+
+  test('기간: 0인 단위는 빼고, 1분 미만과 지난 기간을 구분한다', () {
+    String f(Duration d) => AppDateUtils.formatDuration(d);
+
+    expect(f(const Duration(days: 6, hours: 3, minutes: 5)), '6일 3시간 5분');
+    expect(f(const Duration(days: 6, minutes: 5)), '6일 5분');
+    expect(f(const Duration(hours: 3)), '3시간');
+    expect(f(const Duration(seconds: 30)), '1분 미만');
+    expect(f(const Duration(minutes: -1)), '1분 미만');
+  });
 }

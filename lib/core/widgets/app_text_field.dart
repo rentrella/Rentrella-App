@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/services.dart';
 import 'package:rentrella/core/theme/color/app_colors.dart';
 import 'package:rentrella/core/theme/constants/app_radius.dart';
@@ -60,7 +61,7 @@ class AppTextField extends StatefulWidget {
   final bool? hide;
   final String? hideChar;
 
-  /// 칸 바깥 오른쪽 버튼 (예: "다시 받기")
+  /// 칸 바깥 오른쪽 버튼 (예: "재발송")
   final Widget? action;
 
   /// 키보드 엔터 동작. `next`면 다음 입력칸으로 이동한다.
@@ -139,6 +140,13 @@ class _AppTextFieldState extends State<AppTextField> {
                         Expanded(
                           child: TextField(
                             focusNode: _focusNode,
+                            // 키보드가 올라올 때 칸 아래의 안내 문구까지 보이게 스크롤한다.
+                            scrollPadding: EdgeInsets.fromLTRB(
+                              AppSpacing.s20,
+                              AppSpacing.s20,
+                              AppSpacing.s20,
+                              60.h,
+                            ),
                             enabled: widget.enabled,
                             obscureText: widget.hide ?? false,
                             obscuringCharacter: widget.hideChar ?? '•',

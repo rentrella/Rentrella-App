@@ -20,7 +20,8 @@ import 'package:rentrella/feature/auth/core/widgets/password_strength_bar.dart';
 import 'package:rentrella/feature/auth/core/widgets/password_text_field.dart';
 import 'package:rentrella/feature/auth/password_change/bloc/password_change_bloc.dart';
 
-/// 비밀번호 재설정 — 1단계 이메일 인증, 2단계 새 비밀번호
+/// 비밀번호 재설정 — 이메일, 인증번호, 새 비밀번호를 한 화면에서 받는다.
+/// 인증번호는 제출할 때 서버가 함께 확인한다.
 class PasswordChangeScreen extends StatelessWidget {
   const PasswordChangeScreen({super.key});
 
@@ -32,7 +33,7 @@ class PasswordChangeScreen extends StatelessWidget {
         listenWhen: (prev, curr) =>
             curr.codeRequestCount > prev.codeRequestCount,
         listener: (context, state) =>
-            AppToast.show(context, '인증 코드를 보냈어요.', type: AppToastType.success),
+            AppToast.show(context, '인증번호를 보냈어요.', type: AppToastType.success),
         child: const _PasswordChangeView(),
       ),
     );
@@ -68,71 +69,20 @@ class _PasswordChangeView extends StatelessWidget {
         }
       },
       builder: (context, state) {
-        final appBar = AppBackBar(
-          title: '비밀번호 재설정',
-          onBack: () => _leave(context),
-        );
+        final appBar = AppBackBar(onBack: () => _leave(context));
 
-        if (state.step == 2) {
-          final passwordsMatch =
-              state.passwordConfirm.isNotEmpty &&
-              state.password == state.passwordConfirm;
-
-          return AuthFormLayout(
-            key: const ValueKey('step2'),
-            appBar: appBar,
-            step: '2 / 2 · 새 비밀번호',
-            title: '새 비밀번호를\n만들어 주세요',
-            submitLabel: '비밀번호 바꾸기',
-            onSubmit: state.canSubmit
-                ? () => bloc.add(const PasswordChangeSubmitted())
-                : null,
-            fields: [
-              Column(
-                crossAxisAlignment: .stretch,
-                spacing: AppSpacing.s18,
-                children: [
-                  PasswordTextField(
-                    label: '새 비밀번호',
-                    hint:
-                        '${AppPolicy.passwordMinLength}~'
-                        '${AppPolicy.passwordMaxLength}자로 입력해 주세요',
-                    onChanged: (v) =>
-                        bloc.add(PasswordChangePasswordChanged(v)),
-                    textInputAction: TextInputAction.next,
-                    error: state.passwordError,
-                  ),
-                  PasswordStrengthBar(password: state.password),
-                ],
-              ),
-              PasswordTextField(
-                label: '새 비밀번호 확인',
-                hint: '비밀번호를 한 번 더 입력해 주세요',
-                onChanged: (v) =>
-                    bloc.add(PasswordChangePasswordConfirmChanged(v)),
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) => bloc.add(const PasswordChangeSubmitted()),
-                error: passwordsMatch ? null : state.passwordConfirmError,
-                success: passwordsMatch ? '비밀번호가 일치해요.' : null,
-              ),
-            ],
-          );
-        }
+        final passwordsMatch =
+            state.passwordConfirm.isNotEmpty &&
+            state.password == state.passwordConfirm;
 
         return AuthFormLayout(
-          key: const ValueKey('step1'),
           appBar: appBar,
-          step: '1 / 2 · 이메일 인증',
-          title: '가입한 학교 이메일을\n입력해 주세요',
-          subtitle: '인증번호를 보내드릴게요.',
-          submitLabel: state.codeSent ? '확인' : '인증번호 받기',
-          onSubmit: !state.canSubmit
-              ? null
-              : () => bloc.add(
-                  state.codeSent
-                      ? const PasswordChangeCodeVerified()
-                      : const PasswordChangeCodeRequested(),
-                ),
+          title: '비밀번호 재설정',
+          subtitle: '학교 이메일로 인증하고 새 비밀번호를 설정해요.',
+          submitLabel: '비밀번호 바꾸기',
+          onSubmit: state.canSubmit
+              ? () => bloc.add(const PasswordChangeSubmitted())
+              : null,
           footerText: '비밀번호가 기억났나요?',
           footerAction: '로그인',
           onFooterAction: () => context.goNamed(AppRoutes.login.name),
@@ -147,34 +97,58 @@ class _PasswordChangeView extends StatelessWidget {
               onChanged: (v) => bloc.add(
                 PasswordChangeEmailChanged(AuthValidators.withDomain(v)),
               ),
-              textInputAction: state.codeSent
-                  ? TextInputAction.next
-                  : TextInputAction.done,
-              onSubmitted: state.codeSent
-                  ? null
-                  : (_) => bloc.add(const PasswordChangeCodeRequested()),
+              textInputAction: TextInputAction.next,
               error: state.emailError,
+              success: state.codeSent && state.emailError == null
+                  ? '인증번호를 보냈어요. 메일을 확인해 주세요.'
+                  : null,
             ),
-            if (state.codeSent)
-              AppTextField(
-                label: '인증번호',
-                hint: '인증번호 6자리를 입력해 주세요',
-                prefixIcon: AppIcon.key,
-                keyboardType: TextInputType.number,
-                inputFormatters: AuthValidators.codeFormatters,
-                suffix: _CodeCountdown(key: ValueKey(state.codeRequestCount)),
-                action: AuthActionButton(
-                  title: '다시 받기',
-                  onPressed: () =>
-                      bloc.add(const PasswordChangeCodeRequested()),
-                ),
-                onChanged: (v) => bloc.add(PasswordChangeCodeChanged(v)),
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) =>
-                    bloc.add(const PasswordChangeCodeVerified()),
-                error: state.codeError,
-                helper: '메일이 안 왔다면 스팸함을 확인하거나 다시 받아 주세요.',
+            AppTextField(
+              label: '인증번호',
+              hint: '인증번호 6자리를 입력해 주세요',
+              prefixIcon: AppIcon.key,
+              keyboardType: TextInputType.number,
+              inputFormatters: AuthValidators.codeFormatters,
+              suffix: state.codeSent
+                  ? _CodeCountdown(key: ValueKey(state.codeRequestCount))
+                  : null,
+              action: AuthActionButton(
+                title: state.codeSent ? '재발송' : '인증번호 받기',
+                onPressed: state.email.isEmpty
+                    ? null
+                    : () => bloc.add(const PasswordChangeCodeRequested()),
               ),
+              onChanged: (v) => bloc.add(PasswordChangeCodeChanged(v)),
+              textInputAction: TextInputAction.next,
+              error: state.codeError,
+              helper: state.codeSent ? '메일이 안 왔다면 스팸함을 확인해 주세요.' : null,
+            ),
+            Column(
+              crossAxisAlignment: .stretch,
+              spacing: AppSpacing.s18,
+              children: [
+                PasswordTextField(
+                  label: '새 비밀번호',
+                  hint:
+                      '${AppPolicy.passwordMinLength}~'
+                      '${AppPolicy.passwordMaxLength}자로 입력해 주세요',
+                  onChanged: (v) => bloc.add(PasswordChangePasswordChanged(v)),
+                  textInputAction: TextInputAction.next,
+                  error: state.passwordError,
+                ),
+                PasswordStrengthBar(password: state.password),
+              ],
+            ),
+            PasswordTextField(
+              label: '새 비밀번호 확인',
+              hint: '비밀번호를 한 번 더 입력해 주세요',
+              onChanged: (v) =>
+                  bloc.add(PasswordChangePasswordConfirmChanged(v)),
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => bloc.add(const PasswordChangeSubmitted()),
+              error: passwordsMatch ? null : state.passwordConfirmError,
+              success: passwordsMatch ? '비밀번호가 일치해요.' : null,
+            ),
           ],
         );
       },

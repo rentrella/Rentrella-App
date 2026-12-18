@@ -30,7 +30,7 @@ class ApiException implements Exception {
       'Student information was not found.': '학생 정보를 찾을 수 없어요.',
       'Email already exists.': '이미 가입된 이메일이에요.',
       'School email is required.': '학교 이메일을 입력해 주세요.',
-      'Email is not registered.': '가입되지 않은 이메일이에요.',
+      'Email is not registered.': '가입되지 않은 이메일이에요. 회원가입을 먼저 해 주세요.',
       'Email verification code not found.': '인증번호를 먼저 받아 주세요.',
       'Email verification code is invalid or expired.': '인증번호가 맞지 않거나 만료됐어요.',
       'Email sender is not configured.': '지금은 인증 메일을 보낼 수 없어요.',

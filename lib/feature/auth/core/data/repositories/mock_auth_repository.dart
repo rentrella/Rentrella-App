@@ -1,3 +1,4 @@
+import 'package:rentrella/feature/auth/core/auth_validators.dart';
 import 'package:rentrella/feature/auth/core/data/repositories/auth_repository.dart';
 
 /// 서버 없이 사용하는 목 구현체 (`--dart-define=USE_MOCK=true`, 테스트)
@@ -31,18 +32,12 @@ class MockAuthRepository implements AuthRepository {
   Future<void> sendVerificationCode({required String email}) async {}
 
   @override
-  Future<bool> verifyCode({
-    required String email,
-    required String code,
-  }) async => code == mockCode;
-
-  @override
   Future<void> changePassword({
     required String email,
     required String code,
     required String password,
   }) async {
-    if (code != mockCode) throw const AuthException('인증코드 불일치');
+    if (code != mockCode) throw const AuthException(AuthErrors.codeInvalid);
   }
 
   @override

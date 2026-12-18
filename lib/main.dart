@@ -12,6 +12,7 @@ import 'package:rentrella/core/theme/font/app_text_style.dart';
 import 'package:rentrella/feature/auth/core/data/repositories/api_auth_repository.dart';
 import 'package:rentrella/feature/auth/core/data/repositories/auth_repository.dart';
 import 'package:rentrella/feature/auth/core/data/repositories/mock_auth_repository.dart';
+import 'package:rentrella/feature/home/data/home_preloader.dart';
 import 'package:rentrella/feature/home/data/repositories/api_umbrella_repository.dart';
 import 'package:rentrella/feature/home/data/repositories/api_weather_repository.dart';
 import 'package:rentrella/feature/home/data/repositories/mock_umbrella_repository.dart';
@@ -46,7 +47,15 @@ class App extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiRepositoryProvider(
-      providers: useMock ? _mockRepositories() : _apiRepositories(),
+      providers: [
+        ...useMock ? _mockRepositories() : _apiRepositories(),
+        RepositoryProvider<HomePreloader>(
+          create: (context) => HomePreloader(
+            umbrellaRepository: context.read(),
+            weatherRepository: context.read(),
+          ),
+        ),
+      ],
       child: ScreenUtilInit(
         designSize: const Size(402, 872),
         minTextAdapt: true,

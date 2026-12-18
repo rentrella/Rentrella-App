@@ -3,9 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rentrella/core/widgets/app_toast.dart';
 import 'package:rentrella/feature/home/bloc/home_bloc.dart';
 import 'package:rentrella/feature/home/data/home_preloader.dart';
+import 'package:rentrella/feature/my_page/bloc/notification_setting/notification_setting_bloc.dart';
+import 'package:rentrella/feature/my_page/bloc/profile/profile_cubit.dart';
 
-/// `/main` 화면들이 함께 쓰는 [HomeBloc]. 화면을 옮겨도 마지막으로 불러온 상태가 남고,
-/// 로그인 화면으로 나가면 함께 버려진다. 조회는 각 화면이 [HomeStarted]로 요청한다.
+/// `/main` 화면들이 함께 쓰는 서버 데이터([HomeBloc], 내 정보, 알림 설정).
+/// 화면을 옮겨도 마지막으로 불러온 값이 남고, 로그인 화면으로 나가면 함께 버려진다.
+/// 새로 받는 것은 각 화면이 들어올 때 요청한다.
 class HomeScope extends StatelessWidget {
   const HomeScope({required this.child, super.key});
 
@@ -13,12 +16,28 @@ class HomeScope extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => HomeBloc(
-        umbrellaRepository: context.read(),
-        weatherRepository: context.read(),
-        preloaded: context.read<HomePreloader>().take(),
-      ),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => HomeBloc(
+            umbrellaRepository: context.read(),
+            weatherRepository: context.read(),
+            preloaded: context.read<HomePreloader>().take(),
+          ),
+        ),
+        // 마이페이지를 처음 열 때부터 값이 있도록 미리 받는다.
+        BlocProvider(
+          lazy: false,
+          create: (context) =>
+              ProfileCubit(profileRepository: context.read())..load(),
+        ),
+        BlocProvider(
+          lazy: false,
+          create: (context) =>
+              NotificationSettingBloc(notificationRepository: context.read())
+                ..add(const NotificationSettingStarted()),
+        ),
+      ],
       // 화면마다 따로 들으면 같은 토스트가 겹쳐 뜨므로 여기서 한 번만 듣는다.
       child: BlocListener<HomeBloc, HomeState>(
         listenWhen: (prev, curr) =>

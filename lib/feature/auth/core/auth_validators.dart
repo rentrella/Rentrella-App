@@ -61,7 +61,7 @@ class AuthErrors {
       '${AppPolicy.passwordMinLength}~${AppPolicy.passwordMaxLength}자로 입력해 주세요.';
   static const loginPassword = '비밀번호가 맞지 않아요. 다시 확인해 주세요.';
   static const passwordConfirm = '비밀번호가 서로 달라요.';
-  static const code = '인증번호가 맞지 않아요.';
+  static const code = '인증번호가 맞지 않아요. 다시 확인해 주세요.';
 
   /// 서버가 돌려주는 메시지(`ApiException._korean`)와 같아야 칸별로 나눠 보여줄 수 있다.
   static const emailNotRegistered = '가입되지 않은 이메일이에요. 회원가입을 먼저 해 주세요.';

@@ -35,7 +35,7 @@ void main() {
     },
     verify: (bloc) {
       expect(bloc.state.status, FormStatus.failure);
-      expect(bloc.state.codeError, AuthErrors.codeInvalid);
+      expect(bloc.state.codeError, AuthErrors.code);
       expect(bloc.state.password, 'abc12345');
       expect(bloc.state.passwordConfirm, 'abc12345');
     },

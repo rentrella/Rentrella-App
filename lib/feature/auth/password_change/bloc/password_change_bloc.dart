@@ -61,7 +61,11 @@ class PasswordChangeBloc
       status: FormStatus.failure,
       emailError: () => e.message,
     ),
-    AuthErrors.codeInvalid || AuthErrors.codeMissing => state.copyWith(
+    AuthErrors.codeInvalid => state.copyWith(
+      status: FormStatus.failure,
+      codeError: () => AuthErrors.code,
+    ),
+    AuthErrors.codeMissing => state.copyWith(
       status: FormStatus.failure,
       codeError: () => e.message,
     ),

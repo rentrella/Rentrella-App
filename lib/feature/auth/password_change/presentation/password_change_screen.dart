@@ -69,10 +69,7 @@ class _PasswordChangeView extends StatelessWidget {
         }
       },
       builder: (context, state) {
-        final appBar = AppBackBar(
-          title: '비밀번호 재설정',
-          onBack: () => _leave(context),
-        );
+        final appBar = AppBackBar(onBack: () => _leave(context));
 
         final passwordsMatch =
             state.passwordConfirm.isNotEmpty &&
@@ -80,8 +77,8 @@ class _PasswordChangeView extends StatelessWidget {
 
         return AuthFormLayout(
           appBar: appBar,
-          title: '비밀번호를\n다시 만들어요',
-          subtitle: '가입한 학교 이메일로 인증하고, 새 비밀번호를 한 번에 설정해요.',
+          title: '비밀번호 재설정',
+          subtitle: '학교 이메일로 인증하고 새 비밀번호를 설정해요.',
           submitLabel: '비밀번호 바꾸기',
           onSubmit: state.canSubmit
               ? () => bloc.add(const PasswordChangeSubmitted())

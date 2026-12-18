@@ -26,7 +26,7 @@ void main() {
     await tester.tap(find.text('비밀번호를 잊었어요'));
     await tester.pumpAndSettle();
 
-    expect(find.text('비밀번호를\n다시 만들어요'), findsOneWidget);
+    expect(find.text('비밀번호 재설정'), findsOneWidget);
     expect(find.text('메일이 안 왔다면 스팸함을 확인해 주세요.'), findsNothing);
     expect(enabled(tester, '비밀번호 바꾸기'), isFalse);
 

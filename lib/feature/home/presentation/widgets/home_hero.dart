@@ -31,6 +31,7 @@ class HomeHero extends StatelessWidget {
     this.onReturn,
     this.rentedAt,
     this.dueAt,
+    this.returnedAt,
     this.onReport,
     this.stretch = 0,
   });
@@ -48,6 +49,9 @@ class HomeHero extends StatelessWidget {
   /// 대여 시작 시각, 반납 기한
   final DateTime? rentedAt;
   final DateTime? dueAt;
+
+  /// 방금 반납한 시각. 직후에는 잠금 카운트다운을 보여준다.
+  final DateTime? returnedAt;
 
   /// 분실 신고 버튼을 눌렀을 때. null이면 버튼을 숨긴다.
   final VoidCallback? onReport;
@@ -134,6 +138,7 @@ class HomeHero extends StatelessWidget {
                   onReturn: onReturn,
                   rentedAt: rentedAt,
                   dueAt: dueAt,
+                  returnedAt: returnedAt,
                   onReport: onReport,
                 ),
               ],
@@ -238,6 +243,7 @@ class _MyState extends StatelessWidget {
     this.onReturn,
     this.rentedAt,
     this.dueAt,
+    this.returnedAt,
     this.onReport,
   });
 
@@ -246,6 +252,7 @@ class _MyState extends StatelessWidget {
   final VoidCallback? onReturn;
   final DateTime? rentedAt;
   final DateTime? dueAt;
+  final DateTime? returnedAt;
   final VoidCallback? onReport;
 
   @override
@@ -281,7 +288,7 @@ class _MyState extends StatelessWidget {
       children: [
         if (returnColor != null)
           ClosingCountdown(
-            rentedAt: rentedAt,
+            openedAt: rentedAt,
             builder: (context, seconds) => seconds != null
                 ? PrimaryButton.large(
                     label: '$seconds초 후 보관함이 잠겨요',
@@ -295,6 +302,18 @@ class _MyState extends StatelessWidget {
                     foreground: returnColor,
                     onPressed: onReturn,
                   ),
+          )
+        else if (returnedAt != null)
+          ClosingCountdown(
+            openedAt: returnedAt,
+            builder: (context, seconds) => seconds != null
+                ? PrimaryButton.large(
+                    label: '$seconds초 후 보관함이 잠겨요',
+                    background: AppColors.white.withValues(alpha: 0.3),
+                    foreground: AppColors.white,
+                    onPressed: null,
+                  )
+                : const SizedBox.shrink(),
           ),
         Row(
           spacing: AppSpacing.s12,

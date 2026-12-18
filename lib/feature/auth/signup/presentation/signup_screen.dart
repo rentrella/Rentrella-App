@@ -82,13 +82,13 @@ class _SignupView extends StatelessWidget {
             ),
             AppTextField(
               action: AuthActionButton(
-                title: state.codeSent ? '다시 받기' : '인증번호 받기',
+                title: state.codeSent ? '재발송' : '인증번호 받기',
                 onPressed: state.email.isEmpty
                     ? null
                     : () => bloc.add(const SignupCodeRequested()),
               ),
               label: '인증번호',
-              hint: '6자리 입력',
+              hint: '인증번호 6자리를 입력해 주세요',
               prefixIcon: AppIcon.key,
               keyboardType: TextInputType.number,
               inputFormatters: AuthValidators.codeFormatters,

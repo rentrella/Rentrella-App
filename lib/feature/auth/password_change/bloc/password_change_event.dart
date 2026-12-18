@@ -43,7 +43,7 @@ final class PasswordChangePasswordConfirmChanged extends PasswordChangeEvent {
   List<Object?> get props => [passwordConfirm];
 }
 
-/// "인증번호 받기"·"다시 받기" 버튼
+/// "인증번호 받기"·"재발송" 버튼
 final class PasswordChangeCodeRequested extends PasswordChangeEvent {
   const PasswordChangeCodeRequested();
 }

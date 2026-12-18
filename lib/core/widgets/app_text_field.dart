@@ -60,7 +60,7 @@ class AppTextField extends StatefulWidget {
   final bool? hide;
   final String? hideChar;
 
-  /// 칸 바깥 오른쪽 버튼 (예: "다시 받기")
+  /// 칸 바깥 오른쪽 버튼 (예: "재발송")
   final Widget? action;
 
   /// 키보드 엔터 동작. `next`면 다음 입력칸으로 이동한다.

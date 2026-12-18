@@ -83,7 +83,7 @@ class _NotificationViewState extends State<_NotificationView> {
 
     return BaseScaffold(
       backgroundColor: AppColors.surfaceSub,
-      appBar: const AppBackBar(title: '알림', emphasis: false),
+      appBar: const AppBackBar(title: '알림 내역', emphasis: false),
       body: Column(
         crossAxisAlignment: .stretch,
         children: [

@@ -48,4 +48,24 @@ void main() {
     expect(find.textContaining('비밀번호가 일치해요.'), findsOneWidget);
     expect(enabled(tester, '비밀번호 바꾸기'), isTrue);
   });
+
+  testWidgets('키보드가 올라오면 제출 버튼도 스크롤로 키보드 위까지 올라온다', (tester) async {
+    await openLogin(tester);
+    // 라우터가 앞 테스트의 위치를 이어받으면 이미 재설정 화면이다.
+    if (find.text('비밀번호를 잊었어요').evaluate().isNotEmpty) {
+      await tester.tap(find.text('비밀번호를 잊었어요'));
+      await tester.pumpAndSettle();
+    }
+
+    // 키보드가 화면 아래 300을 가린 상태
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+    await tester.pumpAndSettle();
+
+    final bottom = tester.getBottomLeft(find.byType(SubmitButton)).dy;
+    expect(bottom, lessThanOrEqualTo(872 - 300));
+  });
 }

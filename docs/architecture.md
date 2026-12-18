@@ -137,7 +137,7 @@ auth 내부 공통은 `feature/auth/core/` 에 위치.
 문의와 분실 신고는 `InquiryHistoryScreen`(`/main/inquiry`, 홈 상단 말풍선·마이페이지 "문의·신고 내역"에서 진입)에서 함께 보고(전체·문의·신고 탭, 최신순·오래된순·처리 중 먼저 정렬, 카드를 누르면 관리자 답변·처리 메모가 펼쳐짐. 두 목록은 `HistoryEntry`로 합친다), "새 문의하기"로 `showInquirySheet` 바텀시트를 연다. 분실 신고도 `TextInputSheet`(core/widgets/sheet) 바텀시트이고 `showLossReportSheet`(마이페이지 `MyStateCard`의 상태 칩 오른쪽 경고 버튼)이 연다.
 
 마이페이지(`MyPageScreen`)는 `SectionCard` 세 개(프로필, `MyStateCard` 현재 상태, `MyMenuTile` 메뉴)로 구성한다. 현재 상태 카드는 홈과 같은 `HomeBloc`을 쓴다(아래 '공유 BLoC'). 프로필 값은 내 정보 API가 없어 자리 표시 문구다 (TODO).
-알림(`NotificationScreen`)은 홈 상단 종 버튼에서 들어가는 별도 화면이다. 분류 탭(전체·미확인·대여·반납·서비스)은 불러온 페이지 안에서만 거르고, 카드를 누르면 내용이 펼쳐진다.
+알림(`NotificationScreen`)은 홈 상단 종 버튼과 마이페이지 "알림 내역" 메뉴에서 들어가는 별도 화면이다. 분류 탭(전체·미확인·대여·반납·서비스)은 불러온 페이지 안에서만 거르고, 카드를 누르면 내용이 펼쳐진다.
 `MainRoute`(`/main`) 하위 라우트이므로 `path`는 `fullPath`가 아닌 상대 경로(`AppRoutes.xxx.path`)를 사용한다.
 
 ## 서버 연동 범위

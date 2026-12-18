@@ -109,6 +109,12 @@ class _MyPageViewState extends State<_MyPageView> {
               child: Column(
                 children: [
                   MyMenuTile(
+                    icon: .bell,
+                    label: '알림 내역',
+                    onPressed: () =>
+                        context.pushNamed(AppRoutes.notificationHistory.name),
+                  ),
+                  MyMenuTile(
                     icon: .bubbleChat,
                     label: '문의·신고 내역',
                     onPressed: () => context.pushNamed(AppRoutes.inquiry.name),

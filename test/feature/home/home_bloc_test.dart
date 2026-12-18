@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rentrella/core/enum/load_status.dart';
 import 'package:rentrella/core/enum/umbrella_status.dart';
 import 'package:rentrella/feature/home/bloc/home_bloc.dart';
+import 'package:rentrella/feature/home/data/home_preloader.dart';
 import 'package:rentrella/feature/home/data/models/my_rental_model.dart';
 import 'package:rentrella/feature/home/data/models/umbrella_model.dart';
 import 'package:rentrella/feature/home/data/repositories/mock_umbrella_repository.dart';
@@ -15,6 +16,34 @@ void main() {
     umbrellaRepository: MockUmbrellaRepository(),
     weatherRepository: MockWeatherRepository(),
   );
+
+  test('미리 받은 값으로 바로 시작하고, 첫 진입에는 다시 조회하지 않는다', () async {
+    final preloader = HomePreloader(
+      umbrellaRepository: MockUmbrellaRepository(),
+      weatherRepository: MockWeatherRepository(),
+    );
+    await preloader.load();
+    final bloc = HomeBloc(
+      umbrellaRepository: MockUmbrellaRepository(),
+      weatherRepository: MockWeatherRepository(),
+      preloaded: preloader.take(),
+    );
+    expect(bloc.state.status, LoadStatus.success);
+    expect(bloc.state.total, UmbrellaStatus.values.length);
+    expect(preloader.take(), isNull);
+
+    final emitted = <HomeState>[];
+    final subscription = bloc.stream.listen(emitted.add);
+    bloc.add(const HomeStarted());
+    await pumpEventQueue();
+    expect(emitted, isEmpty);
+
+    bloc.add(const HomeStarted());
+    await pumpEventQueue();
+    expect(emitted, isNotEmpty);
+    await subscription.cancel();
+    await bloc.close();
+  });
 
   blocTest<HomeBloc, HomeState>(
     '진입 시 날씨와 우산 목록을 불러온다',

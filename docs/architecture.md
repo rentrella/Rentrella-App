@@ -99,6 +99,7 @@ Api 구현체 테스트는 `test/helpers/fake_http_adapter.dart`(요청 기록 +
 
 - 화면(`StatelessWidget`)이 `BlocProvider`로 BLoC을 만들고(`context.read()`로 리포지토리 주입), 내부 `_XxxView`가 `BlocBuilder`/`BlocConsumer`로 그린다.
 - 공유 BLoC: 여러 화면이 같은 서버 데이터를 보면 화면이 아니라 `ShellRoute`에서 만든다. `HomeBloc`은 `MainRoute`의 `HomeScope`(`home/presentation/widgets/home_scope.dart`)가 제공한다. 화면에 들어오면 `HomeStarted`를 보내며, 이전에 불러온 값을 먼저 보여주고 새 값이 오면 바꾼다. 대여·반납 토스트도 `HomeScope`에서 한 번만 띄운다.
+- 홈 데이터 미리 받기: 스플래시(저장된 세션이 있을 때)와 로그인 직후에 `HomePreloader.load()`(`home/data/home_preloader.dart`)로 받아 두고, `HomeScope`가 `HomeBloc`의 첫 상태로 넘긴다. 최대 3초만 기다리며 실패하면 홈이 직접 불러온다.
 - 폼 입력은 `TextEditingController` 대신 `onChanged` → 이벤트로 BLoC state에 보관한다. 제출 결과(`FormStatus.success`)에 따른 화면 이동은 `BlocConsumer.listener`에서 처리한다.
 - 순수 UI 상태(비밀번호 보기 토글, 약관 펼침, 스크롤 그림자, 애니메이션)는 위젯 로컬 상태로 둔다.
 - 다이얼로그는 별도 route라 BLoC을 직접 찾지 못하므로 값과 콜백(`onChanged` 등)으로 전달한다.

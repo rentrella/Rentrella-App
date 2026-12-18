@@ -15,6 +15,7 @@ import 'package:rentrella/feature/auth/core/auth_validators.dart';
 import 'package:rentrella/feature/auth/core/widgets/auth_form_layout.dart';
 import 'package:rentrella/feature/auth/core/widgets/password_text_field.dart';
 import 'package:rentrella/feature/auth/login/bloc/login_bloc.dart';
+import 'package:rentrella/feature/home/data/home_preloader.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -22,7 +23,10 @@ class LoginScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => LoginBloc(authRepository: context.read()),
+      create: (context) => LoginBloc(
+        authRepository: context.read(),
+        onLoggedIn: context.read<HomePreloader>().load,
+      ),
       child: const _LoginView(),
     );
   }

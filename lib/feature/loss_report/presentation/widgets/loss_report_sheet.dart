@@ -101,7 +101,7 @@ class _CategoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final (icon, color) = switch (category) {
       LossReportCategory.umbrella => (AppIcon.umbrellaOpen, AppColors.primary),
-      LossReportCategory.key => (AppIcon.key, AppColors.o_2),
+      LossReportCategory.key => (AppIcon.key, AppColors.o_3),
     };
 
     return Semantics(

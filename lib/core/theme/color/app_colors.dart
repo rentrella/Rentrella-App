@@ -42,6 +42,7 @@ class AppColors {
   static const r_3 = Color(0xffFEE2E2);
   static const o_1 = Color(0xffF86A2D);
   static const o_2 = Color(0xffC2410C); // 비밀번호 강도 보통
+  static const o_3 = Color(0xffF59E0B); // 분실 신고 열쇠
 
   /// Semantic — 확정 디자인(Design System 보드 "현재 화면에서 쓰는 색")
   ///

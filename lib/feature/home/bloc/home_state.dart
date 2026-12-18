@@ -6,6 +6,8 @@ final class HomeState extends Equatable {
     this.weather,
     this.umbrellas = const [],
     this.myRental = MyRentalModel.none,
+    this.returnedAt,
+    this.returnedDeviceId,
     this.errorMessage,
     this.notice,
   });
@@ -15,6 +17,10 @@ final class HomeState extends Equatable {
   final List<UmbrellaModel> umbrellas;
 
   final MyRentalModel myRental;
+
+  /// 방금 반납한 시각과 칸. 서버는 반납 시각을 주지 않아 앱이 기록한다. (자동 잠금 카운트다운용)
+  final DateTime? returnedAt;
+  final int? returnedDeviceId;
 
   /// 조회·대여·반납 실패 메시지 (에러 토스트로 표시)
   final String? errorMessage;
@@ -49,6 +55,8 @@ final class HomeState extends Equatable {
     WeatherModel? weather,
     List<UmbrellaModel>? umbrellas,
     MyRentalModel? myRental,
+    ValueGetter<DateTime?>? returnedAt,
+    ValueGetter<int?>? returnedDeviceId,
     ValueGetter<String?>? errorMessage,
     ValueGetter<String?>? notice,
   }) => HomeState(
@@ -56,6 +64,10 @@ final class HomeState extends Equatable {
     weather: weather ?? this.weather,
     umbrellas: umbrellas ?? this.umbrellas,
     myRental: myRental ?? this.myRental,
+    returnedAt: returnedAt != null ? returnedAt() : this.returnedAt,
+    returnedDeviceId: returnedDeviceId != null
+        ? returnedDeviceId()
+        : this.returnedDeviceId,
     errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
     notice: notice != null ? notice() : this.notice,
   );
@@ -66,6 +78,8 @@ final class HomeState extends Equatable {
     weather,
     umbrellas,
     myRental,
+    returnedAt,
+    returnedDeviceId,
     errorMessage,
     notice,
   ];

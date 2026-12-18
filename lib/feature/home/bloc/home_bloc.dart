@@ -23,6 +23,13 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       (e, emit) => _replace(
         emit,
         () => _umbrellaRepository.borrow(e.id),
+        // 방금 반납한 칸을 다시 빌리면 서버가 예약한 잠금을 취소한다.
+        onDone: (state) => state.returnedDeviceId == e.id
+            ? state.copyWith(
+                returnedAt: () => null,
+                returnedDeviceId: () => null,
+              )
+            : state,
         notice: '우산을 대여했어요.',
       ),
     );
@@ -30,6 +37,10 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       (e, emit) => _replace(
         emit,
         () => _umbrellaRepository.returnUmbrella(e.id),
+        onDone: (state) => state.copyWith(
+          returnedAt: DateTime.now,
+          returnedDeviceId: () => e.id,
+        ),
         notice: '우산을 반납했어요.',
       ),
     );
@@ -79,12 +90,15 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     Emitter<HomeState> emit,
     Future<UmbrellaModel> Function() request, {
     required String notice,
+    required HomeState Function(HomeState state) onDone,
   }) async {
     emit(state.copyWith(errorMessage: () => null, notice: () => null));
     try {
       await request();
       // 요청 전에 시작한 조회 결과는 대여·반납 전 상태라 버린다.
       final fetch = ++_latestFetch;
+      // 뒤이은 조회가 실패해도 요청은 성공했으니 먼저 반영한다.
+      emit(onDone(state));
       // 반납한 칸이 잠겨 있을 수 있어 칸 상태를 서버에서 다시 읽는다.
       final myRental = await _umbrellaRepository.fetchMyRental();
       final umbrellas = await _umbrellaRepository.fetchUmbrellas(myRental);

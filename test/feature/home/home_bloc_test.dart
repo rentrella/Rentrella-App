@@ -50,6 +50,22 @@ void main() {
     verify: (bloc) => expect(bloc.state.availableCount, 1),
   );
 
+  test('반납하면 반납 시각과 칸을 기록하고, 그 칸을 다시 빌리면 지운다', () async {
+    final bloc = build()..add(const HomeStarted());
+    await bloc.stream.firstWhere((s) => s.status == LoadStatus.success);
+    final id = bloc.state.myRental.deviceId!;
+
+    bloc.add(HomeUmbrellaReturned(id));
+    await bloc.stream.firstWhere((s) => s.notice != null);
+    expect(bloc.state.returnedDeviceId, id);
+    expect(bloc.state.returnedAt, isNotNull);
+
+    bloc.add(HomeUmbrellaBorrowed(id));
+    await bloc.stream.firstWhere((s) => s.returnedAt == null);
+    expect(bloc.state.returnedDeviceId, isNull);
+    await bloc.close();
+  });
+
   test('늦게 도착한 이전 조회는 반납 뒤의 상태를 덮어쓰지 않는다', () async {
     final repository = _SlowUmbrellaRepository();
     final bloc = HomeBloc(

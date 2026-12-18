@@ -112,7 +112,7 @@ auth 내부 공통은 `feature/auth/core/` 에 위치.
 - 입력 검증 에러는 칸 아래에 표시한다(`AuthErrors`). 하단 버튼은 필요한 칸을 다 채워야 켜진다(state의 `canSubmit`). 배너(`bannerError`)는 서버 에러에만 쓴다.
 - 비밀번호 길이·이메일 도메인·인증번호 유효 시간처럼 아직 확정되지 않은 값은 `core/config/app_policy.dart`(`AppPolicy`)에서만 바꾼다.
 - 회원가입 약관 항목과 본문은 `auth/signup/signup_term.dart`(`SignupTerm`)에 있다. 화면은 `TermsAgreementCard`(동의 카드)와 `TermsSheet`(내용 바텀시트)를 쓴다.
-- 비밀번호 재설정은 `PasswordChangeState.step`(1 이메일 인증, 2 새 비밀번호)으로 화면을 나눈다.
+- 비밀번호 재설정은 이메일·인증번호·새 비밀번호를 한 화면에서 받고, 인증번호는 제출 때 `/auth/password/reset`이 확인한다(서버에 코드 확인 전용 API가 없다). 틀린 인증번호·가입 안 된 이메일은 해당 칸 아래에 오류로 보여준다.
 
 탭 페이지처럼 화면 일부를 채우는 페이지는 `presentation/pages/`, 화면 전용 위젯은 `presentation/widgets/`에 둔다.
 - 서버 시각은 `parseServerDate()`(`core/network/server_date.dart`)로 읽는다. 서버가 UTC로 돌면서 시간대 표시 없이 보내므로, 표시가 없으면 UTC로 보고 기기 현지 시각으로 바꾼다. `DateTime.parse`를 직접 쓰지 않는다.

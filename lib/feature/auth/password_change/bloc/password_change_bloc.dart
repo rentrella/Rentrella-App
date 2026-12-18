@@ -17,7 +17,7 @@ class PasswordChangeBloc
       (e, emit) => emit(state.copyWith(email: e.email)),
     );
     on<PasswordChangeCodeChanged>(
-      (e, emit) => emit(state.copyWith(code: e.code, codeVerified: false)),
+      (e, emit) => emit(state.copyWith(code: e.code, codeError: () => null)),
     );
     on<PasswordChangePasswordChanged>(
       (e, emit) => emit(state.copyWith(password: e.password)),
@@ -26,7 +26,6 @@ class PasswordChangeBloc
       (e, emit) => emit(state.copyWith(passwordConfirm: e.passwordConfirm)),
     );
     on<PasswordChangeCodeRequested>(_onCodeRequested);
-    on<PasswordChangeCodeVerified>(_onCodeVerified);
     on<PasswordChangeSubmitted>(_onSubmitted);
   }
 
@@ -52,22 +51,25 @@ class PasswordChangeBloc
         ),
       );
     } on ApiException catch (e) {
-      emit(state.copyWith(bannerError: () => e.message));
+      emit(_withServerError(e));
     }
   }
 
-  Future<void> _onCodeVerified(
-    PasswordChangeCodeVerified event,
-    Emitter<PasswordChangeState> emit,
-  ) async {
-    final verified = await _verify();
-    emit(
-      state.copyWith(
-        codeVerified: verified,
-        codeError: () => verified ? null : AuthErrors.code,
-      ),
-    );
-  }
+  /// 서버 오류를 해당 칸 아래에 보여주고, 어느 칸인지 모르면 토스트로 알린다.
+  PasswordChangeState _withServerError(ApiException e) => switch (e.message) {
+    AuthErrors.emailNotRegistered => state.copyWith(
+      status: FormStatus.failure,
+      emailError: () => e.message,
+    ),
+    AuthErrors.codeInvalid || AuthErrors.codeMissing => state.copyWith(
+      status: FormStatus.failure,
+      codeError: () => e.message,
+    ),
+    _ => state.copyWith(
+      status: FormStatus.failure,
+      bannerError: () => e.message,
+    ),
+  };
 
   Future<void> _onSubmitted(
     PasswordChangeSubmitted event,
@@ -77,15 +79,14 @@ class PasswordChangeBloc
 
     final email = state.email.trim();
     final emV = AuthValidators.email(email);
-    final codeV = state.codeVerified || await _verify();
+    final codeV = state.code.trim().isNotEmpty;
     final pwV = AuthValidators.password(state.password);
     final pw2V = state.password == state.passwordConfirm;
 
     emit(
       state.copyWith(
-        codeVerified: codeV,
         emailError: () => emV ? null : AuthErrors.email,
-        codeError: () => codeV ? null : AuthErrors.code,
+        codeError: () => codeV ? null : AuthErrors.codeRequired,
         passwordError: () => pwV ? null : AuthErrors.password,
         passwordConfirmError: () => pw2V ? null : AuthErrors.passwordConfirm,
         bannerError: () => null,
@@ -103,17 +104,7 @@ class PasswordChangeBloc
       );
       emit(state.copyWith(status: FormStatus.success));
     } on ApiException catch (e) {
-      emit(
-        state.copyWith(
-          status: FormStatus.failure,
-          bannerError: () => e.message,
-        ),
-      );
+      emit(_withServerError(e));
     }
   }
-
-  Future<bool> _verify() => _authRepository.verifyCode(
-    email: state.email.trim(),
-    code: state.code.trim(),
-  );
 }

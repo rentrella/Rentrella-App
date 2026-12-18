@@ -73,13 +73,7 @@ class ApiAuthRepository implements AuthRepository {
     () => _dio.post('/auth/email/password-reset-code', data: {'email': email}),
   );
 
-  /// 서버에 코드 확인 API가 없어 형식만 확인하고, 실제 검증은 [changePassword]에서 서버가 한다.
-  @override
-  Future<bool> verifyCode({
-    required String email,
-    required String code,
-  }) async => code.isNotEmpty;
-
+  /// 서버에 코드만 따로 확인하는 API가 없어, 인증번호 검증은 이 요청에서 한다.
   @override
   Future<void> changePassword({
     required String email,

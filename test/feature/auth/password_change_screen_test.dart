@@ -21,33 +21,31 @@ void main() {
           .onPressed !=
       null;
 
-  testWidgets('비밀번호 재설정: 이메일 인증 후 새 비밀번호 단계로 넘어간다', (tester) async {
+  testWidgets('비밀번호 재설정: 한 화면에서 인증번호를 받고 모두 채워야 바꿀 수 있다', (tester) async {
     await openLogin(tester);
     await tester.tap(find.text('비밀번호를 잊었어요'));
     await tester.pumpAndSettle();
 
-    expect(find.text('1 / 2 · 이메일 인증'), findsOneWidget);
-    expect(enabled(tester, '인증번호 받기'), isFalse);
+    expect(find.text('비밀번호를\n다시 만들어요'), findsOneWidget);
+    expect(find.text('메일이 안 왔다면 스팸함을 확인해 주세요.'), findsNothing);
+    expect(enabled(tester, '비밀번호 바꾸기'), isFalse);
 
-    await tester.enterText(find.byType(TextField).first, 's12345');
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), 's12345');
     await tester.pump();
-    await tester.tap(find.widgetWithText(SubmitButton, '인증번호 받기'));
+    await tester.tap(find.text('인증번호 받기'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
-    // 남은 시간이 1초씩 줄어든다
+    // 남은 시간이 1초씩 줄어들고 스팸함 안내가 나온다
     expect(find.text('02:59'), findsOneWidget);
+    expect(find.text('메일이 안 왔다면 스팸함을 확인해 주세요.'), findsOneWidget);
 
-    await tester.enterText(
-      find.byType(TextField).at(1),
-      MockAuthRepository.mockCode,
-    );
+    await tester.enterText(fields.at(1), MockAuthRepository.mockCode);
+    await tester.enterText(fields.at(2), 'abc12345');
+    await tester.enterText(fields.at(3), 'abc12345');
     await tester.pump();
-    await tester.tap(find.widgetWithText(SubmitButton, '확인'));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-
-    expect(find.text('2 / 2 · 새 비밀번호'), findsOneWidget);
-    expect(find.widgetWithText(SubmitButton, '비밀번호 바꾸기'), findsOneWidget);
+    expect(find.textContaining('비밀번호가 일치해요.'), findsOneWidget);
+    expect(enabled(tester, '비밀번호 바꾸기'), isTrue);
   });
 }

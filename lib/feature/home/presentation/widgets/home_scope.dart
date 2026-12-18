@@ -32,8 +32,39 @@ class HomeScope extends StatelessWidget {
                 type: AppToastType.error,
               )
             : AppToast.show(context, state.notice!, type: AppToastType.success),
-        child: child,
+        child: _RefreshOnShow(child: child),
       ),
     );
   }
+}
+
+/// 앱이 뒤에 있다가 다시 보이면 서버에서 새로 불러온다. (연체 전환 등)
+class _RefreshOnShow extends StatefulWidget {
+  const _RefreshOnShow({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_RefreshOnShow> createState() => _RefreshOnShowState();
+}
+
+class _RefreshOnShowState extends State<_RefreshOnShow> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onShow: () => context.read<HomeBloc>().add(const HomeStarted()),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

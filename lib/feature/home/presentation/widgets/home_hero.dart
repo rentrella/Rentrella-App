@@ -10,8 +10,10 @@ import 'package:rentrella/core/theme/constants/app_size.dart';
 import 'package:rentrella/core/theme/constants/app_spacing.dart';
 import 'package:rentrella/core/theme/font/app_text_style.dart';
 import 'package:rentrella/core/theme/icon/app_icon.dart';
+import 'package:rentrella/core/utils/date_utils.dart';
 import 'package:rentrella/core/widgets/buttons/primary_button.dart';
 import 'package:rentrella/core/widgets/buttons/report_button.dart';
+import 'package:rentrella/core/widgets/ticking_builder.dart';
 import 'package:rentrella/core/widgets/umbrella/closing_countdown.dart';
 import 'package:rentrella/core/widgets/umbrella/umbrella_status_chip.dart';
 import 'package:rentrella/feature/home/data/models/weather_model.dart';
@@ -358,10 +360,12 @@ class _MyState extends StatelessWidget {
                     ),
                   ),
                   if (returnColor != null && rentedAt != null && dueAt != null)
-                    _Period(
-                      rentedAt: rentedAt!,
-                      dueAt: dueAt!,
-                      overdue: status == UmbrellaStatus.overdueByMe,
+                    TickingBuilder(
+                      builder: (context) => _Period(
+                        rentedAt: rentedAt!,
+                        dueAt: dueAt!,
+                        overdue: status == UmbrellaStatus.overdueByMe,
+                      ),
                     ),
                 ],
               ),
@@ -390,13 +394,9 @@ class _Period extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    final left = dueAt.difference(now);
     final gap = overdue
-        ? '+${now.difference(dueAt).inHours.clamp(0, 1 << 30)}시간'
-        : left.isNegative
-        ? '(0일 0:00)'
-        : '(${left.inDays}일 ${left.inHours % 24}:'
-              '${'${left.inMinutes % 60}'.padLeft(2, '0')})';
+        ? '(+${AppDateUtils.formatDuration(now.difference(dueAt))})'
+        : '(${AppDateUtils.formatDuration(dueAt.difference(now))})';
     final style = AppTextStyle.micro.copyWith(
       fontSize: 11.sp,
       fontWeight: FontWeight.w400,

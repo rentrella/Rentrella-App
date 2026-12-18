@@ -153,6 +153,10 @@ AppDialog.show(context, AppDialog(
 
 ---
 
+## TickingBuilder
+
+`core/widgets/ticking_builder.dart` — `builder`를 1초마다 다시 그린다. 남은 기간·연체 시간처럼 지금 시각으로 계산하는 표시에 쓴다.
+
 ## SheetFrame
 
 `core/widgets/sheet/sheet_frame.dart` — 바텀시트 틀(손잡이·제목·안내 문구) 아래에 `children`을 쌓는다. `TextInputSheet`와 분실 신고 시트가 쓴다. 띄울 때는 `TextInputSheet.show`.

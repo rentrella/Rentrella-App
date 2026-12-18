@@ -6,8 +6,10 @@ import 'package:rentrella/core/theme/constants/app_radius.dart';
 import 'package:rentrella/core/theme/constants/app_size.dart';
 import 'package:rentrella/core/theme/constants/app_spacing.dart';
 import 'package:rentrella/core/theme/font/app_text_style.dart';
+import 'package:rentrella/core/utils/date_utils.dart';
 import 'package:rentrella/core/widgets/buttons/primary_button.dart';
 import 'package:rentrella/core/widgets/buttons/report_button.dart';
+import 'package:rentrella/core/widgets/ticking_builder.dart';
 import 'package:rentrella/core/widgets/umbrella/closing_countdown.dart';
 import 'package:rentrella/core/widgets/umbrella/umbrella_status_chip.dart';
 import 'package:rentrella/core/widgets/umbrella/umbrella_status_icon.dart';
@@ -72,12 +74,6 @@ class MyStateCard extends StatelessWidget {
     final overdue = status == UmbrellaStatus.overdueByMe;
     final now = DateTime.now();
     final Duration gap = overdue ? now.difference(due) : due.difference(now);
-    final hours = gap.inHours.clamp(0, 1 << 30);
-    final remaining = gap.isNegative
-        ? '0일 0:00'
-        : '${gap.inDays}일 ${gap.inHours % 24}:'
-              '${'${gap.inMinutes % 60}'.padLeft(2, '0')}';
-
     return [
       _InfoRow(label: '대여 시작', value: _dateFormat.format(start)),
       _InfoRow(
@@ -87,7 +83,7 @@ class MyStateCard extends StatelessWidget {
       ),
       _InfoRow(
         label: overdue ? '연체 시간' : '남은 기간',
-        value: overdue ? '+$hours시간' : remaining,
+        value: '${overdue ? '+' : ''}${AppDateUtils.formatDuration(gap)}',
         valueColor: overdue ? AppColors.danger : AppColors.success,
       ),
     ];
@@ -158,7 +154,8 @@ class MyStateCard extends StatelessWidget {
             ],
           ),
           AppSpacing.s12.gapH,
-          ..._rows(),
+          // 남은 기간이 화면에 머무는 동안에도 줄어든다.
+          TickingBuilder(builder: (context) => Column(children: _rows())),
           AppSpacing.s12.gapH,
           switch (status) {
             UmbrellaStatus.rentingByMe ||

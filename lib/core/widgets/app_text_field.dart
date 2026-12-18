@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/services.dart';
 import 'package:rentrella/core/theme/color/app_colors.dart';
 import 'package:rentrella/core/theme/constants/app_radius.dart';
@@ -139,6 +140,13 @@ class _AppTextFieldState extends State<AppTextField> {
                         Expanded(
                           child: TextField(
                             focusNode: _focusNode,
+                            // 키보드가 올라올 때 칸 아래의 안내 문구와 하단 버튼까지 보이게 스크롤한다.
+                            scrollPadding: EdgeInsets.fromLTRB(
+                              AppSpacing.s20,
+                              AppSpacing.s20,
+                              AppSpacing.s20,
+                              140.h,
+                            ),
                             enabled: widget.enabled,
                             obscureText: widget.hide ?? false,
                             obscuringCharacter: widget.hideChar ?? '•',

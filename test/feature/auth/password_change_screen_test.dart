@@ -68,4 +68,30 @@ void main() {
     final bottom = tester.getBottomLeft(find.byType(SubmitButton)).dy;
     expect(bottom, lessThanOrEqualTo(872 - 300));
   });
+
+  testWidgets('키보드가 올라온 채로 마지막 칸을 누르면 그 칸이 키보드 위에 보인다', (tester) async {
+    await openLogin(tester);
+    if (find.text('비밀번호를 잊었어요').evaluate().isNotEmpty) {
+      await tester.tap(find.text('비밀번호를 잊었어요'));
+      await tester.pumpAndSettle();
+    }
+
+    // 칸을 누르면 키보드가 올라온다. (눌렀을 때는 아직 칸이 보이는 자리다.)
+    final confirm = find.byType(TextField).last;
+    await tester.ensureVisible(confirm);
+    await tester.tap(confirm);
+    await tester.pump();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+
+    final rect = tester.getRect(confirm);
+    expect(rect.bottom, lessThanOrEqualTo(872 - 300));
+    expect(rect.top, greaterThanOrEqualTo(0));
+    // 바로 아래의 제출 버튼도 키보드에 가리지 않는다.
+    expect(
+      tester.getBottomLeft(find.byType(SubmitButton)).dy,
+      lessThanOrEqualTo(872 - 300),
+    );
+  });
 }

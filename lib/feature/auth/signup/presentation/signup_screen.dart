@@ -12,6 +12,7 @@ import 'package:rentrella/core/widgets/app_toast.dart';
 import 'package:rentrella/feature/auth/core/auth_validators.dart';
 import 'package:rentrella/feature/auth/core/widgets/auth_action_button.dart';
 import 'package:rentrella/feature/auth/core/widgets/auth_form_layout.dart';
+import 'package:rentrella/feature/auth/core/widgets/code_countdown.dart';
 import 'package:rentrella/feature/auth/core/widgets/password_strength_bar.dart';
 import 'package:rentrella/feature/auth/core/widgets/password_text_field.dart';
 import 'package:rentrella/feature/auth/signup/bloc/signup_bloc.dart';
@@ -88,6 +89,9 @@ class _SignupView extends StatelessWidget {
                     : () => bloc.add(const SignupCodeRequested()),
               ),
               label: '인증번호',
+              suffix: state.codeSent
+                  ? CodeCountdown(key: ValueKey(state.codeRequestCount))
+                  : null,
               hint: '인증번호 6자리를 입력해 주세요',
               prefixIcon: AppIcon.key,
               keyboardType: TextInputType.number,

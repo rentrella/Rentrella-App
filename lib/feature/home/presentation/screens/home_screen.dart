@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rentrella/feature/loss_report/presentation/widgets/loss_report_sheet.dart';
+import 'package:rentrella/core/enum/umbrella_status.dart';
 import 'package:rentrella/core/routes/app_route.dart';
 import 'package:rentrella/core/theme/color/app_colors.dart';
 import 'package:rentrella/core/theme/constants/app_size.dart';
@@ -194,7 +195,14 @@ class _HomeViewState extends State<_HomeView> {
                     sliver: SliverGrid.builder(
                       itemCount: state.umbrellas.length,
                       itemBuilder: (context, index) {
-                        final item = state.umbrellas[index];
+                        var item = state.umbrellas[index];
+                        // 이미 빌린 우산이 있으면 다른 칸은 빌릴 수 없다.
+                        if (myId != null &&
+                            item.status == UmbrellaStatus.ready) {
+                          item = item.copyWith(
+                            status: UmbrellaStatus.unavailable,
+                          );
+                        }
                         return UmbrellaCard.formMode(
                           item,
                           onBorrow: () =>

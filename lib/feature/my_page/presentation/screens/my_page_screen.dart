@@ -175,7 +175,7 @@ class _MyPageViewState extends State<_MyPageView> {
                       }
                       WithdrawDialog.show(
                         context,
-                        onWithdraw: () => _withdraw(context),
+                        onWithdraw: (password) => _withdraw(context, password),
                       );
                     },
                   ),
@@ -188,10 +188,10 @@ class _MyPageViewState extends State<_MyPageView> {
     );
   }
 
-  Future<void> _withdraw(BuildContext context) async {
+  Future<void> _withdraw(BuildContext context, String password) async {
     final auth = context.read<AuthRepository>();
     try {
-      await auth.withdraw();
+      await auth.withdraw(password: password);
     } on ApiException catch (e) {
       // 서버가 대여·연체 중이라며 거절한 경우 등
       if (context.mounted) {

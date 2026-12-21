@@ -44,5 +44,5 @@ class MockAuthRepository implements AuthRepository {
   Future<void> logout() async {}
 
   @override
-  Future<void> withdraw() async {}
+  Future<void> withdraw({required String password}) async {}
 }

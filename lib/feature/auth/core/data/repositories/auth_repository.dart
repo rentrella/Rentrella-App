@@ -34,7 +34,7 @@ abstract interface class AuthRepository {
   Future<void> logout();
 
   /// 회원 탈퇴. 대여·연체 중이면 서버가 거절하고 [ApiException]을 던진다.
-  Future<void> withdraw();
+  Future<void> withdraw({required String password});
 }
 
 class AuthException extends ApiException {

@@ -86,10 +86,12 @@ class ApiAuthRepository implements AuthRepository {
     ),
   );
 
-  /// `DELETE /profile`. 서버가 거절하면(대여·연체 중 등) 기기 토큰은 그대로 둔다.
+  /// `DELETE /auth/account`. 서버가 거절하면(비밀번호 오류, 대여·연체 중) 기기 토큰은 그대로 둔다.
   @override
-  Future<void> withdraw() async {
-    await guardApi(() => _dio.delete('/profile'));
+  Future<void> withdraw({required String password}) async {
+    await guardApi(
+      () => _dio.delete('/auth/account', data: {'password': password}),
+    );
     try {
       await _push?.unregister();
     } finally {

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rentrella/feature/loss_report/presentation/widgets/loss_report_sheet.dart';
+import 'package:rentrella/core/widgets/umbrella/closing_countdown.dart';
 import 'package:rentrella/core/routes/app_route.dart';
 import 'package:rentrella/core/theme/color/app_colors.dart';
 import 'package:rentrella/core/theme/constants/app_size.dart';
@@ -191,29 +192,35 @@ class _HomeViewState extends State<_HomeView> {
                       AppSpacing.s16,
                       AppSpacing.s24,
                     ),
-                    sliver: SliverGrid.builder(
-                      itemCount: state.umbrellas.length,
-                      itemBuilder: (context, index) {
-                        final item = state.umbrellas[index];
-                        return UmbrellaCard.formMode(
-                          item,
-                          // 이미 빌린 우산이 있으면 다른 칸은 빌릴 수 없다.
-                          blocked: myId != null,
-                          onBorrow: () =>
-                              bloc.add(HomeUmbrellaBorrowed(item.id)),
-                          onReturn: () =>
-                              bloc.add(HomeUmbrellaReturned(item.id)),
-                          rentedAt: state.myRental.rentedAt,
-                          returnedAt: item.id == state.returnedDeviceId
-                              ? state.returnedAt
-                              : null,
-                        );
-                      },
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        crossAxisSpacing: AppSpacing.s10,
-                        mainAxisSpacing: AppSpacing.s10,
-                        mainAxisExtent: UmbrellaCard.height,
+                    sliver: ClosingCountdown(
+                      openedAt: state.returnedAt,
+                      builder: (context, lockSeconds) => SliverGrid.builder(
+                        itemCount: state.umbrellas.length,
+                        itemBuilder: (context, index) {
+                          final item = state.umbrellas[index];
+                          return UmbrellaCard.formMode(
+                            item,
+                            // 이미 빌린 우산이 있거나, 방금 반납한 칸이 잠기기 전이면 다른 칸은 빌릴 수 없다.
+                            blocked:
+                                myId != null ||
+                                (lockSeconds != null &&
+                                    item.id != state.returnedDeviceId),
+                            onBorrow: () =>
+                                bloc.add(HomeUmbrellaBorrowed(item.id)),
+                            onReturn: () =>
+                                bloc.add(HomeUmbrellaReturned(item.id)),
+                            rentedAt: state.myRental.rentedAt,
+                            returnedAt: item.id == state.returnedDeviceId
+                                ? state.returnedAt
+                                : null,
+                          );
+                        },
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: AppSpacing.s10,
+                          mainAxisSpacing: AppSpacing.s10,
+                          mainAxisExtent: UmbrellaCard.height,
+                        ),
                       ),
                     ),
                   ),

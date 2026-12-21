@@ -21,6 +21,7 @@ class UmbrellaCard extends StatelessWidget {
     required this.title,
     required this.content,
     required this.status,
+    this.blocked = false,
     this.onBorrow,
     this.onReturn,
     this.rentedAt,
@@ -33,10 +34,12 @@ class UmbrellaCard extends StatelessWidget {
     VoidCallback? onReturn,
     DateTime? rentedAt,
     DateTime? returnedAt,
+    bool blocked = false,
   }) => UmbrellaCard._(
     title: '우산 #${NumberFormat('00').format(model.id)}',
     content: switch (model.status) {
-      UmbrellaStatus.ready => '현재 우산 대여가 가능해요.',
+      UmbrellaStatus.ready =>
+        blocked ? '현재 우산 대여가 가능하지 않아요.' : '현재 우산 대여가 가능해요.',
       UmbrellaStatus.rentingByMe => '현재 우산 대여중에 있어요.',
       UmbrellaStatus.rented =>
         '${model.user == null ? '다른 학생이' : '${model.user}님께서'} 우산을 사용하고 있어요.',
@@ -47,6 +50,7 @@ class UmbrellaCard extends StatelessWidget {
       UmbrellaStatus.broken => model.message ?? '우산이 파손되어 사용할 수 없어요.',
     },
     status: model.status,
+    blocked: blocked && model.status == UmbrellaStatus.ready,
     onBorrow: onBorrow,
     onReturn: onReturn,
     rentedAt: rentedAt,
@@ -56,6 +60,10 @@ class UmbrellaCard extends StatelessWidget {
   final String title;
   final String content;
   final UmbrellaStatus status;
+
+  /// 이미 내가 빌린 우산이 있어 이 칸은 빌릴 수 없다. 우산 모양은 그대로 두고
+  /// 칩은 "대여불가", 버튼은 비활성으로 보여준다.
+  final bool blocked;
 
   /// 대여 다이얼로그에서 "대여하기"를 눌렀을 때
   final VoidCallback? onBorrow;
@@ -73,12 +81,14 @@ class UmbrellaCard extends StatelessWidget {
   static double get height => 156.r;
 
   /// 내가 누를 수 있는 카드인지 (아니면 아이콘과 제목을 흐리게 한다)
-  bool get _active => switch (status) {
-    UmbrellaStatus.ready ||
-    UmbrellaStatus.rentingByMe ||
-    UmbrellaStatus.overdueByMe => true,
-    _ => false,
-  };
+  bool get _active =>
+      !blocked &&
+      switch (status) {
+        UmbrellaStatus.ready ||
+        UmbrellaStatus.rentingByMe ||
+        UmbrellaStatus.overdueByMe => true,
+        _ => false,
+      };
 
   Color? get _btnColor => switch (status) {
     UmbrellaStatus.ready => AppColors.primary,
@@ -116,7 +126,10 @@ class UmbrellaCard extends StatelessWidget {
                   radius: AppRadius.r8,
                 ),
               ),
-              UmbrellaStatusChip.fromStatus(status, small: true),
+              UmbrellaStatusChip.fromStatus(
+                blocked ? UmbrellaStatus.unavailable : status,
+                small: true,
+              ),
             ],
           ),
           AppSpacing.s6.gapH,
@@ -147,22 +160,24 @@ class UmbrellaCard extends StatelessWidget {
             openedAt: switch (status) {
               UmbrellaStatus.rentingByMe ||
               UmbrellaStatus.overdueByMe => rentedAt,
-              UmbrellaStatus.ready => returnedAt,
+              UmbrellaStatus.ready => blocked ? null : returnedAt,
               _ => null,
             },
             builder: (context, seconds) => seconds != null
                 ? PrimaryButton(label: '$seconds초 후 잠겨요', onPressed: null)
                 : PrimaryButton(
-                    onPressed: switch (status) {
-                      UmbrellaStatus.ready => () => BorrowDialog.show(
-                        context,
-                        umbrella: title,
-                        onBorrow: onBorrow,
-                      ),
-                      UmbrellaStatus.rentingByMe ||
-                      UmbrellaStatus.overdueByMe => onReturn,
-                      _ => null,
-                    },
+                    onPressed: blocked
+                        ? null
+                        : switch (status) {
+                            UmbrellaStatus.ready => () => BorrowDialog.show(
+                              context,
+                              umbrella: title,
+                              onBorrow: onBorrow,
+                            ),
+                            UmbrellaStatus.rentingByMe ||
+                            UmbrellaStatus.overdueByMe => onReturn,
+                            _ => null,
+                          },
                     label: _btnLabel,
                     background: _btnColor,
                   ),

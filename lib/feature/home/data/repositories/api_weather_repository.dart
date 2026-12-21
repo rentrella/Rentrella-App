@@ -16,6 +16,7 @@ class ApiWeatherRepository implements WeatherRepository {
     return WeatherModel(
       status: statusOf((res.data!['weather_code'] as num).toInt()),
       temperature: (res.data!['temperature_2m'] as num).toDouble(),
+      precipitation: (res.data!['precipitation'] as num?)?.toDouble() ?? 0,
     );
   });
 

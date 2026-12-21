@@ -214,23 +214,44 @@ class _WeatherLine extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.only(bottom: AppSpacing.s4),
-      child: Row(
+      child: Column(
         mainAxisSize: .min,
-        spacing: AppSpacing.s6,
+        crossAxisAlignment: .end,
+        spacing: AppSpacing.s2,
         children: [
-          switch (weather.status) {
-            WeatherStatus.rainy => AppIcon.rain,
-            WeatherStatus.cloudy => AppIcon.cloudy,
-            WeatherStatus.sunny => AppIcon.sunny,
-            WeatherStatus.snowy => AppIcon.snow,
-          }.icon(color: AppColors.white, size: AppSize.s16),
-          Text('현재 날씨: ${weather.status.label}', style: style),
-          Text('•', style: style),
-          (weather.temperature > 25
-                  ? AppIcon.temperatureHigh
-                  : AppIcon.temperatureLow)
-              .icon(color: AppColors.white, size: AppSize.s16),
-          Text('$temperature°C', style: style),
+          Row(
+            mainAxisSize: .min,
+            spacing: AppSpacing.s6,
+            children: [
+              switch (weather.status) {
+                WeatherStatus.rainy => AppIcon.rain,
+                WeatherStatus.cloudy => AppIcon.cloudy,
+                WeatherStatus.sunny => AppIcon.sunny,
+                WeatherStatus.snowy => AppIcon.snow,
+              }.icon(color: AppColors.white, size: AppSize.s16),
+              Text('현재 날씨: ${weather.status.label}', style: style),
+              Text('•', style: style),
+              (weather.temperature > 25
+                      ? AppIcon.temperatureHigh
+                      : AppIcon.temperatureLow)
+                  .icon(color: AppColors.white, size: AppSize.s16),
+              Text('$temperature°C', style: style),
+            ],
+          ),
+          Row(
+            mainAxisSize: .min,
+            spacing: AppSpacing.s4,
+            children: [
+              AppIcon.waterDropOutline.icon(
+                color: AppColors.white,
+                size: AppSize.s16,
+              ),
+              Text(
+                '강수량 ${NumberFormat('0.#').format(weather.precipitation)}mm',
+                style: style,
+              ),
+            ],
+          ),
         ],
       ),
     );

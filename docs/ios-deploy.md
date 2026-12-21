@@ -8,6 +8,8 @@
 - `Info.plist` — `UIBackgroundModes: remote-notification`, `ITSAppUsesNonExemptEncryption=false`, iPhone 세로 고정
 - `.github/workflows/ios-build.yml` — PR마다 macOS에서 서명 없는 빌드 확인
 
+> 릴리즈 자동화(태그 푸시 → TestFlight)는 [release.md](release.md) 참고
+
 ## 직접 해야 하는 것
 1. **Apple Developer Program 가입** (연 $99)
 2. **번들 ID 결정** — 현재 `com.example.rentrella`(placeholder). 바꾸려면 `ios/Runner.xcodeproj`의 `PRODUCT_BUNDLE_IDENTIFIER`와 Android `applicationId`, Firebase 앱 등록을 함께 변경

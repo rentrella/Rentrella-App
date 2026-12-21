@@ -35,6 +35,7 @@ enum AppIcon {
   lock('lock.svg'),
   person('person.svg'),
   personOutline('person_outline.svg'),
+  personRemove('person_remove.svg'),
   rain('rain.svg'),
   snow('snow.svg'),
   sunny('sunny.svg'),

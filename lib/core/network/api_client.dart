@@ -34,5 +34,33 @@ Dio createApiClient({
       onSessionExpired: onSessionExpired,
     ),
   );
+  // 디버그 빌드에서만: 요청이 토큰을 달고 나갔는지, 서버가 뭐라 답했는지 콘솔에 남긴다.
+  // 토큰·비밀번호 값은 찍지 않는다.
+  if (kDebugMode) {
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onResponse: (res, handler) {
+          _log(res.requestOptions, res.statusCode, null);
+          handler.next(res);
+        },
+        onError: (err, handler) {
+          _log(
+            err.requestOptions,
+            err.response?.statusCode,
+            err.response?.data,
+          );
+          handler.next(err);
+        },
+      ),
+    );
+  }
   return dio;
+}
+
+void _log(RequestOptions request, int? status, Object? body) {
+  final hasToken = request.headers['Authorization'] != null;
+  debugPrint(
+    '[API] ${request.method} ${request.uri} -> $status '
+    '(토큰 ${hasToken ? '있음' : '없음'})${body == null ? '' : ' $body'}',
+  );
 }

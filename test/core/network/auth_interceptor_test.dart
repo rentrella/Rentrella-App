@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rentrella/core/network/api_client.dart';
 import 'package:rentrella/core/network/api_exception.dart';
 import 'package:rentrella/core/network/token_storage.dart';
+import 'package:rentrella/feature/auth/core/data/repositories/api_auth_repository.dart';
 import 'package:rentrella/feature/home/data/repositories/api_umbrella_repository.dart';
 
 import '../../helpers/fake_http_adapter.dart';
@@ -84,5 +85,74 @@ void main() {
     );
     expect(await storage.read(), isNull);
     expect(expiredCount, 1);
+  });
+
+  group('회원 탈퇴(DELETE /auth/account)', () {
+    late ApiAuthRepository auth;
+
+    setUp(() {
+      auth = ApiAuthRepository(
+        dio: createApiClient(
+          tokenStorage: storage,
+          baseUrl: 'http://test',
+          adapter: adapter,
+          onSessionExpired: () => expiredCount++,
+        ),
+        tokenStorage: storage,
+      );
+    });
+
+    test('/auth/* 이지만 access token을 붙이고 비밀번호를 보낸다', () async {
+      adapter.on('DELETE /auth/account', 204);
+
+      await auth.withdraw(password: 'pw1234');
+
+      final request = adapter.requests.single;
+      expect(request.headers['Authorization'], 'Bearer old');
+      expect(adapter.bodyOf(request), {'password': 'pw1234'});
+      expect(await storage.read(), isNull);
+    });
+
+    test('비밀번호가 틀린 401은 로그아웃시키지 않고 메시지만 던진다', () async {
+      adapter.on(
+        'DELETE /auth/account',
+        401,
+        errorBody(401, 'Invalid password.'),
+      );
+
+      await expectLater(
+        auth.withdraw(password: 'wrong'),
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.message,
+            'message',
+            '비밀번호가 맞지 않아요.',
+          ),
+        ),
+      );
+      expect(adapter.requests, hasLength(1));
+      expect(await storage.read(), oldTokens);
+      expect(expiredCount, 0);
+    });
+
+    test('대여·연체 중 409는 한국어 안내를 던지고 토큰을 남긴다', () async {
+      adapter.on(
+        'DELETE /auth/account',
+        409,
+        errorBody(409, 'Return your umbrella before withdrawing.'),
+      );
+
+      await expectLater(
+        auth.withdraw(password: 'pw1234'),
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.message,
+            'message',
+            contains('먼저 반납'),
+          ),
+        ),
+      );
+      expect(await storage.read(), oldTokens);
+    });
   });
 }

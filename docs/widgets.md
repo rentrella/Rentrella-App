@@ -215,6 +215,7 @@ AppSwitch(value: on, onChanged: (v) {}, semanticLabel: '알림 받기')
 
 - `AuthFormLayout` — 인증 화면 공통 틀. `appBar`(기본 `AppBanner`, 뒤로 가기가 필요하면 `AppBackBar`), `step`(예: `'1 / 2 · 이메일 인증'`), `title`, `subtitle`, `fields`, `submitLabel`, `onSubmit`(null이면 비활성), `footerText`·`footerAction`·`onFooterAction`. 서버 오류는 화면에서 `AppToast`(error)로 알린다
 - `AuthActionButton` — 필드 오른쪽 보조 버튼 (인증번호 받기·다시 받기)
+- `CodeCountdown()` — 인증번호 칸 `suffix`에 넣는 남은 시간(mm:ss, `AppPolicy.verificationCodeLifetime`). 0이 되면 "만료". 재발송 때 `key`를 바꿔 다시 센다 (회원가입·비밀번호 재설정)
 - `PasswordTextField` — 보기/숨기기 토글을 내부 상태로 가진 비밀번호 필드 (`onChanged` 지원)
 - `PasswordStrengthBar(password:)` — 비밀번호 칸 아래 강도 막대 3칸과 안내 한 줄. 강도 계산은 `SecurityLevel.of`
 

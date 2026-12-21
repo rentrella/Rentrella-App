@@ -58,4 +58,31 @@ void main() {
     await tester.pump();
     expect(enabled(tester, '가입하기'), isTrue);
   });
+
+  testWidgets('회원가입: 인증번호를 받으면 남은 시간이 줄고, 끝나면 만료, 재발송하면 다시 센다', (tester) async {
+    await openLogin(tester);
+    await tester.tap(find.text('회원가입'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('03:00'), findsNothing);
+    await tester.enterText(find.byType(TextField).at(0), 's12345');
+    await tester.pump();
+    await tester.tap(find.text('인증번호 받기'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('03:00'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('02:59'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 179));
+    expect(find.text('만료'), findsOneWidget);
+
+    await tester.tap(find.text('재발송'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('03:00'), findsOneWidget);
+    expect(find.text('만료'), findsNothing);
+
+    // 화면을 닫기 전에 남은 타이머를 정리한다.
+    await tester.pumpWidget(const SizedBox());
+  });
 }

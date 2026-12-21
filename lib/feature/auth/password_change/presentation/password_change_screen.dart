@@ -1,14 +1,10 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rentrella/core/config/app_policy.dart';
 import 'package:rentrella/core/enum/form_status.dart';
 import 'package:rentrella/core/routes/app_route.dart';
-import 'package:rentrella/core/theme/color/app_colors.dart';
 import 'package:rentrella/core/theme/constants/app_spacing.dart';
-import 'package:rentrella/core/theme/font/app_text_style.dart';
 import 'package:rentrella/core/theme/icon/app_icon.dart';
 import 'package:rentrella/core/widgets/app_back_bar.dart';
 import 'package:rentrella/core/widgets/app_text_field.dart';
@@ -16,6 +12,7 @@ import 'package:rentrella/core/widgets/app_toast.dart';
 import 'package:rentrella/feature/auth/core/auth_validators.dart';
 import 'package:rentrella/feature/auth/core/widgets/auth_action_button.dart';
 import 'package:rentrella/feature/auth/core/widgets/auth_form_layout.dart';
+import 'package:rentrella/feature/auth/core/widgets/code_countdown.dart';
 import 'package:rentrella/feature/auth/core/widgets/password_strength_bar.dart';
 import 'package:rentrella/feature/auth/core/widgets/password_text_field.dart';
 import 'package:rentrella/feature/auth/password_change/bloc/password_change_bloc.dart';
@@ -110,7 +107,7 @@ class _PasswordChangeView extends StatelessWidget {
               keyboardType: TextInputType.number,
               inputFormatters: AuthValidators.codeFormatters,
               suffix: state.codeSent
-                  ? _CodeCountdown(key: ValueKey(state.codeRequestCount))
+                  ? CodeCountdown(key: ValueKey(state.codeRequestCount))
                   : null,
               action: AuthActionButton(
                 title: state.codeSent ? '재발송' : '인증번호 받기',
@@ -152,45 +149,6 @@ class _PasswordChangeView extends StatelessWidget {
           ],
         );
       },
-    );
-  }
-}
-
-/// 인증번호 남은 시간 (mm:ss). 다시 받으면 key가 바뀌어 처음부터 센다.
-class _CodeCountdown extends StatefulWidget {
-  const _CodeCountdown({super.key});
-
-  @override
-  State<_CodeCountdown> createState() => _CodeCountdownState();
-}
-
-class _CodeCountdownState extends State<_CodeCountdown> {
-  late int _remaining = AppPolicy.verificationCodeLifetime.inSeconds;
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_remaining <= 1) timer.cancel();
-      setState(() => _remaining -= 1);
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final minutes = (_remaining ~/ 60).toString().padLeft(2, '0');
-    final seconds = (_remaining % 60).toString().padLeft(2, '0');
-    return Text(
-      '$minutes:$seconds',
-      semanticsLabel: '남은 시간 $minutes분 $seconds초',
-      style: AppTextStyle.label.copyWith(color: AppColors.danger),
     );
   }
 }

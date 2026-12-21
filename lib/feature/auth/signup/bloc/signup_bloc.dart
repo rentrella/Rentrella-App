@@ -55,7 +55,13 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
     emit(state.copyWith(emailError: () => null, bannerError: () => null));
     try {
       await _authRepository.sendSignupCode(email: email);
-      emit(state.copyWith(codeSent: true, codeError: () => null));
+      emit(
+        state.copyWith(
+          codeSent: true,
+          codeRequestCount: state.codeRequestCount + 1,
+          codeError: () => null,
+        ),
+      );
     } on ApiException catch (e) {
       emit(state.copyWith(bannerError: () => e.message));
     }

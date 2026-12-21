@@ -7,6 +7,7 @@ final class SignupState extends Equatable {
     this.password = '',
     this.passwordConfirm = '',
     this.codeSent = false,
+    this.codeRequestCount = 0,
     this.agreedTerms = const {},
     this.emailError,
     this.codeError,
@@ -24,6 +25,9 @@ final class SignupState extends Equatable {
   final String passwordConfirm;
 
   final bool codeSent;
+
+  /// 인증번호를 보낸 횟수. 남은 시간 표시를 다시 시작하는 데 쓴다.
+  final int codeRequestCount;
 
   /// 동의한 약관 항목
   final Set<SignupTerm> agreedTerms;
@@ -58,6 +62,7 @@ final class SignupState extends Equatable {
     String? password,
     String? passwordConfirm,
     bool? codeSent,
+    int? codeRequestCount,
     Set<SignupTerm>? agreedTerms,
     ValueGetter<String?>? emailError,
     ValueGetter<String?>? codeError,
@@ -71,6 +76,7 @@ final class SignupState extends Equatable {
     password: password ?? this.password,
     passwordConfirm: passwordConfirm ?? this.passwordConfirm,
     codeSent: codeSent ?? this.codeSent,
+    codeRequestCount: codeRequestCount ?? this.codeRequestCount,
     agreedTerms: agreedTerms ?? this.agreedTerms,
     emailError: emailError != null ? emailError() : this.emailError,
     codeError: codeError != null ? codeError() : this.codeError,
@@ -89,6 +95,7 @@ final class SignupState extends Equatable {
     password,
     passwordConfirm,
     codeSent,
+    codeRequestCount,
     agreedTerms,
     emailError,
     codeError,

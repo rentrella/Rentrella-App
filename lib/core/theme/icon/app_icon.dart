@@ -47,7 +47,9 @@ enum AppIcon {
   umbrellaRolled('umbrella_rolled.svg'),
   unlock('unlock.svg'),
   visibility('visibility.svg'),
-  visibilityOff('visibility_off.svg');
+  visibilityOff('visibility_off.svg'),
+  warningTriangle('warning_triangle.svg'),
+  waterDropOutline('water_drop_outline.svg');
 
   final String path;
 

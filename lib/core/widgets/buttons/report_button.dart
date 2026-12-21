@@ -17,8 +17,8 @@ class ReportButton extends StatelessWidget {
       button: true,
       label: '분실 신고',
       child: Container(
-        width: AppSize.s30,
-        height: AppSize.s30,
+        width: AppSize.s24,
+        height: AppSize.s24,
         decoration: BoxDecoration(
           shape: .circle,
           color: AppColors.white,
@@ -29,7 +29,10 @@ class ReportButton extends StatelessWidget {
           onPressed: onPressed,
           radius: 99,
           child: Center(
-            child: AppIcon.alertOutline.icon(size: 13, color: AppColors.subD_2),
+            child: AppIcon.warningTriangle.icon(
+              size: 13,
+              color: AppColors.danger,
+            ),
           ),
         ),
       ),

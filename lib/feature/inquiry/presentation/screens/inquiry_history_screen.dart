@@ -478,8 +478,8 @@ class _KindLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final (icon, label) = switch (kind) {
       HistoryKind.inquiry => (AppIcon.bubbleChat, '문의'),
-      HistoryKind.umbrellaLoss => (AppIcon.alertOutline, '분실 신고 · 우산'),
-      HistoryKind.keyLoss => (AppIcon.alertOutline, '분실 신고 · 열쇠'),
+      HistoryKind.umbrellaLoss => (AppIcon.warningTriangle, '분실 신고 · 우산'),
+      HistoryKind.keyLoss => (AppIcon.warningTriangle, '분실 신고 · 열쇠'),
     };
     final inquiry = kind == HistoryKind.inquiry;
     return Row(
@@ -494,7 +494,7 @@ class _KindLabel extends StatelessWidget {
             borderRadius: .circular(8.r),
           ),
           child: icon.icon(
-            size: 13.r,
+            size: inquiry ? 13.r : 14.r,
             color: inquiry ? AppColors.subD_2 : AppColors.danger,
           ),
         ),

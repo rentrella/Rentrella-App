@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rentrella/core/config/app_policy.dart';
+import 'package:rentrella/core/push/push_registrar.dart';
 import 'package:rentrella/core/widgets/app_toast.dart';
 import 'package:rentrella/feature/home/bloc/home_bloc.dart';
 import 'package:rentrella/feature/home/data/home_preloader.dart';
+import 'package:rentrella/feature/my_page/bloc/notification_badge/notification_badge_cubit.dart';
 import 'package:rentrella/feature/my_page/bloc/notification_setting/notification_setting_bloc.dart';
 import 'package:rentrella/feature/my_page/bloc/profile/profile_cubit.dart';
 
@@ -33,6 +35,12 @@ class HomeScope extends StatelessWidget {
           lazy: false,
           create: (context) =>
               ProfileCubit(profileRepository: context.read())..load(),
+        ),
+        BlocProvider(
+          lazy: false,
+          create: (context) =>
+              NotificationBadgeCubit(notificationRepository: context.read())
+                ..refresh(),
         ),
         BlocProvider(
           lazy: false,
@@ -74,13 +82,14 @@ class _RefreshOnShow extends StatefulWidget {
 class _RefreshOnShowState extends State<_RefreshOnShow> {
   late final AppLifecycleListener _lifecycle;
   Timer? _poll;
+  StreamSubscription<ForegroundPush>? _push;
 
   void _startPolling() {
     _poll?.cancel();
-    _poll = Timer.periodic(
-      AppPolicy.homePollInterval,
-      (_) => context.read<HomeBloc>().add(const HomePolled()),
-    );
+    _poll = Timer.periodic(AppPolicy.homePollInterval, (_) {
+      context.read<HomeBloc>().add(const HomePolled());
+      context.read<NotificationBadgeCubit>().refresh();
+    });
   }
 
   @override
@@ -89,15 +98,24 @@ class _RefreshOnShowState extends State<_RefreshOnShow> {
     _lifecycle = AppLifecycleListener(
       onShow: () {
         context.read<HomeBloc>().add(const HomeStarted());
+        context.read<NotificationBadgeCubit>().refresh();
         _startPolling();
       },
       onHide: () => _poll?.cancel(),
     );
     _startPolling();
+    // 앱을 보고 있을 때 온 푸시는 시스템이 띄워 주지 않아 토스트로 알리고 점을 갱신한다.
+    _push = foregroundPushes.listen((push) {
+      if (!mounted) return;
+      context.read<NotificationBadgeCubit>().refresh();
+      final text = push.body ?? push.title;
+      if (text != null) AppToast.show(context, text);
+    });
   }
 
   @override
   void dispose() {
+    _push?.cancel();
     _poll?.cancel();
     _lifecycle.dispose();
     super.dispose();

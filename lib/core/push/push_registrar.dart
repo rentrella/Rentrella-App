@@ -5,6 +5,19 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 
+/// 앱이 열려 있을 때 도착한 푸시의 내용. (이때는 시스템이 알림을 띄우지 않는다)
+class ForegroundPush {
+  const ForegroundPush({this.title, this.body});
+
+  final String? title;
+  final String? body;
+}
+
+final _foregroundPushes = StreamController<ForegroundPush>.broadcast();
+
+/// 앱이 열려 있을 때 도착한 푸시. 화면에서 직접 안내를 보여준다.
+Stream<ForegroundPush> get foregroundPushes => _foregroundPushes.stream;
+
 /// 푸시 토큰의 출처. 테스트에서는 가짜로 바꿔 끼운다.
 abstract interface class PushTokenSource {
   /// 알림 권한을 요청하고 토큰을 돌려준다. 푸시를 쓸 수 없으면 null.
@@ -27,6 +40,12 @@ class FirebasePushTokenSource implements PushTokenSource {
       _listening = true;
       // ignore: deprecated_member_use
       messaging.onTokenRefresh.listen(_refreshes.add);
+      FirebaseMessaging.onMessage.listen((message) {
+        final notification = message.notification;
+        _foregroundPushes.add(
+          ForegroundPush(title: notification?.title, body: notification?.body),
+        );
+      });
     }
     // 서버가 등록 토큰으로 발송(`setToken`)해서 deprecated API를 그대로 쓴다.
     // ignore: deprecated_member_use

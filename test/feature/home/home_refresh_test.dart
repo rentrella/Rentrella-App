@@ -9,6 +9,8 @@ import 'package:rentrella/feature/home/data/models/my_rental_model.dart';
 import 'package:rentrella/feature/home/data/repositories/mock_umbrella_repository.dart';
 import 'package:rentrella/feature/home/data/repositories/mock_weather_repository.dart';
 import 'package:rentrella/feature/home/presentation/screens/home_screen.dart';
+import 'package:rentrella/feature/my_page/bloc/notification_badge/notification_badge_cubit.dart';
+import 'package:rentrella/feature/my_page/data/repositories/mock_notification_repository.dart';
 
 class _CountingRepository extends MockUmbrellaRepository {
   int fetches = 0;
@@ -40,7 +42,17 @@ void main() {
       ScreenUtilInit(
         designSize: const Size(402, 872),
         builder: (_, _) => MaterialApp(
-          home: BlocProvider.value(value: bloc, child: const HomeScreen()),
+          home: MultiBlocProvider(
+            providers: [
+              BlocProvider.value(value: bloc),
+              BlocProvider(
+                create: (_) => NotificationBadgeCubit(
+                  notificationRepository: MockNotificationRepository(),
+                ),
+              ),
+            ],
+            child: const HomeScreen(),
+          ),
         ),
       ),
     );

@@ -5,7 +5,7 @@ import 'package:rentrella/core/theme/constants/app_spacing.dart';
 import 'package:rentrella/core/theme/font/app_text_style.dart';
 import 'package:rentrella/core/widgets/base/app_base_button.dart';
 
-/// 입력칸 바깥 오른쪽 버튼 (인증번호 받기 · 다시 받기). `onPressed`가 null이면 비활성
+/// 입력칸 바깥 오른쪽 버튼 (인증번호 받기 · 재발송). `onPressed`가 null이면 비활성
 class AuthActionButton extends StatelessWidget {
   const AuthActionButton({
     super.key,

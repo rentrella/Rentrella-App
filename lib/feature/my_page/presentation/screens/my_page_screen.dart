@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:rentrella/core/enum/umbrella_status.dart';
+import 'package:rentrella/core/network/api_exception.dart';
 import 'package:rentrella/core/routes/app_route.dart';
 import 'package:rentrella/core/theme/color/app_colors.dart';
 import 'package:rentrella/core/theme/constants/app_radius.dart';
@@ -17,9 +19,10 @@ import 'package:rentrella/feature/auth/core/data/repositories/auth_repository.da
 import 'package:rentrella/feature/home/bloc/home_bloc.dart';
 import 'package:rentrella/feature/loss_report/presentation/widgets/loss_report_sheet.dart';
 import 'package:rentrella/feature/my_page/bloc/notification_setting/notification_setting_bloc.dart';
+import 'package:rentrella/feature/my_page/bloc/profile/profile_cubit.dart';
 import 'package:rentrella/feature/my_page/data/models/profile_model.dart';
-import 'package:rentrella/feature/my_page/data/repositories/profile_repository.dart';
 import 'package:rentrella/feature/my_page/presentation/widgets/dialogs/logout_dialog.dart';
+import 'package:rentrella/feature/my_page/presentation/widgets/dialogs/withdraw_dialog.dart';
 import 'package:rentrella/feature/my_page/presentation/widgets/my_menu_tile.dart';
 import 'package:rentrella/feature/my_page/presentation/widgets/my_state_card.dart';
 import 'package:rentrella/feature/my_page/presentation/widgets/section_card.dart';
@@ -30,18 +33,11 @@ class MyPageScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) =>
-          NotificationSettingBloc(notificationRepository: context.read())
-            ..add(const NotificationSettingStarted()),
-      child: BlocListener<NotificationSettingBloc, NotificationSettingState>(
-        listenWhen: (prev, curr) => prev.allowed != curr.allowed,
-        listener: (context, state) => AppToast.show(
-          context,
-          state.allowed ? '알림 받기를 켰어요.' : '알림 받기를 껐어요.',
-        ),
-        child: const _MyPageView(),
-      ),
+    return BlocListener<NotificationSettingBloc, NotificationSettingState>(
+      listenWhen: (prev, curr) => curr.byUser && prev.allowed != curr.allowed,
+      listener: (context, state) =>
+          AppToast.show(context, state.allowed ? '알림 받기를 켰어요.' : '알림 받기를 껐어요.'),
+      child: const _MyPageView(),
     );
   }
 }
@@ -57,8 +53,12 @@ class _MyPageViewState extends State<_MyPageView> {
   @override
   void initState() {
     super.initState();
-    // 홈에서 불러온 상태를 먼저 보여주고 뒤에서 새로 불러온다.
+    // 가진 값을 먼저 보여주고 뒤에서 새로 불러온다.
     context.read<HomeBloc>().add(const HomeStarted());
+    context.read<ProfileCubit>().load();
+    context.read<NotificationSettingBloc>().add(
+      const NotificationSettingStarted(),
+    );
   }
 
   @override
@@ -109,6 +109,12 @@ class _MyPageViewState extends State<_MyPageView> {
               child: Column(
                 children: [
                   MyMenuTile(
+                    icon: .bell,
+                    label: '알림 내역',
+                    onPressed: () =>
+                        context.pushNamed(AppRoutes.notificationHistory.name),
+                  ),
+                  MyMenuTile(
                     icon: .bubbleChat,
                     label: '문의·신고 내역',
                     onPressed: () => context.pushNamed(AppRoutes.inquiry.name),
@@ -137,7 +143,6 @@ class _MyPageViewState extends State<_MyPageView> {
                     icon: .exit,
                     label: '로그아웃',
                     danger: true,
-                    divider: false,
                     trailing: const SizedBox.shrink(),
                     onPressed: () => LogoutDialog.show(
                       context,
@@ -149,6 +154,31 @@ class _MyPageViewState extends State<_MyPageView> {
                       },
                     ),
                   ),
+                  MyMenuTile(
+                    icon: .exit,
+                    label: '회원 탈퇴',
+                    danger: true,
+                    divider: false,
+                    trailing: const SizedBox.shrink(),
+                    onPressed: () {
+                      // 서버에 묻기 전에 앱이 아는 대여·연체 상태로 먼저 막는다.
+                      if (status == UmbrellaStatus.rentingByMe ||
+                          status == UmbrellaStatus.overdueByMe) {
+                        AppToast.show(
+                          context,
+                          status == UmbrellaStatus.overdueByMe
+                              ? '연체 중인 우산이 있어 탈퇴할 수 없어요. 먼저 반납해 주세요.'
+                              : '대여 중인 우산이 있어 탈퇴할 수 없어요. 먼저 반납해 주세요.',
+                          type: AppToastType.error,
+                        );
+                        return;
+                      }
+                      WithdrawDialog.show(
+                        context,
+                        onWithdraw: () => _withdraw(context),
+                      );
+                    },
+                  ),
                 ],
               ),
             ),
@@ -157,27 +187,29 @@ class _MyPageViewState extends State<_MyPageView> {
       ),
     );
   }
+
+  Future<void> _withdraw(BuildContext context) async {
+    final auth = context.read<AuthRepository>();
+    try {
+      await auth.withdraw();
+    } on ApiException catch (e) {
+      // 서버가 대여·연체 중이라며 거절한 경우 등
+      if (context.mounted) {
+        AppToast.show(context, e.message, type: AppToastType.error);
+      }
+      return;
+    }
+    if (context.mounted) context.goNamed(AppRoutes.login.name);
+  }
 }
 
-/// 프로필 카드. 서버가 주지 않는 값은 '-'로 둔다.
-class _ProfileCard extends StatefulWidget {
+/// 프로필 카드. 아직 받지 못했거나 서버가 주지 않는 값은 '-'로 둔다.
+class _ProfileCard extends StatelessWidget {
   const _ProfileCard();
 
   @override
-  State<_ProfileCard> createState() => _ProfileCardState();
-}
-
-class _ProfileCardState extends State<_ProfileCard> {
-  late final Future<ProfileModel> _profile = context
-      .read<ProfileRepository>()
-      .fetchProfile();
-
-  @override
-  Widget build(BuildContext context) => FutureBuilder(
-    future: _profile,
-    // 불러오는 중이거나 실패하면 '-'로 둔다.
-    builder: (context, snapshot) => _card(snapshot.data),
-  );
+  Widget build(BuildContext context) =>
+      _card(context.watch<ProfileCubit>().state);
 
   Widget _card(ProfileModel? profile) {
     return SectionCard(

@@ -31,6 +31,12 @@ void main() {
 
     final fields = find.byType(TextField);
     await tester.enterText(fields.at(0), 's12345');
+    // 인증번호를 받기 전에는 스팸함 안내가 없고, 받으면 인증번호 칸 아래에 나온다.
+    expect(find.text('메일이 안 왔다면 스팸함을 확인해 주세요.'), findsNothing);
+    await tester.pump();
+    await tester.tap(find.text('인증번호 받기'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('메일이 안 왔다면 스팸함을 확인해 주세요.'), findsOneWidget);
     await tester.enterText(fields.at(1), MockAuthRepository.mockCode);
     await tester.enterText(fields.at(2), 'abc12345');
     await tester.enterText(fields.at(3), 'abc12345');

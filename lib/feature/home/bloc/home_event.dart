@@ -7,9 +7,17 @@ sealed class HomeEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// 화면 진입 시 날씨·우산 목록 조회
+/// 화면 진입·당겨서 새로고침 때 날씨·우산 목록 조회
 final class HomeStarted extends HomeEvent {
-  const HomeStarted();
+  const HomeStarted({this.done});
+
+  /// 조회가 끝나면(실패 포함) 완료한다. 새로고침 표시를 끄는 데 쓴다.
+  final Completer<void>? done;
+}
+
+/// 주기적으로 내 대여·칸 상태만 조용히 다시 받는다. (로딩 표시·에러 안내 없음)
+final class HomePolled extends HomeEvent {
+  const HomePolled();
 }
 
 final class HomeUmbrellaBorrowed extends HomeEvent {

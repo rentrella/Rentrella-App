@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rentrella/core/enum/load_status.dart';
 import 'package:rentrella/core/enum/umbrella_status.dart';
 import 'package:rentrella/core/network/api_exception.dart';
+import 'package:rentrella/feature/home/data/home_preloader.dart';
 import 'package:rentrella/feature/home/data/models/my_rental_model.dart';
 import 'package:rentrella/feature/home/data/models/umbrella_model.dart';
 import 'package:rentrella/feature/home/data/models/weather_model.dart';
@@ -17,8 +20,26 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   HomeBloc({
     required this._umbrellaRepository,
     required this._weatherRepository,
-  }) : super(const HomeState()) {
-    on<HomeStarted>(_onStarted);
+    HomeSnapshot? preloaded,
+  }) : _skipNextStart = preloaded != null,
+       super(
+         preloaded == null
+             ? const HomeState()
+             : HomeState(
+                 status: LoadStatus.success,
+                 weather: preloaded.weather,
+                 myRental: preloaded.myRental,
+                 umbrellas: preloaded.umbrellas,
+               ),
+       ) {
+    on<HomeStarted>((event, emit) async {
+      try {
+        await _onStarted(emit);
+      } finally {
+        event.done?.complete();
+      }
+    });
+    on<HomePolled>(_onPolled);
     on<HomeUmbrellaBorrowed>(
       (e, emit) => _replace(
         emit,
@@ -52,26 +73,54 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   /// 가장 최근에 시작한 조회. 늦게 도착한 이전 조회가 덮어쓰지 않게 한다.
   int _latestFetch = 0;
 
-  Future<void> _onStarted(HomeStarted event, Emitter<HomeState> emit) async {
-    final fetch = ++_latestFetch;
-    emit(state.copyWith(status: LoadStatus.loading, errorMessage: () => null));
+  /// 미리 받은 값으로 시작하면 첫 [HomeStarted]는 다시 조회하지 않는다.
+  bool _skipNextStart;
+
+  bool _polling = false;
+
+  Future<void> _onPolled(HomePolled event, Emitter<HomeState> emit) async {
+    // 앞선 요청이 늦으면 겹쳐 보내지 않고, 첫 조회 중에는 끼어들지 않는다.
+    if (_polling || state.status == LoadStatus.loading) return;
+    _polling = true;
+    final fetch = _latestFetch;
     try {
-      // 날씨는 외부 서비스라 실패해도 우산 목록은 보여준다.
-      WeatherModel? weather;
-      try {
-        weather = await _weatherRepository.fetchWeather();
-      } on ApiException {
-        weather = null;
-      }
       final myRental = await _umbrellaRepository.fetchMyRental();
       final umbrellas = await _umbrellaRepository.fetchUmbrellas(myRental);
+      // 그사이 다른 조회나 대여·반납이 있었으면 이전 값이라 버린다.
       if (fetch != _latestFetch) return;
       emit(
         state.copyWith(
           status: LoadStatus.success,
-          weather: weather,
           umbrellas: umbrellas,
           myRental: myRental,
+        ),
+      );
+    } on ApiException {
+      // 다음 주기에 다시 받는다.
+    } finally {
+      _polling = false;
+    }
+  }
+
+  Future<void> _onStarted(Emitter<HomeState> emit) async {
+    if (_skipNextStart) {
+      _skipNextStart = false;
+      return;
+    }
+    final fetch = ++_latestFetch;
+    emit(state.copyWith(status: LoadStatus.loading, errorMessage: () => null));
+    try {
+      final data = await fetchHomeSnapshot(
+        _umbrellaRepository,
+        _weatherRepository,
+      );
+      if (fetch != _latestFetch) return;
+      emit(
+        state.copyWith(
+          status: LoadStatus.success,
+          weather: data.weather,
+          umbrellas: data.umbrellas,
+          myRental: data.myRental,
         ),
       );
     } on ApiException catch (e) {

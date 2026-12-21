@@ -12,6 +12,7 @@ class HomeIconButton extends StatelessWidget {
     required this.icon,
     required this.label,
     this.iconSize,
+    this.showBadge = false,
   });
 
   final VoidCallback onPressed;
@@ -23,30 +24,54 @@ class HomeIconButton extends StatelessWidget {
   /// 아이콘 크기 (기본 16)
   final double? iconSize;
 
+  /// 버튼 오른쪽 위에 빨간 점을 보일지 (예: 확인하지 않은 알림)
+  final bool showBadge;
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
       label: label,
-      child: Container(
-        height: AppSize.s36,
-        width: AppSize.s36,
-        decoration: BoxDecoration(
-          shape: .circle,
-          color: AppColors.white,
-          border: .all(color: AppColors.subL_3, width: 1),
-          boxShadow: const [AppShadow.button],
-        ),
-        child: AppBaseButton(
-          onPressed: onPressed,
-          radius: 99,
-          child: Center(
-            child: icon.icon(
-              size: iconSize ?? AppSize.s16,
-              color: AppColors.subD_2,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            height: AppSize.s36,
+            width: AppSize.s36,
+            decoration: BoxDecoration(
+              shape: .circle,
+              color: AppColors.white,
+              border: .all(color: AppColors.subL_3, width: 1),
+              boxShadow: const [AppShadow.button],
+            ),
+            child: AppBaseButton(
+              onPressed: onPressed,
+              radius: 99,
+              child: Center(
+                child: icon.icon(
+                  size: iconSize ?? AppSize.s16,
+                  color: AppColors.subD_2,
+                ),
+              ),
             ),
           ),
-        ),
+          if (showBadge)
+            Positioned(
+              top: 1,
+              right: 1,
+              child: IgnorePointer(
+                child: Container(
+                  width: 9,
+                  height: 9,
+                  decoration: BoxDecoration(
+                    color: AppColors.danger,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.white, width: 1.5),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

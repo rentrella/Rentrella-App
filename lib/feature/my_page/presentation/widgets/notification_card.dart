@@ -185,7 +185,7 @@ class NotificationCard extends StatelessWidget {
                             ),
                             if (model.overdue != null)
                               Text(
-                                '+ 연체 ${model.overdue!.inHours}시간',
+                                '+ 연체 ${AppDateUtils.formatDuration(model.overdue!)}',
                                 style: small.copyWith(
                                   fontWeight: FontWeight.w600,
                                   color: AppColors.danger,

@@ -4,7 +4,9 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rentrella/core/enum/load_status.dart';
 import 'package:rentrella/core/enum/umbrella_status.dart';
+import 'package:rentrella/core/network/api_exception.dart';
 import 'package:rentrella/feature/home/bloc/home_bloc.dart';
+import 'package:rentrella/feature/home/data/home_preloader.dart';
 import 'package:rentrella/feature/home/data/models/my_rental_model.dart';
 import 'package:rentrella/feature/home/data/models/umbrella_model.dart';
 import 'package:rentrella/feature/home/data/repositories/mock_umbrella_repository.dart';
@@ -15,6 +17,34 @@ void main() {
     umbrellaRepository: MockUmbrellaRepository(),
     weatherRepository: MockWeatherRepository(),
   );
+
+  test('미리 받은 값으로 바로 시작하고, 첫 진입에는 다시 조회하지 않는다', () async {
+    final preloader = HomePreloader(
+      umbrellaRepository: MockUmbrellaRepository(),
+      weatherRepository: MockWeatherRepository(),
+    );
+    await preloader.load();
+    final bloc = HomeBloc(
+      umbrellaRepository: MockUmbrellaRepository(),
+      weatherRepository: MockWeatherRepository(),
+      preloaded: preloader.take(),
+    );
+    expect(bloc.state.status, LoadStatus.success);
+    expect(bloc.state.total, UmbrellaStatus.values.length);
+    expect(preloader.take(), isNull);
+
+    final emitted = <HomeState>[];
+    final subscription = bloc.stream.listen(emitted.add);
+    bloc.add(const HomeStarted());
+    await pumpEventQueue();
+    expect(emitted, isEmpty);
+
+    bloc.add(const HomeStarted());
+    await pumpEventQueue();
+    expect(emitted, isNotEmpty);
+    await subscription.cancel();
+    await bloc.close();
+  });
 
   blocTest<HomeBloc, HomeState>(
     '진입 시 날씨와 우산 목록을 불러온다',
@@ -66,6 +96,33 @@ void main() {
     await bloc.close();
   });
 
+  test('주기 조회는 바뀐 칸 상태를 로딩 표시 없이 반영하고, 실패는 알리지 않는다', () async {
+    final repository = _SlowUmbrellaRepository();
+    final bloc = HomeBloc(
+      umbrellaRepository: repository,
+      weatherRepository: MockWeatherRepository(),
+    )..add(const HomeStarted());
+    await bloc.stream.firstWhere((s) => s.status == LoadStatus.success);
+    final id = bloc.state.myRental.deviceId!;
+
+    // 다른 곳에서 반납된 상황
+    await repository.returnUmbrella(id);
+    final emitted = <HomeState>[];
+    final subscription = bloc.stream.listen(emitted.add);
+    bloc.add(const HomePolled());
+    await pumpEventQueue();
+    expect(emitted.single.status, LoadStatus.success);
+    expect(emitted.single.myRental.deviceId, isNot(id));
+
+    repository.fail = true;
+    bloc.add(const HomePolled());
+    await pumpEventQueue();
+    expect(emitted, hasLength(1));
+
+    await subscription.cancel();
+    await bloc.close();
+  });
+
   test('늦게 도착한 이전 조회는 반납 뒤의 상태를 덮어쓰지 않는다', () async {
     final repository = _SlowUmbrellaRepository();
     final bloc = HomeBloc(
@@ -94,9 +151,11 @@ void main() {
 /// [gate]를 걸면 다음 목록 조회 하나가 그때까지 응답하지 않는다.
 class _SlowUmbrellaRepository extends MockUmbrellaRepository {
   Completer<void>? gate;
+  bool fail = false;
 
   @override
   Future<List<UmbrellaModel>> fetchUmbrellas(MyRentalModel myRental) async {
+    if (fail) throw const ApiException('실패');
     final waiting = gate;
     gate = null;
     final result = List.of(await super.fetchUmbrellas(myRental));

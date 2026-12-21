@@ -13,6 +13,7 @@ import 'package:rentrella/core/theme/font/app_text_style.dart';
 import 'package:rentrella/core/theme/icon/app_icon.dart';
 import 'package:rentrella/core/widgets/base/base_scaffold.dart';
 import 'package:rentrella/feature/auth/core/data/repositories/auth_repository.dart';
+import 'package:rentrella/feature/home/data/home_preloader.dart';
 import 'package:rentrella/feature/splash/presentation/widgets/splash_rain.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -87,10 +88,16 @@ class _SplashScreenState extends State<SplashScreen>
   /// 로그인 유지 토큰이 있으면 홈, 없으면 로그인으로 이동
   Future<void> _route() async {
     final authRepository = context.read<AuthRepository>();
-    final (hasSession, _) = await (
-      authRepository.hasSession(),
-      Future<void>.delayed(_duration),
-    ).wait;
+    final preloader = context.read<HomePreloader>();
+    final animation = Future<void>.delayed(_duration);
+    var hasSession = await authRepository.hasSession();
+    if (hasSession) {
+      // 애니메이션이 도는 동안 홈 데이터를 받는다.
+      await preloader.load();
+      // 받는 중에 세션이 만료됐으면 토큰이 지워져 있다.
+      hasSession = await authRepository.hasSession();
+    }
+    await animation;
     if (!mounted) return;
     context.goNamed(hasSession ? AppRoutes.home.name : AppRoutes.login.name);
   }

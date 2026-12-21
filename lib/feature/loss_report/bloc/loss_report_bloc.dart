@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rentrella/core/enum/form_status.dart';
 import 'package:rentrella/core/network/api_exception.dart';
+import 'package:rentrella/feature/loss_report/data/models/loss_report_model.dart';
 import 'package:rentrella/feature/loss_report/data/repositories/loss_report_repository.dart';
 
 part 'loss_report_event.dart';
@@ -11,8 +12,8 @@ part 'loss_report_state.dart';
 class LossReportBloc extends Bloc<LossReportEvent, LossReportState> {
   LossReportBloc({required this._lossReportRepository, required this._rentalId})
     : super(const LossReportState()) {
-    on<LossReportDescriptionChanged>(
-      (e, emit) => emit(state.copyWith(description: e.description)),
+    on<LossReportCategorySelected>(
+      (e, emit) => emit(state.copyWith(category: e.category)),
     );
     on<LossReportSubmitted>(_onSubmitted);
   }
@@ -34,7 +35,7 @@ class LossReportBloc extends Bloc<LossReportEvent, LossReportState> {
     try {
       await _lossReportRepository.submit(
         rentalId: _rentalId,
-        description: state.description.trim(),
+        category: state.category,
       );
       emit(state.copyWith(status: FormStatus.success));
     } on ApiException catch (e) {

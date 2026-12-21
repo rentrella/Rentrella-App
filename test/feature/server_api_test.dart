@@ -113,16 +113,17 @@ void main() {
     expect(items.last.resolutionNote, '찾았어요.');
   });
 
-  test('분실 신고는 대여 id와 경위를 보낸다', () async {
+  test('분실 신고는 대여 id와 분류를 보내고, 필수인 경위는 분류로 채운다', () async {
     adapter.on('POST /umbrella/loss-reports', 201, {'id': 1});
 
     await ApiLossReportRepository(
       dio: client(),
-    ).submit(rentalId: 7, description: '버스에 두고 내렸어요');
+    ).submit(rentalId: 7, category: LossReportCategory.key);
 
     expect(adapter.bodyOf(adapter.requests.single), {
       'rentalId': 7,
-      'description': '버스에 두고 내렸어요',
+      'category': 'KEY',
+      'description': '열쇠 분실 신고',
     });
   });
 

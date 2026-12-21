@@ -21,33 +21,69 @@ void main() {
           .onPressed !=
       null;
 
-  testWidgets('비밀번호 재설정: 이메일 인증 후 새 비밀번호 단계로 넘어간다', (tester) async {
+  testWidgets('비밀번호 재설정: 한 화면에서 인증번호를 받고 모두 채워야 바꿀 수 있다', (tester) async {
     await openLogin(tester);
     await tester.tap(find.text('비밀번호를 잊었어요'));
     await tester.pumpAndSettle();
 
-    expect(find.text('1 / 2 · 이메일 인증'), findsOneWidget);
-    expect(enabled(tester, '인증번호 받기'), isFalse);
+    expect(find.text('비밀번호 재설정'), findsOneWidget);
+    expect(find.text('메일이 안 왔다면 스팸함을 확인해 주세요.'), findsNothing);
+    expect(enabled(tester, '비밀번호 바꾸기'), isFalse);
 
-    await tester.enterText(find.byType(TextField).first, 's12345');
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), 's12345');
     await tester.pump();
-    await tester.tap(find.widgetWithText(SubmitButton, '인증번호 받기'));
+    await tester.tap(find.text('인증번호 받기'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
-    // 남은 시간이 1초씩 줄어든다
+    // 남은 시간이 1초씩 줄어들고 스팸함 안내가 나온다
     expect(find.text('02:59'), findsOneWidget);
+    expect(find.text('메일이 안 왔다면 스팸함을 확인해 주세요.'), findsOneWidget);
 
-    await tester.enterText(
-      find.byType(TextField).at(1),
-      MockAuthRepository.mockCode,
-    );
+    await tester.enterText(fields.at(1), MockAuthRepository.mockCode);
+    await tester.enterText(fields.at(2), 'abc12345');
+    await tester.enterText(fields.at(3), 'abc12345');
     await tester.pump();
-    await tester.tap(find.widgetWithText(SubmitButton, '확인'));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
+    expect(find.textContaining('비밀번호가 일치해요.'), findsOneWidget);
+    expect(enabled(tester, '비밀번호 바꾸기'), isTrue);
+  });
 
-    expect(find.text('2 / 2 · 새 비밀번호'), findsOneWidget);
-    expect(find.widgetWithText(SubmitButton, '비밀번호 바꾸기'), findsOneWidget);
+  testWidgets('키보드가 올라오면 제출 버튼이 키보드 바로 위에 붙는다', (tester) async {
+    await openLogin(tester);
+    // 라우터가 앞 테스트의 위치를 이어받으면 이미 재설정 화면이다.
+    if (find.text('비밀번호를 잊었어요').evaluate().isNotEmpty) {
+      await tester.tap(find.text('비밀번호를 잊었어요'));
+      await tester.pumpAndSettle();
+    }
+
+    // 키보드가 화면 아래 300을 가린 상태
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+
+    final bottom = tester.getBottomLeft(find.byType(SubmitButton)).dy;
+    expect(bottom, lessThanOrEqualTo(872 - 300));
+  });
+
+  testWidgets('키보드가 올라온 채로 마지막 칸을 누르면 그 칸이 키보드 위에 보인다', (tester) async {
+    await openLogin(tester);
+    if (find.text('비밀번호를 잊었어요').evaluate().isNotEmpty) {
+      await tester.tap(find.text('비밀번호를 잊었어요'));
+      await tester.pumpAndSettle();
+    }
+
+    // 칸을 누르면 키보드가 올라온다. (눌렀을 때는 아직 칸이 보이는 자리다.)
+    final confirm = find.byType(TextField).last;
+    await tester.ensureVisible(confirm);
+    await tester.tap(confirm);
+    await tester.pump();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+
+    final rect = tester.getRect(confirm);
+    expect(rect.bottom, lessThanOrEqualTo(872 - 300));
+    expect(rect.top, greaterThanOrEqualTo(0));
   });
 }

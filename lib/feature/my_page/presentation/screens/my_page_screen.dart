@@ -155,7 +155,7 @@ class _MyPageViewState extends State<_MyPageView> {
                     ),
                   ),
                   MyMenuTile(
-                    icon: .exit,
+                    icon: .personRemove,
                     label: '회원 탈퇴',
                     danger: true,
                     divider: false,

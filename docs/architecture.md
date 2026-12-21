@@ -127,7 +127,7 @@ auth 내부 공통은 `feature/auth/core/` 에 위치.
 | 비밀번호 변경 | `/auth/password_change` | `auth/password_change/presentation/password_change_screen.dart` |
 | 홈 | `/main/home` | `home/presentation/screens/home_screen.dart` |
 | 문의·신고 내역 | `/main/inquiry` | `inquiry/presentation/screens/inquiry_history_screen.dart` |
-| 마이페이지 | `/main/account_and_setting` | `my_page/presentation/screens/my_page_screen.dart` |
+| 마이페이지 | `/main/account_and_setting` | `my_page/presentation/screens/my_page_screen.dart` | (하단에 로그아웃·회원 탈퇴 메뉴. 대여·연체 중이면 탈퇴를 막고 토스트로 안내)
 | 알림 | `/main/notification_history` | `my_page/presentation/screens/notification_screen.dart` |
 
 홈은 상단 바(`AppBanner` + 문의하기·알림·마이페이지 `HomeIconButton`), `HomeHero`(날씨 배경 위 대여 가능 수·날씨·나의 대여 상태), 고정되는 "우산 목록" 머리글, 2열 `UmbrellaCard` 그리드로 구성한다. 알림 버튼은 `NotificationBadgeCubit`의 미확인 알림 수가 있으면 빨간 점을 보인다. 날씨 영역은 맨 위에서 시작한 드래그로만 늘어나고, 중간에서 올라와 끝에 닿은 스크롤은 거기서 멈춘다. 앱을 보는 중에 온 푸시는 토스트로 알린다. 목록 머리글이 위에 붙으면 "맨 위로" 버튼이 나타난다.

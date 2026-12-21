@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:rentrella/core/enum/umbrella_status.dart';
+import 'package:rentrella/core/network/api_exception.dart';
 import 'package:rentrella/core/routes/app_route.dart';
 import 'package:rentrella/core/theme/color/app_colors.dart';
 import 'package:rentrella/core/theme/constants/app_radius.dart';
@@ -20,6 +22,7 @@ import 'package:rentrella/feature/my_page/bloc/notification_setting/notification
 import 'package:rentrella/feature/my_page/bloc/profile/profile_cubit.dart';
 import 'package:rentrella/feature/my_page/data/models/profile_model.dart';
 import 'package:rentrella/feature/my_page/presentation/widgets/dialogs/logout_dialog.dart';
+import 'package:rentrella/feature/my_page/presentation/widgets/dialogs/withdraw_dialog.dart';
 import 'package:rentrella/feature/my_page/presentation/widgets/my_menu_tile.dart';
 import 'package:rentrella/feature/my_page/presentation/widgets/my_state_card.dart';
 import 'package:rentrella/feature/my_page/presentation/widgets/section_card.dart';
@@ -140,7 +143,6 @@ class _MyPageViewState extends State<_MyPageView> {
                     icon: .exit,
                     label: '로그아웃',
                     danger: true,
-                    divider: false,
                     trailing: const SizedBox.shrink(),
                     onPressed: () => LogoutDialog.show(
                       context,
@@ -152,6 +154,31 @@ class _MyPageViewState extends State<_MyPageView> {
                       },
                     ),
                   ),
+                  MyMenuTile(
+                    icon: .exit,
+                    label: '회원 탈퇴',
+                    danger: true,
+                    divider: false,
+                    trailing: const SizedBox.shrink(),
+                    onPressed: () {
+                      // 서버에 묻기 전에 앱이 아는 대여·연체 상태로 먼저 막는다.
+                      if (status == UmbrellaStatus.rentingByMe ||
+                          status == UmbrellaStatus.overdueByMe) {
+                        AppToast.show(
+                          context,
+                          status == UmbrellaStatus.overdueByMe
+                              ? '연체 중인 우산이 있어 탈퇴할 수 없어요. 먼저 반납해 주세요.'
+                              : '대여 중인 우산이 있어 탈퇴할 수 없어요. 먼저 반납해 주세요.',
+                          type: AppToastType.error,
+                        );
+                        return;
+                      }
+                      WithdrawDialog.show(
+                        context,
+                        onWithdraw: () => _withdraw(context),
+                      );
+                    },
+                  ),
                 ],
               ),
             ),
@@ -159,6 +186,20 @@ class _MyPageViewState extends State<_MyPageView> {
         ),
       ),
     );
+  }
+
+  Future<void> _withdraw(BuildContext context) async {
+    final auth = context.read<AuthRepository>();
+    try {
+      await auth.withdraw();
+    } on ApiException catch (e) {
+      // 서버가 대여·연체 중이라며 거절한 경우 등
+      if (context.mounted) {
+        AppToast.show(context, e.message, type: AppToastType.error);
+      }
+      return;
+    }
+    if (context.mounted) context.goNamed(AppRoutes.login.name);
   }
 }
 

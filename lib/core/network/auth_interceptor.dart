@@ -19,7 +19,19 @@ class AuthInterceptor extends QueuedInterceptor {
   final VoidCallback? _onSessionExpired;
 
   /// 로그인·회원가입 등 `/auth/*`는 토큰 없이 호출하고 401도 그대로 전달한다.
-  static bool _isAuthPath(String path) => path.startsWith('/auth/');
+  /// 회원 탈퇴(`/auth/account`)는 `/auth/*`지만 로그인한 사용자 본인 요청이라 토큰을 붙인다.
+  static bool _isAuthPath(String path) =>
+      path.startsWith('/auth/') && path != _withdrawPath;
+
+  static const _withdrawPath = '/auth/account';
+
+  /// 탈퇴 요청에서 비밀번호가 틀려 온 401. 세션 만료가 아니라 입력 오류다.
+  static bool _isWrongPassword(DioException err) {
+    final data = err.response?.data;
+    return err.requestOptions.path == _withdrawPath &&
+        data is Map &&
+        data['message'] == 'Invalid password.';
+  }
 
   static String _bearer(String token) => 'Bearer $token';
 
@@ -43,7 +55,9 @@ class AuthInterceptor extends QueuedInterceptor {
     ErrorInterceptorHandler handler,
   ) async {
     final request = err.requestOptions;
-    if (err.response?.statusCode != 401 || _isAuthPath(request.path)) {
+    if (err.response?.statusCode != 401 ||
+        _isAuthPath(request.path) ||
+        _isWrongPassword(err)) {
       return handler.next(err);
     }
 
@@ -72,7 +86,9 @@ class AuthInterceptor extends QueuedInterceptor {
     try {
       handler.resolve(await _plainDio.fetch(request));
     } on DioException catch (e) {
-      if (e.response?.statusCode == 401) await _expire();
+      if (e.response?.statusCode == 401 && !_isWrongPassword(e)) {
+        await _expire();
+      }
       handler.next(e);
     }
   }

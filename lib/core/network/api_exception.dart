@@ -35,6 +35,9 @@ class ApiException implements Exception {
       'Email verification code is invalid or expired.': '인증번호가 맞지 않거나 만료됐어요.',
       'Email sender is not configured.': '지금은 인증 메일을 보낼 수 없어요.',
       'Failed to send verification email.': '인증 메일을 보내지 못했어요.',
+      'Invalid password.': '비밀번호가 맞지 않아요.',
+      'Return your umbrella before withdrawing.':
+          '대여 중이거나 연체 중인 우산이 있어 탈퇴할 수 없어요. 먼저 반납해 주세요.',
     };
     const banned = 'This account is banned until ';
     if (message.startsWith(banned)) {

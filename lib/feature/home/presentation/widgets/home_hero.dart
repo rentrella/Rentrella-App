@@ -33,7 +33,7 @@ class HomeHero extends StatelessWidget {
     this.onReturn,
     this.rentedAt,
     this.dueAt,
-    this.closesAt,
+    this.closing,
     this.onReport,
     this.stretch = 0,
   });
@@ -53,7 +53,7 @@ class HomeHero extends StatelessWidget {
   final DateTime? dueAt;
 
   /// 방금 반납한 시각. 직후에는 잠금 카운트다운을 보여준다.
-  final DateTime? closesAt;
+  final ClosingInfo? closing;
 
   /// 분실 신고 버튼을 눌렀을 때. null이면 버튼을 숨긴다.
   final VoidCallback? onReport;
@@ -139,7 +139,7 @@ class HomeHero extends StatelessWidget {
                   umbrellaId: umbrellaId,
                   onReturn: onReturn,
                   dueAt: dueAt,
-                  closesAt: closesAt,
+                  closing: closing,
                   onReport: onReport,
                 ),
               ],
@@ -264,7 +264,7 @@ class _MyState extends StatelessWidget {
     this.umbrellaId,
     this.onReturn,
     this.dueAt,
-    this.closesAt,
+    this.closing,
     this.onReport,
   });
 
@@ -272,7 +272,7 @@ class _MyState extends StatelessWidget {
   final int? umbrellaId;
   final VoidCallback? onReturn;
   final DateTime? dueAt;
-  final DateTime? closesAt;
+  final ClosingInfo? closing;
   final VoidCallback? onReport;
 
   @override
@@ -308,10 +308,11 @@ class _MyState extends StatelessWidget {
       children: [
         if (returnColor != null)
           ClosingCountdown(
-            closesAt: closesAt,
-            builder: (context, seconds) => seconds != null
+            info: closing,
+            builder: (context, phase, seconds) => phase != ClosingPhase.idle
                 ? PrimaryButton.large(
-                    label: '$seconds초 후 보관함이 잠겨요',
+                    label: phase.label(seconds),
+                    loading: phase != ClosingPhase.counting,
                     background: AppColors.white.withValues(alpha: 0.3),
                     foreground: AppColors.white,
                     onPressed: null,
@@ -323,12 +324,13 @@ class _MyState extends StatelessWidget {
                     onPressed: onReturn,
                   ),
           )
-        else if (closesAt != null)
+        else if (closing != null)
           ClosingCountdown(
-            closesAt: closesAt,
-            builder: (context, seconds) => seconds != null
+            info: closing,
+            builder: (context, phase, seconds) => phase != ClosingPhase.idle
                 ? PrimaryButton.large(
-                    label: '$seconds초 후 보관함이 잠겨요',
+                    label: phase.label(seconds),
+                    loading: phase != ClosingPhase.counting,
                     background: AppColors.white.withValues(alpha: 0.3),
                     foreground: AppColors.white,
                     onPressed: null,

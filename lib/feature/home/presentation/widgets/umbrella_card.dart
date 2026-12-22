@@ -24,14 +24,14 @@ class UmbrellaCard extends StatelessWidget {
     this.blocked = false,
     this.onBorrow,
     this.onReturn,
-    this.closesAt,
+    this.closing,
   });
 
   factory UmbrellaCard.formMode(
     UmbrellaModel model, {
     VoidCallback? onBorrow,
     VoidCallback? onReturn,
-    DateTime? closesAt,
+    ClosingInfo? closing,
     bool blocked = false,
   }) => UmbrellaCard._(
     title: '우산 #${NumberFormat('00').format(model.id)}',
@@ -51,7 +51,7 @@ class UmbrellaCard extends StatelessWidget {
     blocked: blocked && model.status == UmbrellaStatus.ready,
     onBorrow: onBorrow,
     onReturn: onReturn,
-    closesAt: closesAt,
+    closing: closing,
   );
 
   final String title;
@@ -69,7 +69,7 @@ class UmbrellaCard extends StatelessWidget {
   final VoidCallback? onReturn;
 
   /// 이 칸이 자동으로 닫히는 예정 시각. 닫히기 전에는 반납·대여 대신 잠금 카운트다운을 보여준다.
-  final DateTime? closesAt;
+  final ClosingInfo? closing;
 
   /// 그리드에서 쓰는 카드 높이
   static double get height => 156.r;
@@ -151,14 +151,19 @@ class UmbrellaCard extends StatelessWidget {
           ),
           AppSpacing.s6.gapH,
           ClosingCountdown(
-            closesAt: switch (status) {
+            info: switch (status) {
               UmbrellaStatus.rentingByMe ||
-              UmbrellaStatus.overdueByMe => closesAt,
-              UmbrellaStatus.ready => blocked ? null : closesAt,
+              UmbrellaStatus.overdueByMe => closing,
+              UmbrellaStatus.ready => blocked ? null : closing,
               _ => null,
             },
-            builder: (context, seconds) => seconds != null
-                ? PrimaryButton(label: '$seconds초 후 잠겨요', onPressed: null)
+            builder: (context, phase, seconds) => phase != ClosingPhase.idle
+                ? PrimaryButton(
+                    label: phase.label(seconds, short: true),
+                    loading: phase != ClosingPhase.counting,
+                    labelSize: phase == ClosingPhase.counting ? null : 11.sp,
+                    onPressed: null,
+                  )
                 : PrimaryButton(
                     onPressed: blocked
                         ? null

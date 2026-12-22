@@ -103,8 +103,10 @@ class _RefreshOnShowState extends State<_RefreshOnShow> {
             // 서버가 알림 번호를 주지 않으면 가장 최근 알림을 펼친다.
             if (target.notificationId != null)
               'id': '${target.notificationId}'
-            else
+            else ...{
               'latest': '1',
+              if (target.message != null) 'msg': target.message!,
+            },
           };
     // 이미 그 화면이면 그 자리에서 바꾸고, 아니면 위에 올려 뒤로 가면 돌아오게 한다.
     if (router.state.uri.path == route.fullPath) {

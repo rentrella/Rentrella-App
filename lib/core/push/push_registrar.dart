@@ -22,10 +22,13 @@ Stream<ForegroundPush> get foregroundPushes => _foregroundPushes.stream;
 /// 눌러서 연 푸시가 가리키는 곳. [history]가 있으면 문의·신고 내역, 없으면 알림 화면
 /// ([notificationId]가 있으면 그 알림에 맞춘다).
 class PushTarget {
-  const PushTarget({this.history, this.notificationId});
+  const PushTarget({this.history, this.notificationId, this.message});
 
   final HistoryFocus? history;
   final int? notificationId;
+
+  /// 푸시 본문. 서버가 알림 번호를 주지 않으므로, 알림 목록에서 같은 내용의 알림을 찾는 데 쓴다.
+  final String? message;
 }
 
 final _pushTaps = StreamController<PushTarget>.broadcast();
@@ -38,7 +41,7 @@ PushTarget? pendingPushTarget;
 
 /// 푸시 데이터에서 가리키는 곳을 읽는다. 문의 번호(`inquiryId`)나 신고 번호
 /// (`lossReportId`)가 있으면 내역 화면, 아니면 알림 화면(`notificationId`가 있으면 그 알림)이다.
-PushTarget pushTargetOf(Map<String, dynamic> data) {
+PushTarget pushTargetOf(Map<String, dynamic> data, {String? message}) {
   final inquiryId = int.tryParse('${data['inquiryId'] ?? ''}');
   if (inquiryId != null) {
     return PushTarget(history: HistoryFocus(report: false, id: inquiryId));
@@ -51,11 +54,15 @@ PushTarget pushTargetOf(Map<String, dynamic> data) {
     notificationId: int.tryParse(
       '${data['notificationId'] ?? data['alarmId'] ?? ''}',
     ),
+    message: message,
   );
 }
 
 void _openPush(RemoteMessage message) {
-  final target = pushTargetOf(message.data);
+  final target = pushTargetOf(
+    message.data,
+    message: message.notification?.body,
+  );
   pendingPushTarget = target;
   _pushTaps.add(target);
 }

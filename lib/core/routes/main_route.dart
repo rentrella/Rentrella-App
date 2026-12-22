@@ -47,6 +47,7 @@ class MainRoute extends GoRoute {
                 builder: (context, state) => NotificationScreen(
                   focusId: int.tryParse(state.uri.queryParameters['id'] ?? ''),
                   focusLatest: state.uri.queryParameters['latest'] == '1',
+                  focusMessage: state.uri.queryParameters['msg'],
                 ),
               ),
             ],

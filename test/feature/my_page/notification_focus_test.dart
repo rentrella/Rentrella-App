@@ -40,14 +40,18 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    Future<void> open({required bool latest}) async {
+    Future<void> open({required bool latest, String? message}) async {
       await tester.pumpWidget(
         RepositoryProvider<NotificationRepository>(
           create: (_) => MockNotificationRepository(),
           child: ScreenUtilInit(
             designSize: const Size(402, 872),
-            builder: (_, _) =>
-                MaterialApp(home: NotificationScreen(focusLatest: latest)),
+            builder: (_, _) => MaterialApp(
+              home: NotificationScreen(
+                focusLatest: latest,
+                focusMessage: message,
+              ),
+            ),
           ),
         ),
       );
@@ -60,5 +64,10 @@ void main() {
     // 가장 최근 미확인 알림(id 1)이 펼쳐진다.
     await open(latest: true);
     expect(find.textContaining('성공적으로 반납'), findsOneWidget);
+
+    // 푸시 본문과 같은 알림이 있으면 최근 알림 대신 그것을 펼친다.
+    await open(latest: true, message: '서비스 안내 내용 ...');
+    expect(find.textContaining('서비스 안내 내용'), findsWidgets);
+    expect(find.textContaining('성공적으로 반납'), findsNothing);
   });
 }

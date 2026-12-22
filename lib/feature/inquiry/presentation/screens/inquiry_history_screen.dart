@@ -105,6 +105,7 @@ class _InquiryHistoryViewState extends State<_InquiryHistoryView> {
       for (final e in state.items)
         if (_filter.accepts(e)) e,
     ]..sort(_sort.compare);
+    final focusEntry = widget.focus?.pick(state.items);
     final counts = {
       _Filter.all: state.items.length,
       _Filter.inquiry: state.inquiryCount,
@@ -198,7 +199,7 @@ class _InquiryHistoryViewState extends State<_InquiryHistoryView> {
                               _HistoryCard(
                                 key: ValueKey((entry.kind, entry.id)),
                                 entry: entry,
-                                focused: widget.focus?.matches(entry) ?? false,
+                                focused: identical(focusEntry, entry),
                               ),
                           ],
                         ),

@@ -33,6 +33,10 @@ HistoryFocus? pushTargetOf(Map<String, dynamic> data) {
   if (inquiryId != null) return HistoryFocus(report: false, id: inquiryId);
   final reportId = int.tryParse('${data['lossReportId'] ?? ''}');
   if (reportId != null) return HistoryFocus(report: true, id: reportId);
+  // 서버는 지금 번호 없이 `type`만 보낸다. 문의 알림이면 가장 최근 답변을 보여 준다.
+  if ('${data['type']}'.startsWith('INQUIRY_')) {
+    return const HistoryFocus(report: false);
+  }
   return null;
 }
 

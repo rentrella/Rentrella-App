@@ -39,6 +39,7 @@ class ApiNotificationRepository implements NotificationRepository {
     final (status, title) = switch (json['type']) {
       'OVERDUE' => (NotificationStatus.overdue, umbrella ?? '연체 안내'),
       'RETURNED' => (NotificationStatus.returned, umbrella ?? '반납 완료'),
+      'INQUIRY_ANSWERED' => (NotificationStatus.inquiry, '문의 답변 도착'),
       'INQUIRY_COMPLETED' => (NotificationStatus.inquiry, '문의 처리 완료'),
       _ => (NotificationStatus.service, '서비스 안내'),
     };
@@ -65,6 +66,10 @@ class ApiNotificationRepository implements NotificationRepository {
     if (inquiryId != null) return HistoryFocus(report: false, id: inquiryId);
     final reportId = (json['lossReportId'] as num?)?.toInt();
     if (reportId != null) return HistoryFocus(report: true, id: reportId);
+    // 번호가 오기 전에는 문의 알림을 가장 최근 답변으로 안내한다.
+    if ('${json['type']}'.startsWith('INQUIRY_')) {
+      return const HistoryFocus(report: false);
+    }
     return null;
   }
 

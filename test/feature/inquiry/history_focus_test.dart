@@ -16,12 +16,12 @@ void main() {
       HistoryFocus.fromQuery({'type': 'inquiry', 'id': '2'}),
       const HistoryFocus(report: false, id: 2),
     );
-    expect(
-      HistoryFocus.fromQuery({'type': 'report', 'id': '5'})?.query,
-      {'type': 'report', 'id': '5'},
-    );
+    expect(HistoryFocus.fromQuery({'type': 'report', 'id': '5'})?.query, {
+      'type': 'report',
+      'id': '5',
+    });
     expect(HistoryFocus.fromQuery({'type': 'x', 'id': '2'}), isNull);
-    expect(HistoryFocus.fromQuery({'type': 'inquiry'}), isNull);
+    expect(HistoryFocus.fromQuery({'type': 'inquiry'})?.id, isNull);
 
     expect(
       pushTargetOf({'inquiryId': '7'}),
@@ -32,6 +32,11 @@ void main() {
       const HistoryFocus(report: true, id: 3),
     );
     expect(pushTargetOf({'other': '1'}), isNull);
+    // 서버가 지금 보내는 형태: 번호 없이 type만
+    expect(
+      pushTargetOf({'type': 'INQUIRY_ANSWERED'}),
+      const HistoryFocus(report: false),
+    );
   });
 
   testWidgets('알림에서 넘어오면 가리킨 문의가 펼쳐져 답변이 보인다', (tester) async {
@@ -65,6 +70,10 @@ void main() {
     expect(find.textContaining(answer), findsNothing);
 
     await open(const HistoryFocus(report: false, id: 2));
+    expect(find.textContaining(answer), findsOneWidget);
+
+    // 번호 없이 오면 가장 최근에 답변된 문의
+    await open(const HistoryFocus(report: false));
     expect(find.textContaining(answer), findsOneWidget);
   });
 }

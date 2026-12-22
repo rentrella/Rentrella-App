@@ -19,7 +19,10 @@ import 'package:rentrella/feature/inquiry/presentation/widgets/inquiry_sheet.dar
 
 /// 문의·신고 내역 (홈 · 마이페이지에서 진입) — 내가 남긴 문의·분실 신고와 관리자 답변
 class InquiryHistoryScreen extends StatelessWidget {
-  const InquiryHistoryScreen({super.key});
+  const InquiryHistoryScreen({super.key, this.focus});
+
+  /// 알림에서 넘어왔을 때 펼쳐 보여 줄 문의·신고
+  final HistoryFocus? focus;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +31,7 @@ class InquiryHistoryScreen extends StatelessWidget {
         inquiryRepository: context.read(),
         lossReportRepository: context.read(),
       )..add(const InquiryHistoryStarted()),
-      child: const _InquiryHistoryView(),
+      child: _InquiryHistoryView(focus: focus),
     );
   }
 }
@@ -67,7 +70,9 @@ enum _Sort {
 }
 
 class _InquiryHistoryView extends StatefulWidget {
-  const _InquiryHistoryView();
+  const _InquiryHistoryView({this.focus});
+
+  final HistoryFocus? focus;
 
   @override
   State<_InquiryHistoryView> createState() => _InquiryHistoryViewState();
@@ -76,6 +81,16 @@ class _InquiryHistoryView extends StatefulWidget {
 class _InquiryHistoryViewState extends State<_InquiryHistoryView> {
   _Filter _filter = _Filter.all;
   _Sort _sort = _Sort.newest;
+
+  @override
+  void didUpdateWidget(_InquiryHistoryView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.focus != null && widget.focus != oldWidget.focus) {
+      // 이미 열려 있는 화면으로 새 알림이 오면 목록을 다시 받아 그 건을 보여 준다.
+      _filter = _Filter.all;
+      context.read<InquiryHistoryBloc>().add(const InquiryHistoryStarted());
+    }
+  }
 
   Future<void> _newInquiry() async {
     final bloc = context.read<InquiryHistoryBloc>();
@@ -166,18 +181,26 @@ class _InquiryHistoryViewState extends State<_InquiryHistoryView> {
                           ),
                         ),
                       )
-                    : ListView.separated(
+                    // 알림에서 온 카드로 스크롤하려면 카드가 모두 만들어져 있어야 해서
+                    // (내역은 많지 않다) 느긋하게 만드는 목록 대신 Column을 쓴다.
+                    : SingleChildScrollView(
                         padding: EdgeInsets.fromLTRB(
                           AppSpacing.s16,
                           AppSpacing.s14,
                           AppSpacing.s16,
                           AppSpacing.s14,
                         ),
-                        itemCount: items.length,
-                        separatorBuilder: (_, _) => AppSpacing.s10.gapH,
-                        itemBuilder: (context, i) => _HistoryCard(
-                          key: ValueKey((items[i].kind, items[i].id)),
-                          entry: items[i],
+                        child: Column(
+                          crossAxisAlignment: .stretch,
+                          spacing: AppSpacing.s10,
+                          children: [
+                            for (final entry in items)
+                              _HistoryCard(
+                                key: ValueKey((entry.kind, entry.id)),
+                                entry: entry,
+                                focused: widget.focus?.matches(entry) ?? false,
+                              ),
+                          ],
                         ),
                       ),
               ),
@@ -283,9 +306,12 @@ class _Empty extends StatelessWidget {
 
 /// 내역 카드. 누르면 내용 전체와 관리자 답변(신고는 처리 메모)이 펼쳐진다.
 class _HistoryCard extends StatefulWidget {
-  const _HistoryCard({super.key, required this.entry});
+  const _HistoryCard({super.key, required this.entry, this.focused = false});
 
   final HistoryEntry entry;
+
+  /// 알림에서 넘어와 가리킨 카드. 펼치고 화면에 보이도록 스크롤한다.
+  final bool focused;
 
   @override
   State<_HistoryCard> createState() => _HistoryCardState();
@@ -294,7 +320,34 @@ class _HistoryCard extends StatefulWidget {
 class _HistoryCardState extends State<_HistoryCard> {
   static final _format = DateFormat('yyyy-MM-dd HH:mm');
 
-  bool _expanded = false;
+  late bool _expanded = widget.focused;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.focused) _reveal();
+  }
+
+  @override
+  void didUpdateWidget(_HistoryCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.focused && !oldWidget.focused) {
+      setState(() => _expanded = true);
+      _reveal();
+    }
+  }
+
+  void _reveal() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Scrollable.ensureVisible(
+        context,
+        alignment: 0.1,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

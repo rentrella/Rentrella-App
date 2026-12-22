@@ -3,7 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rentrella/core/enum/notification_status.dart';
+import 'package:rentrella/core/routes/app_route.dart';
 import 'package:rentrella/core/theme/color/app_colors.dart';
 import 'package:rentrella/core/theme/constants/app_radius.dart';
 import 'package:rentrella/core/theme/constants/app_spacing.dart';
@@ -261,6 +263,12 @@ class _NotificationViewState extends State<_NotificationView> {
                                   model: item,
                                   expanded: expanded,
                                   tucked: tucked,
+                                  onOpenTarget: item.target == null
+                                      ? null
+                                      : () => context.pushNamed(
+                                          AppRoutes.inquiry.name,
+                                          queryParameters: item.target!.query,
+                                        ),
                                   onPressed: () {
                                     if (!expanded) {
                                       context

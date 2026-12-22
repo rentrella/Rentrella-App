@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rentrella/feature/home/presentation/screens/home_screen.dart';
 import 'package:rentrella/feature/home/presentation/widgets/home_scope.dart';
 
+import 'package:rentrella/feature/inquiry/data/models/history_entry.dart';
 import 'package:rentrella/feature/inquiry/presentation/screens/inquiry_history_screen.dart';
 import 'package:rentrella/feature/my_page/presentation/screens/my_page_screen.dart';
 import 'package:rentrella/feature/my_page/presentation/screens/notification_screen.dart';
@@ -31,7 +32,9 @@ class MainRoute extends GoRoute {
               GoRoute(
                 path: AppRoutes.inquiry.path,
                 name: AppRoutes.inquiry.name,
-                builder: (context, state) => const InquiryHistoryScreen(),
+                builder: (context, state) => InquiryHistoryScreen(
+                  focus: HistoryFocus.fromQuery(state.uri.queryParameters),
+                ),
               ),
               GoRoute(
                 path: AppRoutes.accountAndSetting.path,

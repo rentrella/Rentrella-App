@@ -2,11 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rentrella/core/config/app_policy.dart';
 import 'package:rentrella/core/push/push_registrar.dart';
+import 'package:rentrella/core/routes/app_route.dart';
 import 'package:rentrella/core/widgets/app_toast.dart';
 import 'package:rentrella/feature/home/bloc/home_bloc.dart';
 import 'package:rentrella/feature/home/data/home_preloader.dart';
+import 'package:rentrella/feature/inquiry/data/models/history_entry.dart';
 import 'package:rentrella/feature/my_page/bloc/notification_badge/notification_badge_cubit.dart';
 import 'package:rentrella/feature/my_page/bloc/notification_setting/notification_setting_bloc.dart';
 import 'package:rentrella/feature/my_page/bloc/profile/profile_cubit.dart';
@@ -83,6 +86,22 @@ class _RefreshOnShowState extends State<_RefreshOnShow> {
   late final AppLifecycleListener _lifecycle;
   Timer? _poll;
   StreamSubscription<ForegroundPush>? _push;
+  StreamSubscription<HistoryFocus>? _tap;
+
+  /// 푸시를 눌러 들어왔으면 그 문의·신고 내역으로 보낸다.
+  void _openPendingPush() {
+    final target = pendingPushTarget;
+    if (target == null || !mounted) return;
+    pendingPushTarget = null;
+    final router = GoRouter.of(context);
+    final onInquiry = router.state.uri.path == AppRoutes.inquiry.fullPath;
+    // 이미 내역 화면이면 그 자리에서 바꾸고, 아니면 위에 올려 뒤로 가면 돌아오게 한다.
+    if (onInquiry) {
+      router.goNamed(AppRoutes.inquiry.name, queryParameters: target.query);
+    } else {
+      router.pushNamed(AppRoutes.inquiry.name, queryParameters: target.query);
+    }
+  }
 
   void _startPolling() {
     _poll?.cancel();
@@ -111,11 +130,14 @@ class _RefreshOnShowState extends State<_RefreshOnShow> {
       final text = push.body ?? push.title;
       if (text != null) AppToast.show(context, text);
     });
+    _tap = pushTaps.listen((_) => _openPendingPush());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openPendingPush());
   }
 
   @override
   void dispose() {
     _push?.cancel();
+    _tap?.cancel();
     _poll?.cancel();
     _lifecycle.dispose();
     super.dispose();

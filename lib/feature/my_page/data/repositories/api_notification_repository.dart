@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:rentrella/core/enum/notification_status.dart';
 import 'package:rentrella/core/network/api_exception.dart';
 import 'package:rentrella/core/network/server_date.dart';
+import 'package:rentrella/feature/inquiry/data/models/history_entry.dart';
 import 'package:rentrella/feature/my_page/data/models/notification_model.dart';
 import 'package:rentrella/feature/my_page/data/repositories/notification_repository.dart';
 
@@ -54,7 +55,17 @@ class ApiNotificationRepository implements NotificationRepository {
       endDate: status == NotificationStatus.returned ? returnedAt : dueAt,
       overdue: overdue == null || overdue.isNegative ? null : overdue,
       read: json['read'] as bool? ?? false,
+      target: _target(json),
     );
+  }
+
+  /// 문의·신고 알림은 대상 번호를 `inquiryId`·`lossReportId`로 알려준다.
+  static HistoryFocus? _target(Map<String, dynamic> json) {
+    final inquiryId = (json['inquiryId'] as num?)?.toInt();
+    if (inquiryId != null) return HistoryFocus(report: false, id: inquiryId);
+    final reportId = (json['lossReportId'] as num?)?.toInt();
+    if (reportId != null) return HistoryFocus(report: true, id: reportId);
+    return null;
   }
 
   @override

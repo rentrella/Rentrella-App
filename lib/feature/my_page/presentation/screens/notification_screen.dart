@@ -3,7 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rentrella/core/enum/notification_status.dart';
+import 'package:rentrella/core/routes/app_route.dart';
 import 'package:rentrella/core/theme/color/app_colors.dart';
 import 'package:rentrella/core/theme/constants/app_radius.dart';
 import 'package:rentrella/core/theme/constants/app_spacing.dart';
@@ -46,21 +48,26 @@ const _tabDuration = Duration(milliseconds: 220);
 
 /// 알림 (홈 상단 종 버튼에서 진입)
 class NotificationScreen extends StatelessWidget {
-  const NotificationScreen({super.key});
+  const NotificationScreen({super.key, this.focusId});
+
+  /// 푸시를 눌러 들어왔을 때 펼쳐 보여 줄 알림 번호
+  final int? focusId;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) =>
           NotificationHistoryBloc(notificationRepository: context.read())
-            ..add(const NotificationHistoryStarted()),
-      child: const _NotificationView(),
+            ..add(NotificationHistoryStarted(focusId: focusId)),
+      child: _NotificationView(focusId: focusId),
     );
   }
 }
 
 class _NotificationView extends StatefulWidget {
-  const _NotificationView();
+  const _NotificationView({this.focusId});
+
+  final int? focusId;
 
   @override
   State<_NotificationView> createState() => _NotificationViewState();
@@ -72,6 +79,33 @@ class _NotificationViewState extends State<_NotificationView> {
   /// 펼쳐 놓은 알림 id
   int? _expandedId;
 
+  /// 푸시로 가리킨 알림을 이미 펼쳤는지
+  bool _focused = false;
+
+  @override
+  void didUpdateWidget(_NotificationView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.focusId != oldWidget.focusId) {
+      _focused = false;
+      _filter = _Filter.all;
+      context.read<NotificationHistoryBloc>().add(
+        NotificationHistoryStarted(focusId: widget.focusId),
+      );
+    }
+  }
+
+  /// 가리킨 알림이 목록에 들어오면 펼치고 읽음 처리한다. 한 페이지가 5개라 스크롤은 필요 없다.
+  void _focusIfLoaded(NotificationHistoryState state) {
+    final id = widget.focusId;
+    if (_focused || id == null || !state.items.any((e) => e.id == id)) return;
+    _focused = true;
+    context.read<NotificationHistoryBloc>().add(NotificationHistoryOpened(id));
+    setState(() {
+      _filter = _Filter.all;
+      _expandedId = id;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<NotificationHistoryBloc>();
@@ -81,223 +115,238 @@ class _NotificationViewState extends State<_NotificationView> {
         .where((e) => _filter.matches(e) || e.id == _expandedId)
         .toList();
 
-    return BaseScaffold(
-      backgroundColor: AppColors.surfaceSub,
-      appBar: const AppBackBar(title: '알림 내역', emphasis: false),
-      body: Column(
-        crossAxisAlignment: .stretch,
-        children: [
-          Container(
-            color: AppColors.white,
-            padding: .symmetric(
-              horizontal: AppSpacing.s16,
-              vertical: AppSpacing.s10,
-            ),
-            child: Row(
-              spacing: AppSpacing.s8,
-              children: [
-                Expanded(
-                  child: Text.rich(
-                    TextSpan(
-                      children: [
-                        const TextSpan(text: '전체 알림 '),
-                        TextSpan(
-                          text: '${state.total}',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.text,
-                          ),
-                        ),
-                        const TextSpan(text: '개'),
-                      ],
-                    ),
-                    style: AppTextStyle.micro.copyWith(
-                      fontWeight: FontWeight.w400,
-                      color: AppColors.textMuted,
-                    ),
-                  ),
-                ),
-                _OutlineButton(
-                  label: '모두 읽음',
-                  onPressed: state.unread == 0
-                      ? null
-                      : () => bloc.add(
-                          const NotificationHistoryReadAllRequested(),
-                        ),
-                ),
-                _OutlineButton(
-                  label: '읽은 알림 삭제',
-                  onPressed: state.total == 0
-                      ? null
-                      : () => bloc.add(
-                          const NotificationHistoryDeleteReadRequested(),
-                        ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            decoration: const BoxDecoration(
+    return BlocListener<NotificationHistoryBloc, NotificationHistoryState>(
+      listener: (context, state) => _focusIfLoaded(state),
+      child: BaseScaffold(
+        backgroundColor: AppColors.surfaceSub,
+        appBar: const AppBackBar(title: '알림 내역', emphasis: false),
+        body: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            Container(
               color: AppColors.white,
-              border: Border(bottom: BorderSide(color: AppColors.subL_4)),
-            ),
-            padding: .symmetric(horizontal: AppSpacing.s8),
-            child: Stack(
-              children: [
-                Row(
-                  children: [
-                    for (final filter in _Filter.values)
-                      Expanded(
-                        child: _Tab(
-                          label: filter.label,
-                          count: filter == _Filter.unread ? state.unread : 0,
-                          selected: filter == _filter,
-                          onPressed: () => setState(() => _filter = filter),
-                        ),
+              padding: .symmetric(
+                horizontal: AppSpacing.s16,
+                vertical: AppSpacing.s10,
+              ),
+              child: Row(
+                spacing: AppSpacing.s8,
+                children: [
+                  Expanded(
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          const TextSpan(text: '전체 알림 '),
+                          TextSpan(
+                            text: '${state.total}',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.text,
+                            ),
+                          ),
+                          const TextSpan(text: '개'),
+                        ],
                       ),
-                  ],
-                ),
-                // 선택 표시 밑줄 — 탭을 바꾸면 그 자리로 미끄러져 간다.
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: IgnorePointer(
-                    child: AnimatedAlign(
-                      duration: _tabDuration,
-                      curve: Curves.easeOutCubic,
-                      alignment: Alignment(
-                        -1 + 2 * _filter.index / (_Filter.values.length - 1),
-                        0,
-                      ),
-                      child: FractionallySizedBox(
-                        widthFactor: 1 / _Filter.values.length,
-                        child: const ColoredBox(
-                          color: AppColors.text,
-                          child: SizedBox(height: 2),
-                        ),
+                      style: AppTextStyle.micro.copyWith(
+                        fontWeight: FontWeight.w400,
+                        color: AppColors.textMuted,
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: AnimatedSwitcher(
-              duration: _tabDuration,
-              switchInCurve: Curves.easeOut,
-              child: KeyedSubtree(
-                key: ValueKey(_filter),
-                child: state.total == 0
-                    ? state.status.isLoading
-                          ? const SizedBox.shrink()
-                          : const EmptyState(
-                              icon: AppIcon.bell,
-                              title: '새로운 알림이 없어요',
-                              description:
-                                  '우산 대여·반납과 문의 답변 소식이\n생기면 여기에서 알려드릴게요.',
-                            )
-                    : items.isEmpty
-                    ? Center(
-                        child: Text(
-                          state.status.isLoading ? '' : '알림이 없어요.',
-                          style: AppTextStyle.caption.copyWith(
-                            color: AppColors.textMuted,
+                  _OutlineButton(
+                    label: '모두 읽음',
+                    onPressed: state.unread == 0
+                        ? null
+                        : () => bloc.add(
+                            const NotificationHistoryReadAllRequested(),
                           ),
-                        ),
-                      )
-                    : ListView.builder(
-                        padding: EdgeInsets.fromLTRB(
-                          AppSpacing.s16,
-                          AppSpacing.s4,
-                          AppSpacing.s16,
-                          AppSpacing.s16,
-                        ),
-                        itemCount: items.length,
-                        itemBuilder: (context, index) {
-                          final item = items[index];
-                          final group = AppDateUtils.formatDayGroup(item.date);
-                          String groupOf(int i) =>
-                              AppDateUtils.formatDayGroup(items[i].date);
-                          final first =
-                              index == 0 || groupOf(index - 1) != group;
-                          final hasNext =
-                              index + 1 < items.length &&
-                              groupOf(index + 1) == group;
-                          final expanded = _expandedId == item.id;
-                          // 같은 날짜의 다음 카드가 이 카드 아래쪽을 덮는다.
-                          // 펼친 카드는 가려지지 않도록 다음 카드와 간격을 둔다.
-                          final tucked = hasNext && !expanded;
-
-                          return Column(
-                            crossAxisAlignment: .stretch,
-                            children: [
-                              if (first)
-                                Padding(
-                                  padding: .symmetric(
-                                    horizontal: AppSpacing.s4,
-                                    vertical: AppSpacing.s10,
-                                  ),
-                                  child: Text(
-                                    group,
-                                    style: AppTextStyle.micro.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.textMuted,
-                                    ),
-                                  ),
-                                ),
-                              TweenAnimationBuilder<double>(
-                                duration: _tabDuration,
-                                curve: Curves.easeOut,
-                                tween: Tween(
-                                  end: tucked
-                                      ? NotificationCard.overlap
-                                      : (hasNext ? -AppSpacing.s8 : 0),
-                                ),
-                                builder: (context, overlap, child) =>
-                                    _Tuck(overlap: overlap, child: child),
-                                child: NotificationCard(
-                                  model: item,
-                                  expanded: expanded,
-                                  tucked: tucked,
-                                  onPressed: () {
-                                    if (!expanded) {
-                                      context
-                                          .read<NotificationHistoryBloc>()
-                                          .add(
-                                            NotificationHistoryOpened(item.id),
-                                          );
-                                    }
-                                    setState(
-                                      () => _expandedId = expanded
-                                          ? null
-                                          : item.id,
-                                    );
-                                  },
-                                ),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
+                  ),
+                  _OutlineButton(
+                    label: '읽은 알림 삭제',
+                    onPressed: state.total == 0
+                        ? null
+                        : () => bloc.add(
+                            const NotificationHistoryDeleteReadRequested(),
+                          ),
+                  ),
+                ],
               ),
             ),
-          ),
-          if (state.lastPage > 1)
-            _Pager(
-              page: state.page,
-              lastPage: state.lastPage,
-              onPrev: state.hasPrev
-                  ? () =>
-                        bloc.add(NotificationHistoryPageChanged(state.page - 1))
-                  : null,
-              onNext: state.hasNext
-                  ? () =>
-                        bloc.add(NotificationHistoryPageChanged(state.page + 1))
-                  : null,
+            Container(
+              decoration: const BoxDecoration(
+                color: AppColors.white,
+                border: Border(bottom: BorderSide(color: AppColors.subL_4)),
+              ),
+              padding: .symmetric(horizontal: AppSpacing.s8),
+              child: Stack(
+                children: [
+                  Row(
+                    children: [
+                      for (final filter in _Filter.values)
+                        Expanded(
+                          child: _Tab(
+                            label: filter.label,
+                            count: filter == _Filter.unread ? state.unread : 0,
+                            selected: filter == _filter,
+                            onPressed: () => setState(() => _filter = filter),
+                          ),
+                        ),
+                    ],
+                  ),
+                  // 선택 표시 밑줄 — 탭을 바꾸면 그 자리로 미끄러져 간다.
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: IgnorePointer(
+                      child: AnimatedAlign(
+                        duration: _tabDuration,
+                        curve: Curves.easeOutCubic,
+                        alignment: Alignment(
+                          -1 + 2 * _filter.index / (_Filter.values.length - 1),
+                          0,
+                        ),
+                        child: FractionallySizedBox(
+                          widthFactor: 1 / _Filter.values.length,
+                          child: const ColoredBox(
+                            color: AppColors.text,
+                            child: SizedBox(height: 2),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-        ],
+            Expanded(
+              child: AnimatedSwitcher(
+                duration: _tabDuration,
+                switchInCurve: Curves.easeOut,
+                child: KeyedSubtree(
+                  key: ValueKey(_filter),
+                  child: state.total == 0
+                      ? state.status.isLoading
+                            ? const SizedBox.shrink()
+                            : const EmptyState(
+                                icon: AppIcon.bell,
+                                title: '새로운 알림이 없어요',
+                                description:
+                                    '우산 대여·반납과 문의 답변 소식이\n생기면 여기에서 알려드릴게요.',
+                              )
+                      : items.isEmpty
+                      ? Center(
+                          child: Text(
+                            state.status.isLoading ? '' : '알림이 없어요.',
+                            style: AppTextStyle.caption.copyWith(
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                        )
+                      : ListView.builder(
+                          padding: EdgeInsets.fromLTRB(
+                            AppSpacing.s16,
+                            AppSpacing.s4,
+                            AppSpacing.s16,
+                            AppSpacing.s16,
+                          ),
+                          itemCount: items.length,
+                          itemBuilder: (context, index) {
+                            final item = items[index];
+                            final group = AppDateUtils.formatDayGroup(
+                              item.date,
+                            );
+                            String groupOf(int i) =>
+                                AppDateUtils.formatDayGroup(items[i].date);
+                            final first =
+                                index == 0 || groupOf(index - 1) != group;
+                            final hasNext =
+                                index + 1 < items.length &&
+                                groupOf(index + 1) == group;
+                            final expanded = _expandedId == item.id;
+                            // 같은 날짜의 다음 카드가 이 카드 아래쪽을 덮는다.
+                            // 펼친 카드는 가려지지 않도록 다음 카드와 간격을 둔다.
+                            final tucked = hasNext && !expanded;
+
+                            return Column(
+                              crossAxisAlignment: .stretch,
+                              children: [
+                                if (first)
+                                  Padding(
+                                    padding: .symmetric(
+                                      horizontal: AppSpacing.s4,
+                                      vertical: AppSpacing.s10,
+                                    ),
+                                    child: Text(
+                                      group,
+                                      style: AppTextStyle.micro.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.textMuted,
+                                      ),
+                                    ),
+                                  ),
+                                TweenAnimationBuilder<double>(
+                                  duration: _tabDuration,
+                                  curve: Curves.easeOut,
+                                  tween: Tween(
+                                    end: tucked
+                                        ? NotificationCard.overlap
+                                        : (hasNext ? -AppSpacing.s8 : 0),
+                                  ),
+                                  builder: (context, overlap, child) =>
+                                      _Tuck(overlap: overlap, child: child),
+                                  child: NotificationCard(
+                                    model: item,
+                                    expanded: expanded,
+                                    tucked: tucked,
+                                    onOpenTarget: item.target == null
+                                        ? null
+                                        : () => context.pushNamed(
+                                            AppRoutes.inquiry.name,
+                                            queryParameters: item.target!.query,
+                                          ),
+                                    onPressed: () {
+                                      if (!expanded) {
+                                        context
+                                            .read<NotificationHistoryBloc>()
+                                            .add(
+                                              NotificationHistoryOpened(
+                                                item.id,
+                                              ),
+                                            );
+                                      }
+                                      setState(
+                                        () => _expandedId = expanded
+                                            ? null
+                                            : item.id,
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                ),
+              ),
+            ),
+            if (state.lastPage > 1)
+              _Pager(
+                page: state.page,
+                lastPage: state.lastPage,
+                onPrev: state.hasPrev
+                    ? () => bloc.add(
+                        NotificationHistoryPageChanged(state.page - 1),
+                      )
+                    : null,
+                onNext: state.hasNext
+                    ? () => bloc.add(
+                        NotificationHistoryPageChanged(state.page + 1),
+                      )
+                    : null,
+              ),
+          ],
+        ),
       ),
     );
   }

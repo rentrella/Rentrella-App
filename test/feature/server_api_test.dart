@@ -150,6 +150,25 @@ void main() {
     expect(me.rentalId, isNull);
   });
 
+  test('알림: 문의 답변 알림은 대상 문의 번호를 읽는다', () async {
+    adapter.on('GET /alarm', 200, [
+      {
+        'id': 9,
+        'type': 'INQUIRY_COMPLETED',
+        'message': '답변이 달렸어요.',
+        'createdAt': '2026-12-08T10:00:00',
+        'read': false,
+        'inquiryId': 4,
+      },
+    ]);
+    final page = await ApiNotificationRepository(
+      dio: client(),
+    ).fetchNotifications(page: 1);
+    final target = page.items.single.target!;
+    expect(target.report, isFalse);
+    expect(target.id, 4);
+  });
+
   test('알림: 읽음 여부와 연체 정보를 읽고, 읽음·삭제를 서버에 보낸다', () async {
     adapter
       ..on('GET /alarm', 200, [

@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:rentrella/feature/inquiry/data/models/history_entry.dart';
 
 /// 앱이 열려 있을 때 도착한 푸시의 내용. (이때는 시스템이 알림을 띄우지 않는다)
 class ForegroundPush {
@@ -17,6 +18,47 @@ final _foregroundPushes = StreamController<ForegroundPush>.broadcast();
 
 /// 앱이 열려 있을 때 도착한 푸시. 화면에서 직접 안내를 보여준다.
 Stream<ForegroundPush> get foregroundPushes => _foregroundPushes.stream;
+
+/// 눌러서 연 푸시가 가리키는 곳. [history]가 있으면 문의·신고 내역, 없으면 알림 화면
+/// ([notificationId]가 있으면 그 알림에 맞춘다).
+class PushTarget {
+  const PushTarget({this.history, this.notificationId});
+
+  final HistoryFocus? history;
+  final int? notificationId;
+}
+
+final _pushTaps = StreamController<PushTarget>.broadcast();
+
+/// 알림을 눌러 앱을 연 푸시. 앱이 켜져 있을 때 온 것.
+Stream<PushTarget> get pushTaps => _pushTaps.stream;
+
+/// 아직 화면이 받아 가지 못한 푸시 탭. 앱이 꺼져 있다가 열렸거나 로그인 전이면 여기 남는다.
+PushTarget? pendingPushTarget;
+
+/// 푸시 데이터에서 가리키는 곳을 읽는다. 문의 번호(`inquiryId`)나 신고 번호
+/// (`lossReportId`)가 있으면 내역 화면, 아니면 알림 화면(`notificationId`가 있으면 그 알림)이다.
+PushTarget pushTargetOf(Map<String, dynamic> data) {
+  final inquiryId = int.tryParse('${data['inquiryId'] ?? ''}');
+  if (inquiryId != null) {
+    return PushTarget(history: HistoryFocus(report: false, id: inquiryId));
+  }
+  final reportId = int.tryParse('${data['lossReportId'] ?? ''}');
+  if (reportId != null) {
+    return PushTarget(history: HistoryFocus(report: true, id: reportId));
+  }
+  return PushTarget(
+    notificationId: int.tryParse(
+      '${data['notificationId'] ?? data['alarmId'] ?? ''}',
+    ),
+  );
+}
+
+void _openPush(RemoteMessage message) {
+  final target = pushTargetOf(message.data);
+  pendingPushTarget = target;
+  _pushTaps.add(target);
+}
 
 /// 푸시 토큰의 출처. 테스트에서는 가짜로 바꿔 끼운다.
 abstract interface class PushTokenSource {
@@ -40,6 +82,9 @@ class FirebasePushTokenSource implements PushTokenSource {
       _listening = true;
       // ignore: deprecated_member_use
       messaging.onTokenRefresh.listen(_refreshes.add);
+      FirebaseMessaging.onMessageOpenedApp.listen(_openPush);
+      final initial = await messaging.getInitialMessage();
+      if (initial != null) _openPush(initial);
       FirebaseMessaging.onMessage.listen((message) {
         final notification = message.notification;
         _foregroundPushes.add(

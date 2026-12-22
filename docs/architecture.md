@@ -158,4 +158,7 @@ auth 내부 공통은 `feature/auth/core/` 에 위치.
 ### 푸시 알림
 
 `lib/core/push/push_registrar.dart`가 로그인·앱 시작 때 FCM 토큰을 `POST /alarm/push-tokens`에 등록하고, 로그아웃 때 `DELETE`로 해제한다.
+푸시를 눌러 앱을 열면(`onMessageOpenedApp`·`getInitialMessage`) 데이터를 `PushTarget`으로 읽고(`pendingPushTarget`, `pushTaps`) `HomeScope`가 화면으로 보낸다.
+- `inquiryId`(신고는 `lossReportId`)가 있으면 문의·신고 내역(`/main/inquiry?type=inquiry|report&id=N`)으로 가 그 카드를 펼치고 스크롤한다. 알림 화면의 문의 알림에도 "답변 보기" 버튼이 있다. `GET /alarm`의 `INQUIRY_*` 알림도 같은 `inquiryId`를 준다. 번호가 없으면 가장 최근에 답변된 문의를 펼친다.
+- 그 외(연체·반납·관리자 메시지)는 알림 화면(`/main/notification_history?id=N`)으로 가 `notificationId`의 알림을 찾아 펼치고 읽음 처리한다(다른 페이지에 있으면 그 페이지를 연다). 서버 푸시에 `notificationId`가 없으면 그냥 알림 화면이 열린다.
 서버와 같은 Firebase 프로젝트의 `android/app/google-services.json`이 있어야 동작한다. iOS는 APNs 설정이 아직 없다.

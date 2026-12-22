@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:rentrella/core/enum/notification_status.dart';
+import 'package:rentrella/feature/inquiry/data/models/history_entry.dart';
 import 'package:rentrella/feature/my_page/data/models/notification_model.dart';
 import 'package:rentrella/feature/my_page/data/repositories/notification_repository.dart';
 
@@ -40,6 +41,7 @@ class MockNotificationRepository implements NotificationRepository {
       title: '문의 처리 완료',
       message: '문의 처리가 완료되었습니다.\n좀 더 나은 서비스를 제공하기 위해 노력할게요.',
       date: _start,
+      target: const HistoryFocus(report: false, id: 2),
     ),
   ];
 

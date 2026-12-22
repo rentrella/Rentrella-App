@@ -20,6 +20,7 @@ class NotificationCard extends StatelessWidget {
     required this.expanded,
     required this.onPressed,
     this.tucked = false,
+    this.onOpenTarget,
   });
 
   /// 다음 카드가 이 카드 아래쪽을 덮는 높이
@@ -31,6 +32,9 @@ class NotificationCard extends StatelessWidget {
   final NotificationModel model;
   final bool expanded;
   final VoidCallback onPressed;
+
+  /// 문의·신고 알림이면 그 내역 화면으로 가는 버튼을 펼친 카드에 보여준다.
+  final VoidCallback? onOpenTarget;
 
   (AppIcon, Color) get _leading => switch (model.status) {
     NotificationStatus.returned => (AppIcon.umbrellaFold, AppColors.primary),
@@ -183,6 +187,29 @@ class NotificationCard extends StatelessWidget {
                                 color: AppColors.subD_2,
                               ),
                             ),
+                            if (onOpenTarget != null)
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: TextButton(
+                                  onPressed: onOpenTarget,
+                                  style: TextButton.styleFrom(
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: AppSpacing.s4,
+                                    ),
+                                    minimumSize: Size.zero,
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                    foregroundColor: AppColors.action,
+                                  ),
+                                  child: Text(
+                                    model.target!.report ? '처리 내용 보기' : '답변 보기',
+                                    style: AppTextStyle.micro.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.action,
+                                    ),
+                                  ),
+                                ),
+                              ),
                             if (model.overdue != null)
                               Text(
                                 '+ 연체 ${AppDateUtils.formatDuration(model.overdue!)}',

@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:rentrella/core/enum/notification_status.dart';
+import 'package:rentrella/feature/inquiry/data/models/history_entry.dart';
 
 class NotificationModel extends Equatable {
   const NotificationModel({
@@ -11,6 +12,7 @@ class NotificationModel extends Equatable {
     this.endDate,
     this.overdue,
     this.read = false,
+    this.target,
   });
 
   final int id;
@@ -27,6 +29,9 @@ class NotificationModel extends Equatable {
 
   final bool read;
 
+  /// 이 알림이 알리는 문의·신고 (답변·처리 알림에서만)
+  final HistoryFocus? target;
+
   NotificationModel copyWith({int? id, bool? read}) => NotificationModel(
     id: id ?? this.id,
     status: status,
@@ -36,6 +41,7 @@ class NotificationModel extends Equatable {
     endDate: endDate,
     overdue: overdue,
     read: read ?? this.read,
+    target: target,
   );
 
   @override
@@ -48,6 +54,7 @@ class NotificationModel extends Equatable {
     endDate,
     overdue,
     read,
+    target,
   ];
 }
 

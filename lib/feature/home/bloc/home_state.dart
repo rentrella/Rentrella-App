@@ -30,6 +30,33 @@ final class HomeState extends Equatable {
 
   int get total => umbrellas.length;
 
+  /// 칸의 닫힘 정보. 서버가 알려준 값을 쓰고, 방금 대여·반납을 요청했다면
+  /// 서버가 닫는 시각을 줄 때까지 [ClosingPhase.opening]으로 기다린다.
+  ClosingInfo closingOf(UmbrellaModel item) {
+    if (myRental.hasRental && item.id == myRental.deviceId) return myClosing;
+    final returned = item.id == returnedDeviceId ? returnedAt : null;
+    return ClosingInfo(
+      closesAt: item.closesAt,
+      closing: item.closing,
+      openingUntil: returned?.add(AppPolicy.openingTimeout),
+    );
+  }
+
+  /// 방금 반납한 칸의 닫힘 정보
+  ClosingInfo? get returnClosing {
+    for (final item in umbrellas) {
+      if (item.id == returnedDeviceId) return closingOf(item);
+    }
+    return null;
+  }
+
+  /// 내가 대여 중인 칸의 닫힘 정보
+  ClosingInfo get myClosing => ClosingInfo(
+    closesAt: myRental.closesAt,
+    closing: myRental.closing,
+    openingUntil: myRental.rentedAt?.add(AppPolicy.openingTimeout),
+  );
+
   /// 나의 상태. 서버가 연체·대여 불가를 알려주면 그대로 따르고,
   /// 없으면 대여 여부와 대여 가능한 우산 수로 짐작한다.
   UmbrellaStatus get myStatus {

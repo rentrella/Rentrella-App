@@ -24,16 +24,14 @@ class UmbrellaCard extends StatelessWidget {
     this.blocked = false,
     this.onBorrow,
     this.onReturn,
-    this.rentedAt,
-    this.returnedAt,
+    this.closing,
   });
 
   factory UmbrellaCard.formMode(
     UmbrellaModel model, {
     VoidCallback? onBorrow,
     VoidCallback? onReturn,
-    DateTime? rentedAt,
-    DateTime? returnedAt,
+    ClosingInfo? closing,
     bool blocked = false,
   }) => UmbrellaCard._(
     title: '우산 #${NumberFormat('00').format(model.id)}',
@@ -53,8 +51,7 @@ class UmbrellaCard extends StatelessWidget {
     blocked: blocked && model.status == UmbrellaStatus.ready,
     onBorrow: onBorrow,
     onReturn: onReturn,
-    rentedAt: rentedAt,
-    returnedAt: returnedAt,
+    closing: closing,
   );
 
   final String title;
@@ -71,11 +68,8 @@ class UmbrellaCard extends StatelessWidget {
   /// "반납하기"를 눌렀을 때
   final VoidCallback? onReturn;
 
-  /// 내 대여의 시작 시각. 직후에는 반납 대신 잠금 카운트다운을 보여준다.
-  final DateTime? rentedAt;
-
-  /// 이 칸을 방금 반납한 시각. 직후에는 대여 대신 잠금 카운트다운을 보여준다.
-  final DateTime? returnedAt;
+  /// 이 칸이 자동으로 닫히는 예정 시각. 닫히기 전에는 반납·대여 대신 잠금 카운트다운을 보여준다.
+  final ClosingInfo? closing;
 
   /// 그리드에서 쓰는 카드 높이
   static double get height => 156.r;
@@ -157,14 +151,19 @@ class UmbrellaCard extends StatelessWidget {
           ),
           AppSpacing.s6.gapH,
           ClosingCountdown(
-            openedAt: switch (status) {
+            info: switch (status) {
               UmbrellaStatus.rentingByMe ||
-              UmbrellaStatus.overdueByMe => rentedAt,
-              UmbrellaStatus.ready => blocked ? null : returnedAt,
+              UmbrellaStatus.overdueByMe => closing,
+              UmbrellaStatus.ready => blocked ? null : closing,
               _ => null,
             },
-            builder: (context, seconds) => seconds != null
-                ? PrimaryButton(label: '$seconds초 후 잠겨요', onPressed: null)
+            builder: (context, phase, seconds) => phase != ClosingPhase.idle
+                ? PrimaryButton(
+                    label: phase.label(seconds, short: true),
+                    loading: phase != ClosingPhase.counting,
+                    labelSize: phase == ClosingPhase.counting ? null : 11.sp,
+                    onPressed: null,
+                  )
                 : PrimaryButton(
                     onPressed: blocked
                         ? null

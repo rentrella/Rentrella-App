@@ -82,6 +82,7 @@ SubmitButton.small(title: '로그아웃', color: AppColors.danger, onPressed: _l
 ```dart
 PrimaryButton(label: '대여하기', onPressed: () {})
 PrimaryButton.large(label: '반납하기', background: AppColors.g_2, onPressed: () {})
+PrimaryButton.large(label: '보관함을 여는 중이에요', loading: true, onPressed: null) // 라벨 왼쪽에 14px 로딩 표시. 좁은 자리는 labelSize로 글자를 줄인다
 PrimaryButton.large(label: '반납하기', background: AppColors.white, foreground: AppColors.action, onPressed: () {})
 ```
 
@@ -257,5 +258,5 @@ AppToast.show(context, '알림 받기를 켰어요.'); // 기본 info
 ## ReportButton · ClosingCountdown
 
 - `ReportButton` (`core/widgets/buttons/`): 상태 칩 오른쪽의 원형(24px) 분실 신고 버튼. 빨간 경고 삼각형 아이콘(`warningTriangle`). 홈 상단과 마이페이지 현재 상태 카드에서 쓴다.
-- `ClosingCountdown` (`core/widgets/umbrella/`): 대여·반납 직후(`openedAt`) 자동 잠금까지 남은 초를 `builder`에 1초마다 넘긴다. 남은 시간이 없으면 null.
+- `ClosingCountdown` (`core/widgets/umbrella/`): 서버가 알려준 `ClosingInfo`(`closesAt`·`closing`·`openingUntil`)로 단계(`ClosingPhase`: idle·opening·counting·closing)와 남은 초를 `builder`에 1초마다 넘긴다. 문구는 `ClosingPhase.label()`.
 

@@ -132,7 +132,7 @@ auth 내부 공통은 `feature/auth/core/` 에 위치.
 
 홈은 상단 바(`AppBanner` + 문의하기·알림·마이페이지 `HomeIconButton`), `HomeHero`(날씨 배경 위 대여 가능 수·날씨·나의 대여 상태), 고정되는 "우산 목록" 머리글, 2열 `UmbrellaCard` 그리드로 구성한다. 알림 버튼은 `NotificationBadgeCubit`의 미확인 알림 수가 있으면 빨간 점을 보인다. 날씨 영역은 맨 위에서 시작한 드래그로만 늘어나고, 중간에서 올라와 끝에 닿은 스크롤은 거기서 멈춘다. 앱을 보는 중에 온 푸시는 토스트로 알린다. 목록 머리글이 위에 붙으면 "맨 위로" 버튼이 나타난다.
 맨 위에서 더 당기면 `HomeHero`가 늘어났다가 놓으면 돌아온다(`SliverLayoutBuilder`의 `overlap` + `BouncingScrollPhysics`).
-대여·연체 중에는 `HomeHero`와 `MyStateCard`에 반납하기 버튼과 분실 신고 버튼이 나온다. 잠금은 서버가 대여 1분 뒤 자동으로 처리해 앱에 잠금 버튼이 없고, 그 1분 동안은 반납 버튼 자리(우산 목록 카드 포함)에 "N초 후 보관함이 잠겨요"가 보인다(`ClosingCountdown`, `AppPolicy.autoLockDelay`). 반납 직후 1분도 같다(대여 버튼 자리). 서버가 반납 시각을 주지 않아 `HomeState.returnedAt`에 앱이 기록하므로 앱을 다시 켜면 사라진다. `HomeHero`에는 구분선 아래 "반납 기한"·"남은 기간"(연체 시간) 두 칸이 붙는다.
+대여·연체 중에는 `HomeHero`와 `MyStateCard`에 반납하기 버튼과 분실 신고 버튼이 나온다. 잠금은 서버가 대여·반납 1분 뒤 자동으로 처리해 앱에 잠금 버튼이 없고, 그 동안은 반납 버튼 자리(우산 목록 카드 포함)에 "N초 후 보관함이 잠겨요"가 보인다(`ClosingCountdown`). 반납 직후도 같다(대여 버튼 자리). 닫히는 시각은 서버가 `/umbrella/me`·`/umbrella/slots`의 `closing`·`closesAt`으로 알려주고(`HomeState.closingOf`·`myClosing`·`returnClosing`), 앱은 단계(`ClosingPhase`)만 보여준다. 서버는 기기가 칸을 열었다고 보고한 뒤에야 닫기 명령을 만들므로, 요청 직후 그 시각이 오기 전에는 "보관함을 여는 중이에요"(로딩)를 `AppPolicy.openingTimeout`(30초)까지 보여주고, 시각이 지났는데 서버가 아직 `closing`이면 "보관함을 닫는 중이에요"를 보여준다. 반납 직후 칸은 서버가 알려주지 않아 앱이 `HomeState.returnedAt`·`returnedDeviceId`에 기록한다. `HomeHero`에는 구분선 아래 "반납 기한"·"남은 기간"(연체 시간) 두 칸이 붙는다.
 기간은 `AppDateUtils.formatDuration()`("6일 3시간 5분")으로 쓰고, 지금 시각으로 계산하는 곳은 `TickingBuilder`로 감싸 자동 갱신한다(연체는 앞에 "+"). 서버 값은 앱이 다시 보일 때와 대여·반납 때 새로 받고, 떠 있는 동안 `AppPolicy.homePollInterval`(10초)마다 내 대여·칸 상태를 조용히 받는다(`HomeScope`, `HomePolled`). 홈을 맨 위에서 당기면 `RefreshIndicator`가 내려와 날씨까지 새로고침하고, 끝날 때까지 유지된다.
 마이페이지 현재 상태 카드는 서버가 기한을 주면 대여 시작·반납 기한·남은 기간(연체는 연체 시간) 줄을 보여주고, 없으면 대여 가능·전체 우산 수를 보여준다. 나의 상태(`HomeState.myStatus`)는 `/umbrella/me`의 `status`를 따른다.
 
@@ -147,7 +147,7 @@ auth 내부 공통은 `feature/auth/core/` 에 위치.
 | 기능 | API | 비고 |
 |------|-----|------|
 | 인증 | `/auth/*` | 영어 오류 문구는 `ApiException`에서 한국어로 바꾼다 |
-| 우산 | `/umbrella/slots`, `/umbrella/me`, `/umbrella/Rental`, `/umbrella/return` | `/me`: 상태·대여 시작·반납 기한·`rentalId`(`locked`는 계정 대여 정지라 읽지 않음). `/slots`: 연체와 잠긴 사유. 칸별 대여자 이름은 없음 |
+| 우산 | `/umbrella/slots`, `/umbrella/me`, `/umbrella/Rental`, `/umbrella/return` | `/me`: 상태·대여 시작·반납 기한·`rentalId`·`closing`/`closesAt`(`locked`는 계정 대여 정지라 읽지 않음). `/slots`: 연체와 잠긴 사유, `closing`/`closesAt`. 칸별 대여자 이름은 없음 |
 | 날씨 | `GET /weather` | 실패해도 홈은 표시 |
 | 알림 | `GET /alarm`, `PATCH /alarm/{id}/read`, `PATCH·DELETE /alarm/read`, `PATCH /profile/notifications` | 읽음은 서버 `read`, 연체·반납 알림은 `deviceId`·기한 포함 |
 | 문의 | `POST /inquiry`, `GET /inquiry/me` | 내용만 보냄 (유형 없음). 내역에 관리자 답변 표시 |

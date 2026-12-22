@@ -27,7 +27,7 @@ class MyStateCard extends StatelessWidget {
     this.umbrellaId,
     this.rentedAt,
     this.dueAt,
-    this.returnedAt,
+    this.closing,
     this.onBorrow,
     this.onReturn,
     this.onReport,
@@ -45,7 +45,7 @@ class MyStateCard extends StatelessWidget {
   final DateTime? dueAt;
 
   /// 방금 반납한 시각. 직후에는 대여 버튼 대신 잠금 카운트다운을 보여준다.
-  final DateTime? returnedAt;
+  final ClosingInfo? closing;
 
   /// "우산 대여하기"를 눌렀을 때 (우산 목록으로 이동)
   final VoidCallback? onBorrow;
@@ -160,10 +160,11 @@ class MyStateCard extends StatelessWidget {
           switch (status) {
             UmbrellaStatus.rentingByMe ||
             UmbrellaStatus.overdueByMe => ClosingCountdown(
-              openedAt: rentedAt,
-              builder: (context, seconds) => seconds != null
+              info: closing,
+              builder: (context, phase, seconds) => phase != ClosingPhase.idle
                   ? PrimaryButton.large(
-                      label: '$seconds초 후 보관함이 잠겨요',
+                      label: phase.label(seconds),
+                      loading: phase != ClosingPhase.counting,
                       onPressed: null,
                     )
                   : PrimaryButton.large(
@@ -175,10 +176,16 @@ class MyStateCard extends StatelessWidget {
                     ),
             ),
             _ => ClosingCountdown(
-              openedAt: returnedAt,
-              builder: (context, seconds) => PrimaryButton.large(
-                label: seconds != null ? '$seconds초 후 보관함이 잠겨요' : '우산 대여하기',
-                onPressed: seconds == null && status == UmbrellaStatus.ready
+              info: closing,
+              builder: (context, phase, seconds) => PrimaryButton.large(
+                label: phase != ClosingPhase.idle
+                    ? phase.label(seconds)
+                    : '우산 대여하기',
+                loading:
+                    phase == ClosingPhase.opening ||
+                    phase == ClosingPhase.closing,
+                onPressed:
+                    phase == ClosingPhase.idle && status == UmbrellaStatus.ready
                     ? onBorrow
                     : null,
               ),

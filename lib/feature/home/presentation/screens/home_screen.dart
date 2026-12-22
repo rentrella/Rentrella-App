@@ -136,7 +136,9 @@ class _HomeViewState extends State<_HomeView> {
                                   : () => bloc.add(HomeUmbrellaReturned(myId)),
                               rentedAt: state.myRental.rentedAt,
                               dueAt: state.myRental.dueAt,
-                              returnedAt: state.returnedAt,
+                              closing: myId != null
+                                  ? state.myClosing
+                                  : state.returnClosing,
                               onReport:
                                   myId == null ||
                                       state.myRental.rentalId == null
@@ -193,8 +195,8 @@ class _HomeViewState extends State<_HomeView> {
                       AppSpacing.s24,
                     ),
                     sliver: ClosingCountdown(
-                      openedAt: state.returnedAt,
-                      builder: (context, lockSeconds) => SliverGrid.builder(
+                      info: state.returnClosing,
+                      builder: (context, phase, _) => SliverGrid.builder(
                         itemCount: state.umbrellas.length,
                         itemBuilder: (context, index) {
                           final item = state.umbrellas[index];
@@ -203,16 +205,13 @@ class _HomeViewState extends State<_HomeView> {
                             // 이미 빌린 우산이 있거나, 방금 반납한 칸이 잠기기 전이면 다른 칸은 빌릴 수 없다.
                             blocked:
                                 myId != null ||
-                                (lockSeconds != null &&
+                                (phase != ClosingPhase.idle &&
                                     item.id != state.returnedDeviceId),
                             onBorrow: () =>
                                 bloc.add(HomeUmbrellaBorrowed(item.id)),
                             onReturn: () =>
                                 bloc.add(HomeUmbrellaReturned(item.id)),
-                            rentedAt: state.myRental.rentedAt,
-                            returnedAt: item.id == state.returnedDeviceId
-                                ? state.returnedAt
-                                : null,
+                            closing: state.closingOf(item),
                           );
                         },
                         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(

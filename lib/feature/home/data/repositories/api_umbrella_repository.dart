@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:rentrella/core/enum/umbrella_status.dart';
 import 'package:rentrella/core/network/api_exception.dart';
+import 'package:rentrella/core/network/server_date.dart';
 import 'package:rentrella/feature/home/data/models/my_rental_model.dart';
 import 'package:rentrella/feature/home/data/models/umbrella_model.dart';
 import 'package:rentrella/feature/home/data/repositories/umbrella_repository.dart';
@@ -30,6 +31,8 @@ class ApiUmbrellaRepository implements UmbrellaRepository {
     final id = (json['deviceId'] as num).toInt();
     final rental = json['rentalStatus'];
     final overdue = rental == 'OVERDUE';
+    final closing = json['closing'] == true;
+    final closesAt = closing ? parseServerDate(json['closesAt']) : null;
 
     if (id == myRental.deviceId || rental == 'RENTED_BY_ME') {
       return UmbrellaModel(
@@ -37,13 +40,22 @@ class ApiUmbrellaRepository implements UmbrellaRepository {
         status: overdue || (id == myRental.deviceId && myRental.isOverdue)
             ? UmbrellaStatus.overdueByMe
             : UmbrellaStatus.rentingByMe,
+        closing: closing,
+        closesAt: closesAt,
       );
     }
     return switch (json['status']) {
-      'AVAILABLE' => UmbrellaModel(id: id, status: UmbrellaStatus.ready),
+      'AVAILABLE' => UmbrellaModel(
+        id: id,
+        status: UmbrellaStatus.ready,
+        closing: closing,
+        closesAt: closesAt,
+      ),
       'RENTED' => UmbrellaModel(
         id: id,
         status: overdue ? UmbrellaStatus.overdue : UmbrellaStatus.rented,
+        closing: closing,
+        closesAt: closesAt,
       ),
       _ => UmbrellaModel(
         id: id,

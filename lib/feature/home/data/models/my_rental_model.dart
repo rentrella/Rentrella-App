@@ -32,6 +32,8 @@ class MyRentalModel extends Equatable {
     this.unavailableReason,
     this.totalCount,
     this.availableCount,
+    this.closing = false,
+    this.closesAt,
   });
 
   factory MyRentalModel.fromJson(Map<String, dynamic> json) => MyRentalModel(
@@ -44,6 +46,10 @@ class MyRentalModel extends Equatable {
     unavailableReason: json['unavailableReason'] as String?,
     totalCount: (json['totalCount'] as num?)?.toInt(),
     availableCount: (json['availableCount'] as num?)?.toInt(),
+    closing: json['closing'] == true,
+    closesAt: json['closing'] == true
+        ? parseServerDate(json['closesAt'])
+        : null,
   );
 
   static const none = MyRentalModel(hasRental: false);
@@ -72,6 +78,12 @@ class MyRentalModel extends Equatable {
   final int? totalCount;
   final int? availableCount;
 
+  /// 대여한 칸이 자동으로 닫히는 중인지 (닫기 명령이 대기 중인지)
+  final bool closing;
+
+  /// 대여한 칸을 닫는 시각. 닫히는 중이 아니면 null
+  final DateTime? closesAt;
+
   bool get isOverdue => status == MyRentalStatus.overdue;
 
   @override
@@ -85,5 +97,7 @@ class MyRentalModel extends Equatable {
     unavailableReason,
     totalCount,
     availableCount,
+    closing,
+    closesAt,
   ];
 }

@@ -16,6 +16,8 @@ class PrimaryButton extends StatelessWidget {
     required this.label,
     this.background = AppColors.primary,
     this.foreground = AppColors.white,
+    this.loading = false,
+    this.labelSize,
   }) : _large = false;
 
   /// 상태 카드용 큰 버튼 (14/700 · 모서리 12 · 세로 패딩 13)
@@ -25,6 +27,8 @@ class PrimaryButton extends StatelessWidget {
     required this.label,
     this.background = AppColors.primary,
     this.foreground = AppColors.white,
+    this.loading = false,
+    this.labelSize,
   }) : _large = true;
 
   final String label;
@@ -33,6 +37,12 @@ class PrimaryButton extends StatelessWidget {
   final Color? background;
   final Color foreground;
   final bool _large;
+
+  /// true면 라벨 왼쪽에 작은 로딩 표시를 붙인다. 보통 [onPressed]는 null로 함께 쓴다.
+  final bool loading;
+
+  /// 라벨 글자 크기. 좁은 자리에서 한 줄에 담으려고 줄일 때 쓴다.
+  final double? labelSize;
 
   @override
   Widget build(BuildContext context) {
@@ -58,13 +68,30 @@ class PrimaryButton extends StatelessWidget {
             horizontal: AppSpacing.s12,
           ),
           child: Center(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: style.copyWith(
-                color: enable ? foreground : AppColors.subL_2,
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: AppSpacing.s6,
+              children: [
+                if (loading)
+                  SizedBox.square(
+                    dimension: 14,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: enable ? foreground : AppColors.subL_2,
+                    ),
+                  ),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: style.copyWith(
+                      fontSize: labelSize,
+                      color: enable ? foreground : AppColors.subL_2,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

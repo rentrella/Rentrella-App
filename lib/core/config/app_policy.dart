@@ -22,8 +22,9 @@ class AppPolicy {
   /// 인증번호 유효 시간
   static const verificationCodeLifetime = Duration(minutes: 3);
 
-  /// 대여·반납 후 보관함이 자동으로 잠기기까지의 시간 (서버 `AUTO_CLOSE_SECONDS` 기본값과 같다)
-  static const autoLockDelay = Duration(seconds: 60);
+  /// 대여·반납을 요청한 뒤 서버가 닫는 시각을 줄 때까지 "여는 중"으로 기다려 주는 한도.
+  /// 기기가 칸을 열었다고 보고해야 서버가 닫기 명령을 만든다.
+  static const openingTimeout = Duration(seconds: 30);
 
   /// 앱이 떠 있는 동안 우산 목록·내 대여를 다시 받는 간격
   static const homePollInterval = Duration(seconds: 10);

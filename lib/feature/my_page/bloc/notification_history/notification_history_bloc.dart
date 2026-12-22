@@ -11,7 +11,9 @@ class NotificationHistoryBloc
     extends Bloc<NotificationHistoryEvent, NotificationHistoryState> {
   NotificationHistoryBloc({required this._notificationRepository})
     : super(const NotificationHistoryState()) {
-    on<NotificationHistoryStarted>((e, emit) => _load(emit, page: 1));
+    on<NotificationHistoryStarted>(
+      (e, emit) => _load(emit, page: 1, focusId: e.focusId),
+    );
     on<NotificationHistoryPageChanged>((e, emit) => _load(emit, page: e.page));
     on<NotificationHistoryOpened>((e, emit) async {
       if (!state.items.any((item) => item.id == e.id && !item.read)) return;
@@ -45,12 +47,19 @@ class NotificationHistoryBloc
   Future<void> _load(
     Emitter<NotificationHistoryState> emit, {
     required int page,
+    int? focusId,
   }) async {
     emit(state.copyWith(status: LoadStatus.loading));
     try {
-      final result = await _notificationRepository.fetchNotifications(
-        page: page,
-      );
+      var result = await _notificationRepository.fetchNotifications(page: page);
+      // 가리킨 알림이 다른 페이지에 있으면 그 페이지를 찾아 연다.
+      while (focusId != null &&
+          !result.items.any((e) => e.id == focusId) &&
+          result.page < result.lastPage) {
+        result = await _notificationRepository.fetchNotifications(
+          page: result.page + 1,
+        );
+      }
       emit(state.withPage(result));
     } catch (_) {
       emit(state.copyWith(status: LoadStatus.failure));

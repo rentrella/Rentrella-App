@@ -24,19 +24,17 @@ void main() {
     expect(HistoryFocus.fromQuery({'type': 'inquiry'})?.id, isNull);
 
     expect(
-      pushTargetOf({'inquiryId': '7'}),
+      pushTargetOf({'inquiryId': '7', 'type': 'INQUIRY_ANSWERED'}).history,
       const HistoryFocus(report: false, id: 7),
     );
     expect(
-      pushTargetOf({'lossReportId': 3}),
+      pushTargetOf({'lossReportId': 3}).history,
       const HistoryFocus(report: true, id: 3),
     );
-    expect(pushTargetOf({'other': '1'}), isNull);
-    // 서버가 지금 보내는 형태: 번호 없이 type만
-    expect(
-      pushTargetOf({'type': 'INQUIRY_ANSWERED'}),
-      const HistoryFocus(report: false),
-    );
+    // 문의가 아닌 푸시는 알림 화면으로 간다.
+    final other = pushTargetOf({'type': 'OVERDUE', 'notificationId': '12'});
+    expect(other.history, isNull);
+    expect(other.notificationId, 12);
   });
 
   testWidgets('알림에서 넘어오면 가리킨 문의가 펼쳐져 답변이 보인다', (tester) async {

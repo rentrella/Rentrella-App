@@ -44,7 +44,9 @@ class MainRoute extends GoRoute {
               GoRoute(
                 path: AppRoutes.notificationHistory.path,
                 name: AppRoutes.notificationHistory.name,
-                builder: (context, state) => const NotificationScreen(),
+                builder: (context, state) => NotificationScreen(
+                  focusId: int.tryParse(state.uri.queryParameters['id'] ?? ''),
+                ),
               ),
             ],
           ),

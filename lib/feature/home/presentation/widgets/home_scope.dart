@@ -9,7 +9,6 @@ import 'package:rentrella/core/routes/app_route.dart';
 import 'package:rentrella/core/widgets/app_toast.dart';
 import 'package:rentrella/feature/home/bloc/home_bloc.dart';
 import 'package:rentrella/feature/home/data/home_preloader.dart';
-import 'package:rentrella/feature/inquiry/data/models/history_entry.dart';
 import 'package:rentrella/feature/my_page/bloc/notification_badge/notification_badge_cubit.dart';
 import 'package:rentrella/feature/my_page/bloc/notification_setting/notification_setting_bloc.dart';
 import 'package:rentrella/feature/my_page/bloc/profile/profile_cubit.dart';
@@ -86,7 +85,7 @@ class _RefreshOnShowState extends State<_RefreshOnShow> {
   late final AppLifecycleListener _lifecycle;
   Timer? _poll;
   StreamSubscription<ForegroundPush>? _push;
-  StreamSubscription<HistoryFocus>? _tap;
+  StreamSubscription<PushTarget>? _tap;
 
   /// 푸시를 눌러 들어왔으면 그 문의·신고 내역으로 보낸다.
   void _openPendingPush() {
@@ -94,12 +93,18 @@ class _RefreshOnShowState extends State<_RefreshOnShow> {
     if (target == null || !mounted) return;
     pendingPushTarget = null;
     final router = GoRouter.of(context);
-    final onInquiry = router.state.uri.path == AppRoutes.inquiry.fullPath;
-    // 이미 내역 화면이면 그 자리에서 바꾸고, 아니면 위에 올려 뒤로 가면 돌아오게 한다.
-    if (onInquiry) {
-      router.goNamed(AppRoutes.inquiry.name, queryParameters: target.query);
+    final history = target.history;
+    final route = history != null
+        ? AppRoutes.inquiry
+        : AppRoutes.notificationHistory;
+    final query = history != null
+        ? history.query
+        : {if (target.notificationId != null) 'id': '${target.notificationId}'};
+    // 이미 그 화면이면 그 자리에서 바꾸고, 아니면 위에 올려 뒤로 가면 돌아오게 한다.
+    if (router.state.uri.path == route.fullPath) {
+      router.goNamed(route.name, queryParameters: query);
     } else {
-      router.pushNamed(AppRoutes.inquiry.name, queryParameters: target.query);
+      router.pushNamed(route.name, queryParameters: query);
     }
   }
 

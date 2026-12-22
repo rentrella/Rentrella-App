@@ -8,7 +8,13 @@ sealed class NotificationHistoryEvent extends Equatable {
 }
 
 final class NotificationHistoryStarted extends NotificationHistoryEvent {
-  const NotificationHistoryStarted();
+  const NotificationHistoryStarted({this.focusId});
+
+  /// 푸시를 눌러 들어왔을 때 보여 줄 알림. 있으면 그 알림이 든 페이지를 연다.
+  final int? focusId;
+
+  @override
+  List<Object?> get props => [focusId];
 }
 
 final class NotificationHistoryPageChanged extends NotificationHistoryEvent {

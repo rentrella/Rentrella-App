@@ -19,30 +19,43 @@ final _foregroundPushes = StreamController<ForegroundPush>.broadcast();
 /// 앱이 열려 있을 때 도착한 푸시. 화면에서 직접 안내를 보여준다.
 Stream<ForegroundPush> get foregroundPushes => _foregroundPushes.stream;
 
-final _pushTaps = StreamController<HistoryFocus>.broadcast();
+/// 눌러서 연 푸시가 가리키는 곳. [history]가 있으면 문의·신고 내역, 없으면 알림 화면
+/// ([notificationId]가 있으면 그 알림에 맞춘다).
+class PushTarget {
+  const PushTarget({this.history, this.notificationId});
 
-/// 알림을 눌러 앱을 연 푸시가 가리키는 문의·신고. 앱이 켜져 있을 때 온 것.
-Stream<HistoryFocus> get pushTaps => _pushTaps.stream;
+  final HistoryFocus? history;
+  final int? notificationId;
+}
+
+final _pushTaps = StreamController<PushTarget>.broadcast();
+
+/// 알림을 눌러 앱을 연 푸시. 앱이 켜져 있을 때 온 것.
+Stream<PushTarget> get pushTaps => _pushTaps.stream;
 
 /// 아직 화면이 받아 가지 못한 푸시 탭. 앱이 꺼져 있다가 열렸거나 로그인 전이면 여기 남는다.
-HistoryFocus? pendingPushTarget;
+PushTarget? pendingPushTarget;
 
-/// 푸시 데이터(`inquiryId`·`lossReportId`)에서 가리키는 문의·신고를 읽는다.
-HistoryFocus? pushTargetOf(Map<String, dynamic> data) {
+/// 푸시 데이터에서 가리키는 곳을 읽는다. 문의 번호(`inquiryId`)나 신고 번호
+/// (`lossReportId`)가 있으면 내역 화면, 아니면 알림 화면(`notificationId`가 있으면 그 알림)이다.
+PushTarget pushTargetOf(Map<String, dynamic> data) {
   final inquiryId = int.tryParse('${data['inquiryId'] ?? ''}');
-  if (inquiryId != null) return HistoryFocus(report: false, id: inquiryId);
-  final reportId = int.tryParse('${data['lossReportId'] ?? ''}');
-  if (reportId != null) return HistoryFocus(report: true, id: reportId);
-  // 서버는 지금 번호 없이 `type`만 보낸다. 문의 알림이면 가장 최근 답변을 보여 준다.
-  if ('${data['type']}'.startsWith('INQUIRY_')) {
-    return const HistoryFocus(report: false);
+  if (inquiryId != null) {
+    return PushTarget(history: HistoryFocus(report: false, id: inquiryId));
   }
-  return null;
+  final reportId = int.tryParse('${data['lossReportId'] ?? ''}');
+  if (reportId != null) {
+    return PushTarget(history: HistoryFocus(report: true, id: reportId));
+  }
+  return PushTarget(
+    notificationId: int.tryParse(
+      '${data['notificationId'] ?? data['alarmId'] ?? ''}',
+    ),
+  );
 }
 
 void _openPush(RemoteMessage message) {
   final target = pushTargetOf(message.data);
-  if (target == null) return;
   pendingPushTarget = target;
   _pushTaps.add(target);
 }

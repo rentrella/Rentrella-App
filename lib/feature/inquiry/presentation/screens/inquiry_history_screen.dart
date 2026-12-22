@@ -338,12 +338,16 @@ class _HistoryCardState extends State<_HistoryCard> {
     }
   }
 
+  /// 답변(처리 메모) 상자. 알림에서 온 카드는 이 상자가 보이게 스크롤한다.
+  final _replyKey = GlobalKey();
+
   void _reveal() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      // 카드가 화면보다 길어도 답변이 잘리지 않도록 카드 대신 답변 상자를 맞춘다.
       Scrollable.ensureVisible(
-        context,
-        alignment: 0.1,
+        _replyKey.currentContext ?? context,
+        alignment: _replyKey.currentContext == null ? 0.1 : 0.3,
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeOut,
       );
@@ -422,6 +426,7 @@ class _HistoryCardState extends State<_HistoryCard> {
                 ),
                 if (_expanded && reply != null)
                   _ReplyBox(
+                    key: _replyKey,
                     title: replyTitle,
                     content: reply,
                     repliedAt: entry.repliedAt,
@@ -593,7 +598,12 @@ class _StatusBadge extends StatelessWidget {
 }
 
 class _ReplyBox extends StatelessWidget {
-  const _ReplyBox({required this.title, required this.content, this.repliedAt});
+  const _ReplyBox({
+    super.key,
+    required this.title,
+    required this.content,
+    this.repliedAt,
+  });
 
   final String title;
   final String content;

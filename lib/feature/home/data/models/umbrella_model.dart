@@ -7,6 +7,7 @@ class UmbrellaModel extends Equatable {
     required this.status,
     this.user,
     this.message,
+    this.closesAt,
   });
 
   final int id;
@@ -18,14 +19,18 @@ class UmbrellaModel extends Equatable {
   /// 서버가 알려주는 칸 안내 문구 (잠긴 칸의 사유)
   final String? message;
 
+  /// 칸이 자동으로 닫히는 예정 시각. 닫히는 중이 아니면 null
+  final DateTime? closesAt;
+
   UmbrellaModel copyWith({UmbrellaStatus? status, String? user}) =>
       UmbrellaModel(
         id: id,
         status: status ?? this.status,
         user: user ?? this.user,
         message: message,
+        closesAt: closesAt,
       );
 
   @override
-  List<Object?> get props => [id, status, user, message];
+  List<Object?> get props => [id, status, user, message, closesAt];
 }

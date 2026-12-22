@@ -136,7 +136,9 @@ class _HomeViewState extends State<_HomeView> {
                                   : () => bloc.add(HomeUmbrellaReturned(myId)),
                               rentedAt: state.myRental.rentedAt,
                               dueAt: state.myRental.dueAt,
-                              returnedAt: state.returnedAt,
+                              closesAt: myId != null
+                                  ? state.myClosesAt
+                                  : state.returnClosesAt,
                               onReport:
                                   myId == null ||
                                       state.myRental.rentalId == null
@@ -193,7 +195,7 @@ class _HomeViewState extends State<_HomeView> {
                       AppSpacing.s24,
                     ),
                     sliver: ClosingCountdown(
-                      openedAt: state.returnedAt,
+                      closesAt: state.returnClosesAt,
                       builder: (context, lockSeconds) => SliverGrid.builder(
                         itemCount: state.umbrellas.length,
                         itemBuilder: (context, index) {
@@ -209,10 +211,7 @@ class _HomeViewState extends State<_HomeView> {
                                 bloc.add(HomeUmbrellaBorrowed(item.id)),
                             onReturn: () =>
                                 bloc.add(HomeUmbrellaReturned(item.id)),
-                            rentedAt: state.myRental.rentedAt,
-                            returnedAt: item.id == state.returnedDeviceId
-                                ? state.returnedAt
-                                : null,
+                            closesAt: state.closesAtOf(item),
                           );
                         },
                         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(

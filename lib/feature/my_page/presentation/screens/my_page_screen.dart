@@ -88,7 +88,7 @@ class _MyPageViewState extends State<_MyPageView> {
               umbrellaId: myId,
               rentedAt: home.myRental.rentedAt,
               dueAt: home.myRental.dueAt,
-              returnedAt: home.returnedAt,
+              closesAt: myId != null ? home.myClosesAt : home.returnClosesAt,
               // 홈의 우산 목록에서 고르도록 돌아간다.
               onBorrow: () {
                 if (context.canPop()) context.pop();

@@ -30,6 +30,33 @@ final class HomeState extends Equatable {
 
   int get total => umbrellas.length;
 
+  /// 칸이 자동으로 닫히는 예정 시각. 서버가 알려주면 그 값을 쓴다.
+  /// 서버가 아직 닫기 명령을 만들기 전(기기가 대여·반납을 처리하는 동안)에는
+  /// 앱이 기록한 시각에 [AppPolicy.autoLockDelay]를 더해 짐작한다.
+  DateTime? closesAtOf(UmbrellaModel item) {
+    if (myRental.hasRental && item.id == myRental.deviceId) {
+      return myRental.closesAt ??
+          myRental.rentedAt?.add(AppPolicy.autoLockDelay);
+    }
+    if (item.closesAt != null) return item.closesAt;
+    if (item.id == returnedDeviceId) {
+      return returnedAt?.add(AppPolicy.autoLockDelay);
+    }
+    return null;
+  }
+
+  /// 방금 반납한 칸이 닫히는 예정 시각
+  DateTime? get returnClosesAt {
+    for (final item in umbrellas) {
+      if (item.id == returnedDeviceId) return closesAtOf(item);
+    }
+    return returnedAt?.add(AppPolicy.autoLockDelay);
+  }
+
+  /// 내가 대여 중인 칸이 닫히는 예정 시각
+  DateTime? get myClosesAt =>
+      myRental.closesAt ?? myRental.rentedAt?.add(AppPolicy.autoLockDelay);
+
   /// 나의 상태. 서버가 연체·대여 불가를 알려주면 그대로 따르고,
   /// 없으면 대여 여부와 대여 가능한 우산 수로 짐작한다.
   UmbrellaStatus get myStatus {

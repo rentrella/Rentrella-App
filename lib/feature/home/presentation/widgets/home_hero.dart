@@ -33,7 +33,7 @@ class HomeHero extends StatelessWidget {
     this.onReturn,
     this.rentedAt,
     this.dueAt,
-    this.returnedAt,
+    this.closesAt,
     this.onReport,
     this.stretch = 0,
   });
@@ -53,7 +53,7 @@ class HomeHero extends StatelessWidget {
   final DateTime? dueAt;
 
   /// 방금 반납한 시각. 직후에는 잠금 카운트다운을 보여준다.
-  final DateTime? returnedAt;
+  final DateTime? closesAt;
 
   /// 분실 신고 버튼을 눌렀을 때. null이면 버튼을 숨긴다.
   final VoidCallback? onReport;
@@ -138,9 +138,8 @@ class HomeHero extends StatelessWidget {
                   status: status,
                   umbrellaId: umbrellaId,
                   onReturn: onReturn,
-                  rentedAt: rentedAt,
                   dueAt: dueAt,
-                  returnedAt: returnedAt,
+                  closesAt: closesAt,
                   onReport: onReport,
                 ),
               ],
@@ -264,18 +263,16 @@ class _MyState extends StatelessWidget {
     required this.status,
     this.umbrellaId,
     this.onReturn,
-    this.rentedAt,
     this.dueAt,
-    this.returnedAt,
+    this.closesAt,
     this.onReport,
   });
 
   final UmbrellaStatus status;
   final int? umbrellaId;
   final VoidCallback? onReturn;
-  final DateTime? rentedAt;
   final DateTime? dueAt;
-  final DateTime? returnedAt;
+  final DateTime? closesAt;
   final VoidCallback? onReport;
 
   @override
@@ -311,7 +308,7 @@ class _MyState extends StatelessWidget {
       children: [
         if (returnColor != null)
           ClosingCountdown(
-            openedAt: rentedAt,
+            closesAt: closesAt,
             builder: (context, seconds) => seconds != null
                 ? PrimaryButton.large(
                     label: '$seconds초 후 보관함이 잠겨요',
@@ -326,9 +323,9 @@ class _MyState extends StatelessWidget {
                     onPressed: onReturn,
                   ),
           )
-        else if (returnedAt != null)
+        else if (closesAt != null)
           ClosingCountdown(
-            openedAt: returnedAt,
+            closesAt: closesAt,
             builder: (context, seconds) => seconds != null
                 ? PrimaryButton.large(
                     label: '$seconds초 후 보관함이 잠겨요',

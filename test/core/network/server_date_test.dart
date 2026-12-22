@@ -28,9 +28,10 @@ void main() {
     final now = DateTime.utc(2026, 12, 17, 3, 0, 10);
     final rental = MyRentalModel.fromJson(const {
       'hasRental': true,
-      'rentedAt': '2026-12-17T03:00:00',
+      'closing': true,
+      'closesAt': '2026-12-17T03:01:00',
     });
 
-    expect(ClosingCountdown.secondsLeft(rental.rentedAt, now.toLocal()), 50);
+    expect(ClosingCountdown.secondsLeft(rental.closesAt, now.toLocal()), 50);
   });
 }

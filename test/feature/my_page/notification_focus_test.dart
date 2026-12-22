@@ -12,14 +12,15 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    Future<void> open(int? focusId) async {
+    Future<void> open(int? focusId, {bool latest = false}) async {
       await tester.pumpWidget(
         RepositoryProvider<NotificationRepository>(
           create: (_) => MockNotificationRepository(),
           child: ScreenUtilInit(
             designSize: const Size(402, 872),
-            builder: (_, _) =>
-                MaterialApp(home: NotificationScreen(focusId: focusId)),
+            builder: (_, _) => MaterialApp(
+              home: NotificationScreen(focusId: focusId, focusLatest: latest),
+            ),
           ),
         ),
       );
@@ -32,5 +33,32 @@ void main() {
     // 목 데이터에서 id 6은 연체 알림이고 첫 페이지(5개) 밖에 있다.
     await open(6);
     expect(find.textContaining('패널티'), findsOneWidget);
+  });
+
+  testWidgets('번호 없이 푸시로 들어오면 가장 최근 알림을 펼친다', (tester) async {
+    tester.view.physicalSize = const Size(402, 872);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    Future<void> open({required bool latest}) async {
+      await tester.pumpWidget(
+        RepositoryProvider<NotificationRepository>(
+          create: (_) => MockNotificationRepository(),
+          child: ScreenUtilInit(
+            designSize: const Size(402, 872),
+            builder: (_, _) =>
+                MaterialApp(home: NotificationScreen(focusLatest: latest)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await open(latest: false);
+    expect(find.textContaining('성공적으로 반납'), findsNothing);
+
+    // 가장 최근 미확인 알림(id 1)이 펼쳐진다.
+    await open(latest: true);
+    expect(find.textContaining('성공적으로 반납'), findsOneWidget);
   });
 }

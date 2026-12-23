@@ -48,10 +48,21 @@ const _tabDuration = Duration(milliseconds: 220);
 
 /// 알림 (홈 상단 종 버튼에서 진입)
 class NotificationScreen extends StatelessWidget {
-  const NotificationScreen({super.key, this.focusId});
+  const NotificationScreen({
+    super.key,
+    this.focusId,
+    this.focusLatest = false,
+    this.focusMessage,
+  });
 
   /// 푸시를 눌러 들어왔을 때 펼쳐 보여 줄 알림 번호
   final int? focusId;
+
+  /// 알림 번호 없이 푸시로 들어왔을 때, 가장 최근 알림을 펼친다.
+  final bool focusLatest;
+
+  /// 푸시 본문. 있으면 같은 내용의 알림을 먼저 찾는다.
+  final String? focusMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -59,15 +70,25 @@ class NotificationScreen extends StatelessWidget {
       create: (context) =>
           NotificationHistoryBloc(notificationRepository: context.read())
             ..add(NotificationHistoryStarted(focusId: focusId)),
-      child: _NotificationView(focusId: focusId),
+      child: _NotificationView(
+        focusId: focusId,
+        focusLatest: focusLatest,
+        focusMessage: focusMessage,
+      ),
     );
   }
 }
 
 class _NotificationView extends StatefulWidget {
-  const _NotificationView({this.focusId});
+  const _NotificationView({
+    this.focusId,
+    this.focusLatest = false,
+    this.focusMessage,
+  });
 
   final int? focusId;
+  final bool focusLatest;
+  final String? focusMessage;
 
   @override
   State<_NotificationView> createState() => _NotificationViewState();
@@ -85,7 +106,9 @@ class _NotificationViewState extends State<_NotificationView> {
   @override
   void didUpdateWidget(_NotificationView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.focusId != oldWidget.focusId) {
+    if (widget.focusId != oldWidget.focusId ||
+        widget.focusLatest != oldWidget.focusLatest ||
+        widget.focusMessage != oldWidget.focusMessage) {
       _focused = false;
       _filter = _Filter.all;
       context.read<NotificationHistoryBloc>().add(
@@ -96,8 +119,26 @@ class _NotificationViewState extends State<_NotificationView> {
 
   /// 가리킨 알림이 목록에 들어오면 펼치고 읽음 처리한다. 한 페이지가 5개라 스크롤은 필요 없다.
   void _focusIfLoaded(NotificationHistoryState state) {
-    final id = widget.focusId;
-    if (_focused || id == null || !state.items.any((e) => e.id == id)) return;
+    if (_focused || state.status.isLoading) return;
+    final int id;
+    final focusId = widget.focusId;
+    if (focusId != null) {
+      id = focusId;
+    } else if (widget.focusLatest && state.items.isNotEmpty) {
+      // 푸시 본문과 같은 알림이 있으면 그것, 없으면 가장 최근 미확인 알림이다.
+      final message = widget.focusMessage;
+      final items = state.items;
+      id = items
+          .firstWhere(
+            (e) => message != null && e.message == message,
+            orElse: () =>
+                items.firstWhere((e) => !e.read, orElse: () => items.first),
+          )
+          .id;
+    } else {
+      return;
+    }
+    if (!state.items.any((e) => e.id == id)) return;
     _focused = true;
     context.read<NotificationHistoryBloc>().add(NotificationHistoryOpened(id));
     setState(() {

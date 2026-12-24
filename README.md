@@ -1,17 +1,79 @@
-# rentrella
+# Rentrella
 
-A new Flutter project.
+## 앱 소개
 
-## Getting Started
+학교 우산 대여 서비스 **Rentrella**의 모바일 앱입니다. 학교 계정으로 로그인해 보관함의 우산을 빌리고, 반납 기한을 확인하고, 반납까지 앱에서 처리합니다.
 
-This project is a starting point for a Flutter application.
+> 비 오는 날의 우산 대여 서비스
 
-A few resources to get you started if this is your first Flutter project:
+## 스크린샷
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+| 로그인 | 회원가입 | 비밀번호 재설정 | 홈 |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/login.png" width="180"> | <img src="docs/screenshots/signup.png" width="180"> | <img src="docs/screenshots/password-reset.png" width="180"> | <img src="docs/screenshots/home.png" width="180"> |
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+| 우산 목록 | 마이페이지 | 알림 내역 | 문의·신고 내역 |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/home-list.png" width="180"> | <img src="docs/screenshots/mypage.png" width="180"> | <img src="docs/screenshots/notification.png" width="180"> | <img src="docs/screenshots/inquiry.png" width="180"> |
+
+## 주요 기능
+
+### 계정
+- **회원가입**: 학교 이메일(`@gsm.hs.kr`) 아이디만 입력하고, 인증번호 6자리로 확인한 뒤 가입합니다. 서비스 이용약관 동의를 받습니다.
+- **로그인**: 학교 이메일과 비밀번호로 로그인하고, "로그인 유지"를 켜면 다음 실행 때 바로 홈으로 이동합니다.
+- **비밀번호 재설정**: 이메일 인증 후 새 비밀번호(6~20자)를 설정합니다. 로그인 화면의 "비밀번호를 잊었어요"에서 들어갑니다.
+- **회원 탈퇴 · 로그아웃**: 마이페이지에서 합니다. 대여 중이거나 연체 중이면 탈퇴할 수 없고, 안내 토스트가 나옵니다.
+
+### 우산 대여·반납
+- **대여 현황**: 홈 상단에 "대여 가능 우산 수 / 전체 수"와 현재 날씨(맑음·흐림·눈 등)를 날씨 배경과 함께 보여줍니다.
+- **우산 목록**: 우산마다 대여 가능, 대여 중, 연체, 대여 불가, 고장 상태를 카드로 보여주고 바로 대여·반납할 수 있습니다.
+- **내 대여 상태**: 대여 시작 시각, 반납 기한, 남은 기간을 보여줍니다. 연체 중이면 연체 시간을 함께 보여줍니다.
+- **보관함 열림·닫힘 안내**: 대여·반납을 요청하면 "보관함을 여는 중이에요"를 보여주고, 서버가 자동으로 보관함을 잠그는 동안에는 남은 초를 세어 줍니다. 앱에 잠금 버튼은 없습니다.
+- **자동 새로고침**: 앱을 보는 중에는 10초마다 내 대여와 우산 상태를 조용히 다시 받습니다. 홈을 맨 위에서 당기면 날씨까지 새로고침합니다.
+
+### 알림 · 문의
+- **푸시 알림**: 대여·반납·연체 소식과 문의 답변을 알려 줍니다. 푸시를 누르면 해당 알림이나 문의 내역으로 바로 이동합니다.
+- **알림 내역**: 전체·미확인·대여·반납·서비스로 나눠 보고, 카드를 눌러 내용을 펼칩니다. 모두 읽음과 읽은 알림 삭제를 지원합니다. 마이페이지에서 알림 받기를 켜고 끌 수 있습니다.
+- **문의하기**: 홈과 마이페이지에서 문의를 남기고(최대 2,000자), 관리자 답변을 내역에서 확인합니다.
+- **분실 신고**: 우산이나 열쇠를 잃어버렸을 때 신고하고(마이페이지 현재 상태 카드의 경고 버튼), 처리 결과와 관리자 메모를 내역에서 확인합니다.
+
+---
+
+## 프로젝트 정보
+
+| 항목 | 내용 |
+|------|------|
+| 개발 기간 | 2026.09 ~ (진행 중) |
+| 팀 인원 | 6명 (백엔드 2, 프론트엔드 2, 앱 개발 1, IoT 1) |
+| 플랫폼 | Android, iOS (Flutter) |
+
+## 기술 스택
+
+| 영역 | 사용 기술 |
+|------|-----------|
+| 프레임워크 | Flutter (Dart 3.12) |
+| 상태 관리 | `flutter_bloc` (BLoC), `equatable` |
+| 라우팅 | `go_router` |
+| 네트워크 | `dio` (토큰 재발급 인터셉터 포함), `retrofit` |
+| 저장소 | `flutter_secure_storage` (로그인 유지 시 토큰 보관) |
+| 푸시 | `firebase_core`, `firebase_messaging` |
+| UI | `flutter_screenutil`, `flutter_svg`, Noto Sans |
+| 테스트 | `flutter_test`, `bloc_test` |
+
+## 프로젝트 구조
+
+```
+lib/
+├── core/            # 네트워크, 라우팅, 테마, 공통 위젯, 푸시
+├── feature/
+│   ├── auth/        # 로그인, 회원가입, 비밀번호 재설정
+│   ├── home/        # 홈(우산 목록·대여·반납)
+│   ├── inquiry/     # 문의·신고 내역과 문의하기
+│   ├── loss_report/ # 분실 신고
+│   ├── my_page/     # 마이페이지, 알림
+│   ├── notification/
+│   └── splash/
+└── main.dart
+```
+
+각 기능은 `data`(모델·리포지토리) → `bloc` → `presentation` 순서로 나눕니다.

@@ -1,30 +1,46 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rentrella/core/theme/color/app_colors.dart';
-import 'package:rentrella/core/theme/constants/app_size.dart';
+import 'package:rentrella/core/theme/constants/app_spacing.dart';
 import 'package:rentrella/core/theme/icon/app_icon.dart';
+import 'package:rentrella/core/theme/shadow/app_shadow.dart';
 
-import '../theme/constants/app_spacing.dart';
+/// 로고가 있는 상단 바 (로그인, 홈). 높이 60, 로고 너비 128
+class AppBanner extends StatelessWidget {
+  const AppBanner({super.key, this.suffix, this.emphasis = true});
 
-class AppBanner extends StatelessWidget implements PreferredSizeWidget {
-  const AppBanner({super.key});
+  /// 오른쪽 위젯 (홈의 아이콘 버튼들)
+  final Widget? suffix;
 
-  @override
-  Size get preferredSize => const .fromHeight(AppSize.s68);
+  /// false면 그림자를 숨긴다. (스크롤 시 다른 고정 헤더가 그림자를 가질 때)
+  final bool emphasis;
 
   @override
   Widget build(BuildContext context) {
-    return AppBar(
-      backgroundColor: AppColors.white,
-      surfaceTintColor: Colors.transparent,
-      toolbarHeight: AppSize.s68,
-      leading: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s18),
-        child: AppIcon.appLogo.icon(),
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      height: 60.r,
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        boxShadow: emphasis ? const [AppShadow.appBar] : null,
       ),
-      leadingWidth: 160 + AppSpacing.s18 * 2,
-      shape: Border.all(color: AppColors.subL_3, width: 1),
-      shadowColor: AppColors.subL_3,
-      elevation: 4,
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.s16),
+      child: Row(
+        children: [
+          // 우측 suffix 공간이 부족하면 로고가 줄어들도록 Expanded 처리
+          Expanded(
+            child: Align(
+              alignment: .centerLeft,
+              child: Semantics(
+                label: 'Rentrella 우산 대여 서비스',
+                image: true,
+                child: AppIcon.appLogo.icon(width: 128.r),
+              ),
+            ),
+          ),
+          ?suffix,
+        ],
+      ),
     );
   }
 }

@@ -1,0 +1,95 @@
+name: iOS release (TestFlight)
+
+# v1.2.3 태그 푸시 또는 수동 실행 시 서명된 IPA를 만들어 TestFlight에 올린다.
+# Apple 계정이 준비되기 전에는 Secrets가 없어 "준비 안 됨"으로 건너뛴다. (docs/release.md 참고)
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  testflight:
+    runs-on: macos-latest
+    env:
+      CERT_P12_B64: ${{ secrets.IOS_CERTIFICATE_P12_BASE64 }}
+      CERT_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+      PROFILE_B64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_B64: ${{ secrets.ASC_PRIVATE_KEY_BASE64 }}
+      PLIST_B64: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_BASE64 }}
+    steps:
+      - name: Secrets 확인
+        id: ready
+        run: |
+          if [ -z "$CERT_P12_B64" ] || [ -z "$PROFILE_B64" ] || [ -z "$TEAM_ID" ] || [ -z "$ASC_KEY_B64" ]; then
+            echo "::warning::Apple 서명/App Store Connect Secrets가 없어 건너뜁니다. docs/release.md 참고"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.ready.outputs.ok == 'true'
+      - uses: subosito/flutter-action@v2
+        if: steps.ready.outputs.ok == 'true'
+        with:
+          flutter-version: 3.47.7
+          channel: stable
+          cache: true
+
+      - name: 인증서·프로비저닝 프로파일 설치
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          KC="$RUNNER_TEMP/build.keychain-db"
+          security create-keychain -p "ci" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "ci" "$KC"
+          echo "$CERT_P12_B64" | base64 -d > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -P "$CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KC"
+          security set-key-partition-list -S apple-tool:,apple: -k "ci" "$KC"
+          security list-keychains -d user -s "$KC" login.keychain-db
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          echo "$PROFILE_B64" | base64 -d > "$RUNNER_TEMP/app.mobileprovision"
+          UUID=$(/usr/libexec/PlistBuddy -c "Print UUID" /dev/stdin <<< "$(security cms -D -i "$RUNNER_TEMP/app.mobileprovision")")
+          NAME=$(/usr/libexec/PlistBuddy -c "Print Name" /dev/stdin <<< "$(security cms -D -i "$RUNNER_TEMP/app.mobileprovision")")
+          cp "$RUNNER_TEMP/app.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$UUID.mobileprovision"
+          echo "PROFILE_NAME=$NAME" >> "$GITHUB_ENV"
+
+      - name: Firebase 설정 복원
+        if: steps.ready.outputs.ok == 'true' && env.PLIST_B64 != ''
+        run: echo "$PLIST_B64" | base64 -d > ios/Runner/GoogleService-Info.plist
+
+      - name: IPA 빌드
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          BUNDLE_ID=$(grep -m1 'PRODUCT_BUNDLE_IDENTIFIER = ' ios/Runner.xcodeproj/project.pbxproj | sed 's/.*= \(.*\);/\1/')
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>provisioningProfiles</key><dict><key>$BUNDLE_ID</key><string>$PROFILE_NAME</string></dict>
+          </dict></plist>
+          PLIST
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then NAME="${GITHUB_REF_NAME#v}"; else NAME="$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')"; fi
+          flutter pub get
+          flutter build ipa --release --build-name="$NAME" --build-number=${{ github.run_number }} \
+            --export-options-plist="$RUNNER_TEMP/ExportOptions.plist"
+
+      - name: TestFlight 업로드
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          echo "$ASC_KEY_B64" | base64 -d > ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          xcrun altool --upload-app --type ios -f build/ios/ipa/*.ipa \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.ready.outputs.ok == 'true'
+        with:
+          name: ios-ipa
+          path: build/ios/ipa/*.ipa
